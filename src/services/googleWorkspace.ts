@@ -15,20 +15,54 @@ export const WORKSPACE_SCOPES = [
 ];
 
 const env = import.meta.env as Record<string, string | undefined>;
+const trimEnv = (val?: string) => (val || '').trim();
 const hasCustomFirebaseEnv = Boolean(
-  env.VITE_FIREBASE_API_KEY && env.VITE_FIREBASE_AUTH_DOMAIN && env.VITE_FIREBASE_PROJECT_ID
+  trimEnv(env.VITE_FIREBASE_API_KEY) &&
+    trimEnv(env.VITE_FIREBASE_AUTH_DOMAIN) &&
+    trimEnv(env.VITE_FIREBASE_PROJECT_ID)
 );
 
 const firebaseConfig = hasCustomFirebaseEnv
   ? {
-      apiKey: env.VITE_FIREBASE_API_KEY!,
-      authDomain: env.VITE_FIREBASE_AUTH_DOMAIN!,
-      projectId: env.VITE_FIREBASE_PROJECT_ID!,
-      storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || '',
-      messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID || '',
-      appId: env.VITE_FIREBASE_APP_ID || '',
+      apiKey: trimEnv(env.VITE_FIREBASE_API_KEY),
+      authDomain: trimEnv(env.VITE_FIREBASE_AUTH_DOMAIN),
+      projectId: trimEnv(env.VITE_FIREBASE_PROJECT_ID),
+      storageBucket: trimEnv(env.VITE_FIREBASE_STORAGE_BUCKET),
+      messagingSenderId: trimEnv(env.VITE_FIREBASE_MESSAGING_SENDER_ID),
+      appId: trimEnv(env.VITE_FIREBASE_APP_ID),
     }
   : defaultFirebaseConfig;
+
+export function formatGoogleAuthError(err: unknown): string {
+  const code =
+    typeof err === 'object' && err !== null && 'code' in err
+      ? String((err as { code?: unknown }).code || '')
+      : '';
+  const msg = err instanceof Error ? err.message : '';
+  const host = typeof window !== 'undefined' ? window.location.hostname : '';
+
+  if (code === 'auth/unauthorized-domain') {
+    return `النطاق (${host}) غير مضاف ضمن Authorized domains في Firebase لمشروع (${firebaseConfig.projectId}). أضف «${host}» في Firebase → Authentication → Settings → Authorized domains ثم أعد المحاولة.`;
+  }
+  if (code === 'auth/popup-blocked') {
+    return 'منع المتصفح فتح نافذة تسجيل الدخول المنبثقة — يرجى السماح بالنوافذ المنبثقة (Pop-ups) لهذا الموقع ثم إعادة المحاولة.';
+  }
+  if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+    return 'تم إغلاق نافذة تسجيل الدخول قبل إكمال العملية.';
+  }
+  if (code === 'auth/operation-not-allowed') {
+    return `تسجيل الدخول بحساب Google غير مفعّل في Firebase لمشروع (${firebaseConfig.projectId}) — فعّله من Authentication → Sign-in method → Google.`;
+  }
+  if (code === 'auth/invalid-api-key' || code === 'auth/api-key-not-valid.-please-pass-a-valid-api-key.') {
+    return 'قيمة VITE_FIREBASE_API_KEY غير صالحة — تحقق من نسخها بدقة بدون مسافات ثم أعد النشر.';
+  }
+  if (code === 'auth/network-request-failed') {
+    return 'تعذر الاتصال بخوادم Google — تحقق من اتصال الإنترنت وأعد المحاولة.';
+  }
+  return code
+    ? `تعذر الاتصال بحساب Google (${code} — مشروع: ${firebaseConfig.projectId}).`
+    : msg || 'تعذر الاتصال بحساب Google.';
+}
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 const auth = getAuth(app);

@@ -997,7 +997,12 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
               </button>
             ) : (
               <GoogleSignInButton
-                onClick={() => void connectGoogleWorkspace()}
+                onClick={async () => {
+                  const res = await connectGoogleWorkspace();
+                  if (!res.ok && res.error) {
+                    setFeedback({ kind: 'error', text: res.error });
+                  }
+                }}
                 loading={googleAuthLoading}
                 label="ربط Google Drive"
               />

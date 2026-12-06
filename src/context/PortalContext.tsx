@@ -15,6 +15,7 @@ import {
   Teacher,
 } from '../types/portal';
 import {
+  formatGoogleAuthError,
   initGoogleAuth,
   signInWithGoogleWorkspace,
   signOutGoogleWorkspace,
@@ -108,7 +109,7 @@ interface PortalContextValue {
   googleUser: User | null;
   googleConnected: boolean;
   googleAuthLoading: boolean;
-  connectGoogleWorkspace: () => Promise<boolean>;
+  connectGoogleWorkspace: () => Promise<{ ok: boolean; error?: string }>;
   disconnectGoogleWorkspace: () => Promise<void>;
   loggedInTeacher: Teacher | null;
   loginTeacherByCivilId: (civilId: string) => { ok: boolean; teacher?: Teacher; error?: string };
@@ -261,16 +262,16 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const toggleDarkMode = () => setDarkMode((prev) => !prev);
 
-  const connectGoogleWorkspace = async (): Promise<boolean> => {
+  const connectGoogleWorkspace = async (): Promise<{ ok: boolean; error?: string }> => {
     setGoogleAuthLoading(true);
     try {
       const res = await signInWithGoogleWorkspace();
       setGoogleUser(res.user);
       setGoogleConnected(true);
       activateAccountCloudConfig(res.user.email);
-      return true;
-    } catch {
-      return false;
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: formatGoogleAuthError(err) };
     } finally {
       setGoogleAuthLoading(false);
     }

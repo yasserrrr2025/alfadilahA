@@ -1325,8 +1325,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
               ) : (
                 <GoogleSignInButton
                   onClick={async () => {
-                    const ok = await connectGoogleWorkspace();
-                    if (ok) {
+                    const res = await connectGoogleWorkspace();
+                    if (res.ok) {
                       try {
                         const folder = await ensureSchoolDriveFolder(`شواهد ${state.profile.schoolName}`);
                         updateCloudConfig({
@@ -1340,7 +1340,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                         showNotice('تم ربط حساب Google Drive و Google Sheets بنجاح.');
                       }
                     } else {
-                      showNotice('تم إلغاء تسجيل الدخول أو تعذر الاتصال بحساب Google.', 'err');
+                      showNotice(
+                        res.error || 'تم إلغاء تسجيل الدخول أو تعذر الاتصال بحساب Google.',
+                        'err'
+                      );
                     }
                   }}
                   loading={googleAuthLoading}
