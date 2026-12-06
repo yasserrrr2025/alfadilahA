@@ -1,0 +1,6 @@
+{
+  "name": "بصمة إنجاز | بوابة التميز المدرسي",
+  "description": "بوابة التميز والاعتماد المدرسي لثانوية الفضيلة الأولى (بنين) — منظومة رقمية متكاملة لإدارة المعلمين بالسجل المدني، رفع شواهد مؤشرات الأداء، تكوين صفحات الإنجاز، والربط المباشر مع Google Drive و Google Sheets.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
