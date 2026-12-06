@@ -6,13 +6,29 @@ import {
   signInWithPopup,
   User,
 } from 'firebase/auth';
-import firebaseConfig from '../../firebase-applet-config.json';
+import defaultFirebaseConfig from '../../firebase-applet-config.json';
 import { EvidenceItem, Initiative, Teacher } from '../types/portal';
 
 export const WORKSPACE_SCOPES = [
   'https://www.googleapis.com/auth/drive.file',
   'https://www.googleapis.com/auth/spreadsheets',
 ];
+
+const env = import.meta.env as Record<string, string | undefined>;
+const hasCustomFirebaseEnv = Boolean(
+  env.VITE_FIREBASE_API_KEY && env.VITE_FIREBASE_AUTH_DOMAIN && env.VITE_FIREBASE_PROJECT_ID
+);
+
+const firebaseConfig = hasCustomFirebaseEnv
+  ? {
+      apiKey: env.VITE_FIREBASE_API_KEY!,
+      authDomain: env.VITE_FIREBASE_AUTH_DOMAIN!,
+      projectId: env.VITE_FIREBASE_PROJECT_ID!,
+      storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || '',
+      messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID || '',
+      appId: env.VITE_FIREBASE_APP_ID || '',
+    }
+  : defaultFirebaseConfig;
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -97,7 +113,7 @@ async function googleFetch<T>(url: string, options: RequestInit = {}): Promise<T
 }
 
 /**
- * Ensures or creates the dedicated Drive folder for Al-Fadilah First High School
+ * Ensures or creates the dedicated Drive folder inside the signed-in user's Google Drive
  */
 export async function ensureSchoolDriveFolder(
   folderName = 'شواهد ثانوية الفضيلة الأولى'
@@ -126,7 +142,7 @@ export async function ensureSchoolDriveFolder(
 }
 
 /**
- * Uploads an evidence file to Google Drive inside the school's folder
+ * Uploads an evidence file to Google Drive inside the signed-in user's school folder
  */
 export async function uploadFileToGoogleDrive(
   file: File,
@@ -137,25 +153,34 @@ export async function uploadFileToGoogleDrive(
     throw new Error('يرجى تسجيل الدخول بحساب Google أولاً لرفع الملفات إلى Drive.');
   }
 
-  const targetFolderId = folderId || (await ensureSchoolDriveFolder()).id;
+  const performUpload = async (targetFolderId: string) => {
+    const metadata = {
+      name: file.name,
+      parents: [targetFolderId],
+    };
 
-  const metadata = {
-    name: file.name,
-    parents: [targetFolderId],
+    const form = new FormData();
+    form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+    form.append('file', file);
+
+    return fetch(
+      'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink,size',
+      {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: form,
+      }
+    );
   };
 
-  const form = new FormData();
-  form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
-  form.append('file', file);
+  let targetFolderId = folderId || (await ensureSchoolDriveFolder()).id;
+  let res = await performUpload(targetFolderId);
 
-  const res = await fetch(
-    'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink,size',
-    {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}` },
-      body: form,
-    }
-  );
+  // If cached folderId belonged to another account or was removed, recreate folder on active account
+  if ((res.status === 403 || res.status === 404) && folderId) {
+    targetFolderId = (await ensureSchoolDriveFolder()).id;
+    res = await performUpload(targetFolderId);
+  }
 
   if (!res.ok) {
     const errText = await res.text().catch(() => '');
@@ -186,7 +211,10 @@ export async function uploadFileToGoogleDrive(
 /**
  * Creates a structured Google Spreadsheet for Al-Fadilah First High School
  */
-export async function createSchoolGoogleSheet(): Promise<{
+export async function createSchoolGoogleSheet(
+  schoolName = 'ثانوية الفضيلة الأولى',
+  academicYear = '1447هـ'
+): Promise<{
   spreadsheetId: string;
   spreadsheetUrl: string;
   title: string;
@@ -200,7 +228,7 @@ export async function createSchoolGoogleSheet(): Promise<{
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       properties: {
-        title: 'بوابة ثانوية الفضيلة الأولى — المعلمون والشواهد 1447هـ',
+        title: `بوابة ${schoolName} — المعلمون والشواهد ${academicYear}`,
         locale: 'ar_SA',
       },
       sheets: [

@@ -321,7 +321,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
   const handleCreateSchoolSheet = async () => {
     setCloudBusy(true);
     try {
-      const created = await createSchoolGoogleSheet();
+      const created = await createSchoolGoogleSheet(
+        state.profile.schoolName,
+        state.profile.academicYear
+      );
       updateCloudConfig({
         spreadsheetId: created.spreadsheetId,
         spreadsheetUrl: created.spreadsheetUrl,
@@ -437,7 +440,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
   const handleInitDriveFolder = async () => {
     setCloudBusy(true);
     try {
-      const folder = await ensureSchoolDriveFolder('شواهد ثانوية الفضيلة الأولى');
+      const folder = await ensureSchoolDriveFolder(`شواهد ${state.profile.schoolName}`);
       updateCloudConfig({ driveFolderId: folder.id, driveFolderName: folder.name });
       showNotice(`تم ربط وتهيئة مجلد Google Drive بنجاح: «${folder.name}».`);
     } catch (err) {
@@ -1325,7 +1328,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                     const ok = await connectGoogleWorkspace();
                     if (ok) {
                       try {
-                        const folder = await ensureSchoolDriveFolder();
+                        const folder = await ensureSchoolDriveFolder(`شواهد ${state.profile.schoolName}`);
                         updateCloudConfig({
                           driveFolderId: folder.id,
                           driveFolderName: folder.name,
