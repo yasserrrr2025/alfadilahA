@@ -8,6 +8,12 @@ export type EvidenceType =
 
 export type PublishStatus = 'منشور' | 'مسودة';
 
+export type EvidenceTargetKind = 'indicator' | 'initiative';
+
+export type ReviewStatus = 'قيد المراجعة' | 'معتمد' | 'يحتاج تحسين';
+
+export type InitiativeProposalStatus = 'قيد المراجعة' | 'معتمد' | 'مرفوض';
+
 export type EvaluationTier = 'التميز' | 'التقدم' | 'الانطلاق' | 'التهيئة';
 
 export interface Teacher {
@@ -20,7 +26,9 @@ export interface Teacher {
 
 export interface EvidenceItem {
   id: string;
+  targetKind?: EvidenceTargetKind;
   indicatorId: string;
+  initiativeId?: string;
   title: string;
   summary: string;
   type: EvidenceType;
@@ -31,6 +39,9 @@ export interface EvidenceItem {
   executingEntity: string;
   executionDate: string;
   publishStatus: PublishStatus;
+  reviewStatus?: ReviewStatus;
+  reviewNote?: string;
+  reviewedAt?: string;
   fileName: string;
   fileType: 'PDF' | 'DOCX' | 'XLSX' | 'PPTX' | 'IMG';
   fileSize: string;
@@ -96,6 +107,26 @@ export interface Initiative {
   academicYear: string;
   imageUrl?: string;
   published: boolean;
+  proposedByTeacherName?: string;
+}
+
+export interface InitiativeProposal {
+  id: string;
+  title: string;
+  subtitle: string;
+  domainId: string;
+  description: string;
+  objectives: string[];
+  measurableImpact: string;
+  impactMetricValue: string;
+  impactMetricLabel: string;
+  targetAudience: string;
+  teacherId?: string;
+  teacherName: string;
+  teacherCivilId?: string;
+  submittedAt: string;
+  status: InitiativeProposalStatus;
+  principalNote?: string;
 }
 
 export interface AcademicBenchmarkMetric {
@@ -125,6 +156,7 @@ export interface SchoolProfile {
 }
 
 export interface CloudSyncConfig {
+  accountEmail?: string;
   spreadsheetId: string;
   spreadsheetUrl: string;
   spreadsheetTitle: string;
@@ -141,8 +173,10 @@ export interface PortalState {
   teachers: Teacher[];
   evidences: EvidenceItem[];
   initiatives: Initiative[];
+  initiativeProposals: InitiativeProposal[];
   benchmarks: AcademicBenchmarkMetric[];
   cloudConfig: CloudSyncConfig;
+  cloudConfigsByEmail?: Record<string, CloudSyncConfig>;
 }
 
 export type PortalRoute =
@@ -152,6 +186,6 @@ export type PortalRoute =
   | { view: 'evidence' }
   | { view: 'initiatives'; initiativeId?: string }
   | { view: 'reports' }
-  | { view: 'teacher' }
+  | { view: 'teacher'; preselectInitiativeId?: string }
   | { view: 'teacher-portfolio'; teacherId: string }
   | { view: 'admin' };

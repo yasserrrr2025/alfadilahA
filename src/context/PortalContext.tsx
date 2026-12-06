@@ -8,7 +8,9 @@ import {
   ImprovementNote,
   Indicator,
   Initiative,
+  InitiativeProposal,
   PortalState,
+  ReviewStatus,
   SchoolProfile,
   Teacher,
 } from '../types/portal';
@@ -22,6 +24,14 @@ import { cleanCivilId } from '../services/smartExcel';
 const STORAGE_KEY = 'alfadilah_first_high_portal_v3';
 const THEME_KEY = 'alfadilah_theme_mode';
 
+export function isInitiativeEvidence(ev: EvidenceItem): boolean {
+  return ev.targetKind === 'initiative' || (!ev.indicatorId && Boolean(ev.initiativeId));
+}
+
+export function getEvidenceReviewStatus(ev: EvidenceItem): ReviewStatus {
+  return ev.reviewStatus || 'قيد المراجعة';
+}
+
 export interface IndicatorWithMeta extends Indicator {
   evidences: EvidenceItem[];
   publishedCount: number;
@@ -30,6 +40,14 @@ export interface IndicatorWithMeta extends Indicator {
   standardCode: string;
   domainName: string;
   domainCode: string;
+}
+
+export interface InitiativeWithMeta extends Initiative {
+  evidences: EvidenceItem[];
+  publishedEvidencesCount: number;
+  approvedEvidencesCount: number;
+  participatingTeachersCount: number;
+  domainName: string;
 }
 
 export interface DomainMetrics {
@@ -45,11 +63,19 @@ export interface DomainMetrics {
 export interface TeacherStats {
   teacher: Teacher;
   evidences: EvidenceItem[];
+  indicatorEvidences: EvidenceItem[];
+  initiativeEvidences: EvidenceItem[];
   evidencesCount: number;
+  indicatorEvidencesCount: number;
+  initiativeEvidencesCount: number;
   coveredIndicatorsCount: number;
+  coveredInitiativesCount: number;
   coveredDomainsCount: number;
+  approvedEvidencesCount: number;
+  pendingReviewCount: number;
+  needsImprovementCount: number;
   domainBreakdown: { domainId: string; domainName: string; count: number }[];
-  tierLabel: 'مشارك متميز' | 'نشط' | 'لم يرفع شواهد بعد';
+  tierLabel: 'سفير التميز' | 'مشارك متميز' | 'نشط' | 'لم يرفع شواهد بعد';
   lastUploadDate: string;
 }
 
@@ -61,8 +87,13 @@ export interface StageSummaryMetrics {
   pendingIndicators: number;
   completionRate: number;
   publishedEvidencesCount: number;
+  indicatorEvidencesCount: number;
+  initiativeEvidencesCount: number;
+  approvedEvidencesCount: number;
+  pendingReviewEvidencesCount: number;
   totalEvidencesCount: number;
   initiativesCount: number;
+  pendingProposalsCount: number;
   teachersCount: number;
   activeTeachersCount: number;
   teacherParticipationRate: number;
@@ -84,6 +115,7 @@ interface PortalContextValue {
   logoutTeacher: () => void;
   summary: StageSummaryMetrics;
   indicatorsWithMeta: IndicatorWithMeta[];
+  initiativesWithMeta: InitiativeWithMeta[];
   teacherStatsList: TeacherStats[];
   getTeacherStatsById: (teacherId: string) => TeacherStats | undefined;
   loginAsAdmin: (pin?: string) => boolean;
@@ -99,11 +131,18 @@ interface PortalContextValue {
   deleteTeacher: (teacherId: string) => void;
   addEvidence: (evidence: Omit<EvidenceItem, 'id'>) => void;
   updateEvidence: (evidence: EvidenceItem) => void;
+  reviewEvidence: (evidenceId: string, reviewStatus: ReviewStatus, reviewNote?: string) => void;
   deleteEvidence: (evidenceId: string) => void;
   updateImprovementNote: (indicatorId: string, note: ImprovementNote) => void;
   addInitiative: (initiative: Omit<Initiative, 'id'>) => void;
   updateInitiative: (initiative: Initiative) => void;
   deleteInitiative: (initiativeId: string) => void;
+  submitInitiativeProposal: (
+    proposal: Omit<InitiativeProposal, 'id' | 'submittedAt' | 'status'>
+  ) => void;
+  approveInitiativeProposal: (proposalId: string) => void;
+  rejectInitiativeProposal: (proposalId: string, principalNote?: string) => void;
+  deleteInitiativeProposal: (proposalId: string) => void;
   updateSchoolProfile: (patch: Partial<SchoolProfile>) => void;
   updateCloudConfig: (patch: Partial<CloudSyncConfig>) => void;
   exportJsonBackup: () => void;
@@ -126,6 +165,9 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             ...parsed,
             teachers: Array.isArray(parsed.teachers) ? parsed.teachers : [],
             evidences: Array.isArray(parsed.evidences) ? parsed.evidences : [],
+            initiativeProposals: Array.isArray(parsed.initiativeProposals)
+              ? parsed.initiativeProposals
+              : [],
             cloudConfig: {
               ...INITIAL_PORTAL_STATE.cloudConfig,
               ...(parsed.cloudConfig || {}),
@@ -172,11 +214,42 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
   }, [state]);
 
+  const activateAccountCloudConfig = (rawEmail?: string | null) => {
+    const email = rawEmail?.trim().toLowerCase();
+    if (!email) return;
+    setState((prev) => {
+      const byEmail = prev.cloudConfigsByEmail || {};
+      const existingForEmail = byEmail[email];
+      if (existingForEmail) {
+        return {
+          ...prev,
+          cloudConfig: { ...INITIAL_PORTAL_STATE.cloudConfig, ...existingForEmail, accountEmail: email },
+        };
+      }
+      const prevEmail = prev.cloudConfig.accountEmail?.trim().toLowerCase();
+      // If previous config belonged to a different account, start fresh for the newly signed-in email
+      const nextConfig: CloudSyncConfig =
+        prevEmail && prevEmail !== email
+          ? { ...INITIAL_PORTAL_STATE.cloudConfig, accountEmail: email }
+          : { ...INITIAL_PORTAL_STATE.cloudConfig, ...prev.cloudConfig, accountEmail: email };
+      return {
+        ...prev,
+        cloudConfig: nextConfig,
+        cloudConfigsByEmail: {
+          ...byEmail,
+          ...(prevEmail && prevEmail !== email ? { [prevEmail]: prev.cloudConfig } : {}),
+          [email]: nextConfig,
+        },
+      };
+    });
+  };
+
   useEffect(() => {
     const unsub = initGoogleAuth(
       (user) => {
         setGoogleUser(user);
         setGoogleConnected(true);
+        activateAccountCloudConfig(user.email);
       },
       () => {
         setGoogleUser(null);
@@ -194,6 +267,7 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       const res = await signInWithGoogleWorkspace();
       setGoogleUser(res.user);
       setGoogleConnected(true);
+      activateAccountCloudConfig(res.user.email);
       return true;
     } catch {
       return false;
@@ -213,12 +287,15 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     [state.teachers, loggedInTeacherId]
   );
 
+  // Strictly count ONLY indicator evidences (initiative evidences are independent)
   const indicatorsWithMeta = useMemo<IndicatorWithMeta[]>(() => {
     const standardMap = new Map(state.standards.map((s) => [s.id, s]));
     const domainMap = new Map(state.domains.map((d) => [d.id, d]));
 
     return state.indicators.map((ind) => {
-      const evidences = state.evidences.filter((e) => e.indicatorId === ind.id);
+      const evidences = state.evidences.filter(
+        (e) => !isInitiativeEvidence(e) && e.indicatorId === ind.id
+      );
       const publishedCount = evidences.filter((e) => e.publishStatus === 'منشور').length;
       const standard = standardMap.get(ind.standardId);
       const domain = domainMap.get(ind.domainId);
@@ -240,8 +317,35 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     });
   }, [state.standards, state.domains, state.indicators, state.evidences]);
 
+  // Independent metadata & teacher evidence counts for every school initiative
+  const initiativesWithMeta = useMemo<InitiativeWithMeta[]>(() => {
+    const domainMap = new Map(state.domains.map((d) => [d.id, d]));
+
+    return state.initiatives.map((init) => {
+      const evidences = state.evidences.filter(
+        (e) => isInitiativeEvidence(e) && e.initiativeId === init.id
+      );
+      const publishedEvidences = evidences.filter((e) => e.publishStatus === 'منشور');
+      const approvedEvidencesCount = publishedEvidences.filter(
+        (e) => getEvidenceReviewStatus(e) === 'معتمد'
+      ).length;
+      const teacherKeys = new Set(
+        publishedEvidences.map((e) => e.teacherId || e.teacherCivilId || e.teacherName)
+      );
+      return {
+        ...init,
+        evidences,
+        publishedEvidencesCount: publishedEvidences.length,
+        approvedEvidencesCount,
+        participatingTeachersCount: teacherKeys.size,
+        domainName: domainMap.get(init.domainId)?.name ?? '',
+      };
+    });
+  }, [state.initiatives, state.evidences, state.domains]);
+
   const teacherStatsList = useMemo<TeacherStats[]>(() => {
     const indicatorDomainMap = new Map(state.indicators.map((i) => [i.id, i.domainId]));
+    const initiativeDomainMap = new Map(state.initiatives.map((i) => [i.id, i.domainId]));
 
     return state.teachers
       .map((teacher) => {
@@ -250,11 +354,23 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             e.teacherId === teacher.id ||
             (e.teacherCivilId && cleanCivilId(e.teacherCivilId) === cleanCivilId(teacher.civilId))
         );
-        const indicatorIds = new Set(evidences.map((e) => e.indicatorId));
-        const domainCounts = new Map<string, number>();
+        const indicatorEvidences = evidences.filter((e) => !isInitiativeEvidence(e));
+        const initiativeEvidences = evidences.filter((e) => isInitiativeEvidence(e));
 
+        const indicatorIds = new Set(
+          indicatorEvidences.map((e) => e.indicatorId).filter(Boolean)
+        );
+        const initiativeIds = new Set(
+          initiativeEvidences.map((e) => e.initiativeId).filter((id): id is string => Boolean(id))
+        );
+
+        const domainCounts = new Map<string, number>();
         evidences.forEach((ev) => {
-          const domId = indicatorDomainMap.get(ev.indicatorId);
+          const domId = isInitiativeEvidence(ev)
+            ? ev.initiativeId
+              ? initiativeDomainMap.get(ev.initiativeId)
+              : undefined
+            : indicatorDomainMap.get(ev.indicatorId);
           if (domId) {
             domainCounts.set(domId, (domainCounts.get(domId) || 0) + 1);
           }
@@ -267,26 +383,47 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         }));
 
         const coveredDomainsCount = domainBreakdown.filter((d) => d.count > 0).length;
+        const approvedEvidencesCount = evidences.filter(
+          (e) => getEvidenceReviewStatus(e) === 'معتمد'
+        ).length;
+        const pendingReviewCount = evidences.filter(
+          (e) => getEvidenceReviewStatus(e) === 'قيد المراجعة'
+        ).length;
+        const needsImprovementCount = evidences.filter(
+          (e) => getEvidenceReviewStatus(e) === 'يحتاج تحسين'
+        ).length;
+
         const tierLabel: TeacherStats['tierLabel'] =
-          evidences.length >= 3
-            ? 'مشارك متميز'
-            : evidences.length >= 1
-              ? 'نشط'
-              : 'لم يرفع شواهد بعد';
+          evidences.length >= 5 ||
+          (approvedEvidencesCount >= 2 && initiativeEvidences.length >= 1)
+            ? 'سفير التميز'
+            : evidences.length >= 3
+              ? 'مشارك متميز'
+              : evidences.length >= 1
+                ? 'نشط'
+                : 'لم يرفع شواهد بعد';
 
         return {
           teacher,
           evidences,
+          indicatorEvidences,
+          initiativeEvidences,
           evidencesCount: evidences.length,
+          indicatorEvidencesCount: indicatorEvidences.length,
+          initiativeEvidencesCount: initiativeEvidences.length,
           coveredIndicatorsCount: indicatorIds.size,
+          coveredInitiativesCount: initiativeIds.size,
           coveredDomainsCount,
+          approvedEvidencesCount,
+          pendingReviewCount,
+          needsImprovementCount,
           domainBreakdown,
           tierLabel,
           lastUploadDate: evidences[0]?.executionDate || '—',
         };
       })
       .sort((a, b) => b.evidencesCount - a.evidencesCount);
-  }, [state.teachers, state.evidences, state.indicators, state.domains]);
+  }, [state.teachers, state.evidences, state.indicators, state.initiatives, state.domains]);
 
   const getTeacherStatsById = (teacherId: string) =>
     teacherStatsList.find((ts) => ts.teacher.id === teacherId);
@@ -315,8 +452,22 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const indicatorsCount = indicatorsWithMeta.length;
     const completedIndicators = indicatorsWithMeta.filter((i) => i.isComplete).length;
     const pendingIndicators = indicatorsCount - completedIndicators;
-    const publishedEvidencesCount = state.evidences.filter(
-      (e) => e.publishStatus === 'منشور'
+    const publishedEvidences = state.evidences.filter((e) => e.publishStatus === 'منشور');
+    const publishedEvidencesCount = publishedEvidences.length;
+    const indicatorEvidencesCount = publishedEvidences.filter(
+      (e) => !isInitiativeEvidence(e)
+    ).length;
+    const initiativeEvidencesCount = publishedEvidences.filter((e) =>
+      isInitiativeEvidence(e)
+    ).length;
+    const approvedEvidencesCount = state.evidences.filter(
+      (e) => getEvidenceReviewStatus(e) === 'معتمد'
+    ).length;
+    const pendingReviewEvidencesCount = state.evidences.filter(
+      (e) => getEvidenceReviewStatus(e) === 'قيد المراجعة'
+    ).length;
+    const pendingProposalsCount = (state.initiativeProposals || []).filter(
+      (p) => p.status === 'قيد المراجعة'
     ).length;
 
     const teachersCount = state.teachers.length;
@@ -333,8 +484,13 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       completionRate:
         indicatorsCount > 0 ? Math.round((completedIndicators / indicatorsCount) * 100) : 0,
       publishedEvidencesCount,
+      indicatorEvidencesCount,
+      initiativeEvidencesCount,
+      approvedEvidencesCount,
+      pendingReviewEvidencesCount,
       totalEvidencesCount: state.evidences.length,
       initiativesCount: state.initiatives.filter((i) => i.published).length,
+      pendingProposalsCount,
       teachersCount,
       activeTeachersCount,
       teacherParticipationRate,
@@ -441,18 +597,34 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const addEvidence = (evidence: Omit<EvidenceItem, 'id'>) => {
     const newId = `ev-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`;
+    const resolvedKind =
+      evidence.targetKind ||
+      (evidence.initiativeId && !evidence.indicatorId ? 'initiative' : 'indicator');
+
+    const normalizedEvidence: EvidenceItem = {
+      ...evidence,
+      id: newId,
+      targetKind: resolvedKind,
+      indicatorId: resolvedKind === 'initiative' ? '' : evidence.indicatorId,
+      reviewStatus: evidence.reviewStatus || 'قيد المراجعة',
+    };
+
     setState((prev) => ({
       ...prev,
-      evidences: [{ ...evidence, id: newId }, ...prev.evidences],
-      indicators: prev.indicators.map((ind) =>
-        ind.id === evidence.indicatorId
-          ? {
-              ...ind,
-              lastUpdated: evidence.executionDate || new Date().toLocaleDateString('ar-SA'),
-              achievedScore: Math.max(ind.achievedScore, 92),
-            }
-          : ind
-      ),
+      evidences: [normalizedEvidence, ...prev.evidences],
+      indicators:
+        resolvedKind === 'indicator' && normalizedEvidence.indicatorId
+          ? prev.indicators.map((ind) =>
+              ind.id === normalizedEvidence.indicatorId
+                ? {
+                    ...ind,
+                    lastUpdated:
+                      normalizedEvidence.executionDate || new Date().toLocaleDateString('ar-SA'),
+                    achievedScore: Math.max(ind.achievedScore, 92),
+                  }
+                : ind
+            )
+          : prev.indicators,
     }));
   };
 
@@ -460,6 +632,27 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setState((prev) => ({
       ...prev,
       evidences: prev.evidences.map((e) => (e.id === evidence.id ? evidence : e)),
+    }));
+  };
+
+  const reviewEvidence = (
+    evidenceId: string,
+    reviewStatus: ReviewStatus,
+    reviewNote?: string
+  ) => {
+    const reviewedAt = new Date().toLocaleDateString('ar-SA');
+    setState((prev) => ({
+      ...prev,
+      evidences: prev.evidences.map((e) =>
+        e.id === evidenceId
+          ? {
+              ...e,
+              reviewStatus,
+              reviewNote: reviewNote?.trim() || '',
+              reviewedAt,
+            }
+          : e
+      ),
     }));
   };
 
@@ -501,6 +694,81 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }));
   };
 
+  const submitInitiativeProposal = (
+    proposal: Omit<InitiativeProposal, 'id' | 'submittedAt' | 'status'>
+  ) => {
+    const newProposal: InitiativeProposal = {
+      ...proposal,
+      id: `prop-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+      submittedAt: new Date().toISOString().slice(0, 10),
+      status: 'قيد المراجعة',
+    };
+    setState((prev) => ({
+      ...prev,
+      initiativeProposals: [newProposal, ...(prev.initiativeProposals || [])],
+    }));
+  };
+
+  const approveInitiativeProposal = (proposalId: string) => {
+    setState((prev) => {
+      const target = (prev.initiativeProposals || []).find((p) => p.id === proposalId);
+      if (!target || target.status === 'معتمد') return prev;
+
+      const createdInitiative: Initiative = {
+        id: `init-${Date.now()}`,
+        title: target.title,
+        subtitle: target.subtitle || 'مبادرة نوعية مقترحة ومعتمدة في ثانوية الفضيلة الأولى',
+        domainId: target.domainId,
+        description: target.description,
+        objectives:
+          target.objectives.length > 0
+            ? target.objectives
+            : ['تفعيل المبادرة ميدانياً وتوثيق أثرها التعليمي والتربوي لدى الطلاب.'],
+        measurableImpact:
+          target.measurableImpact || 'تحقيق أثر إيجابي موثق على نواتج التعلم والبيئة المدرسية.',
+        impactMetricValue: target.impactMetricValue || '100%',
+        impactMetricLabel: target.impactMetricLabel || 'نسبة التنفيذ المستهدفة',
+        targetAudience: target.targetAudience || 'طلاب ثانوية الفضيلة الأولى',
+        executingEntity: `مبادرة المعلم ${target.teacherName}`,
+        academicYear: prev.profile.academicYear.split(' ')[0] || '1447هـ',
+        published: true,
+        proposedByTeacherName: target.teacherName,
+      };
+
+      return {
+        ...prev,
+        initiatives: [createdInitiative, ...prev.initiatives],
+        initiativeProposals: (prev.initiativeProposals || []).map((p) =>
+          p.id === proposalId
+            ? { ...p, status: 'معتمد', principalNote: 'تم اعتماد المقترح ونشره ضمن مبادرات المدرسة.' }
+            : p
+        ),
+      };
+    });
+  };
+
+  const rejectInitiativeProposal = (proposalId: string, principalNote?: string) => {
+    setState((prev) => ({
+      ...prev,
+      initiativeProposals: (prev.initiativeProposals || []).map((p) =>
+        p.id === proposalId
+          ? {
+              ...p,
+              status: 'مرفوض',
+              principalNote: principalNote?.trim() || 'لم يُعتمد المقترح في الدورة الحالية.',
+            }
+          : p
+      ),
+    }));
+  };
+
+  const deleteInitiativeProposal = (proposalId: string) => {
+    setState((prev) => ({
+      ...prev,
+      initiativeProposals: (prev.initiativeProposals || []).filter((p) => p.id !== proposalId),
+    }));
+  };
+
   const updateSchoolProfile = (patch: Partial<SchoolProfile>) => {
     setState((prev) => ({
       ...prev,
@@ -509,10 +777,24 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   };
 
   const updateCloudConfig = (patch: Partial<CloudSyncConfig>) => {
-    setState((prev) => ({
-      ...prev,
-      cloudConfig: { ...prev.cloudConfig, ...patch },
-    }));
+    setState((prev) => {
+      const activeEmail =
+        googleUser?.email?.trim().toLowerCase() ||
+        patch.accountEmail?.trim().toLowerCase() ||
+        prev.cloudConfig.accountEmail?.trim().toLowerCase();
+      const updated: CloudSyncConfig = {
+        ...prev.cloudConfig,
+        ...patch,
+        ...(activeEmail ? { accountEmail: activeEmail } : {}),
+      };
+      return {
+        ...prev,
+        cloudConfig: updated,
+        cloudConfigsByEmail: activeEmail
+          ? { ...(prev.cloudConfigsByEmail || {}), [activeEmail]: updated }
+          : prev.cloudConfigsByEmail,
+      };
+    });
   };
 
   const exportJsonBackup = () => {
@@ -536,6 +818,9 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         ...parsed,
         teachers: Array.isArray(parsed.teachers) ? parsed.teachers : [],
         evidences: Array.isArray(parsed.evidences) ? parsed.evidences : [],
+        initiativeProposals: Array.isArray(parsed.initiativeProposals)
+          ? parsed.initiativeProposals
+          : [],
       });
       return { ok: true, message: 'تم استيراد النسخة الاحتياطية وتحديث بيانات البوابة بنجاح.' };
     } catch {
@@ -544,28 +829,39 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   };
 
   const exportEvidenceCsv = () => {
+    const indicatorMap = new Map(indicatorsWithMeta.map((i) => [i.id, i]));
+    const initiativeMap = new Map(initiativesWithMeta.map((i) => [i.id, i]));
+
     const headers = [
-      'رمز المجال',
-      'اسم المجال',
-      'رمز المعيار',
-      'رقم المؤشر',
-      'نص المؤشر الرسمي',
-      'حالة الإنجاز',
-      'عدد الشواهد المنشورة',
-      'عناوين الشواهد المرتبطة',
-      'تاريخ آخر تحديث',
+      'مسار الشاهد',
+      'المؤشر / المبادرة',
+      'المجال',
+      'عنوان الشاهد',
+      'نوع الشاهد',
+      'اسم المعلم',
+      'حالة الاعتماد',
+      'ملاحظة المدير',
+      'تاريخ التنفيذ',
+      'الملف / الرابط',
     ];
-    const rows = indicatorsWithMeta.map((ind) => [
-      ind.domainCode,
-      ind.domainName,
-      ind.standardCode,
-      ind.code,
-      ind.officialText,
-      ind.isComplete ? 'مكتمل' : 'بانتظار الشواهد',
-      String(ind.publishedCount),
-      ind.evidences.map((e) => `${e.title} (${e.teacherName})`).join(' | '),
-      ind.lastUpdated,
-    ]);
+
+    const rows = state.evidences.map((ev) => {
+      const isInit = isInitiativeEvidence(ev);
+      const ind = !isInit ? indicatorMap.get(ev.indicatorId) : undefined;
+      const init = isInit && ev.initiativeId ? initiativeMap.get(ev.initiativeId) : undefined;
+      return [
+        isInit ? 'مبادرة مدرسية' : 'مؤشر تقويم',
+        isInit ? init?.title || ev.programName : ind ? `[${ind.code}] ${ind.officialText}` : ev.indicatorId,
+        isInit ? init?.domainName || '—' : ind?.domainName || '—',
+        ev.title,
+        ev.type,
+        ev.teacherName,
+        getEvidenceReviewStatus(ev),
+        ev.reviewNote || '—',
+        ev.executionDate,
+        ev.externalUrl || ev.fileName,
+      ];
+    });
 
     const csvContent =
       '\uFEFF' +
@@ -577,7 +873,7 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `مصفوفة-شواهد-ثانوية-الفضيلة-الأولى-1447.csv`;
+    a.download = `سجل-شواهد-ثانوية-الفضيلة-الأولى-1447.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -605,6 +901,7 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         logoutTeacher,
         summary,
         indicatorsWithMeta,
+        initiativesWithMeta,
         teacherStatsList,
         getTeacherStatsById,
         loginAsAdmin,
@@ -614,11 +911,16 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         deleteTeacher,
         addEvidence,
         updateEvidence,
+        reviewEvidence,
         deleteEvidence,
         updateImprovementNote,
         addInitiative,
         updateInitiative,
         deleteInitiative,
+        submitInitiativeProposal,
+        approveInitiativeProposal,
+        rejectInitiativeProposal,
+        deleteInitiativeProposal,
         updateSchoolProfile,
         updateCloudConfig,
         exportJsonBackup,

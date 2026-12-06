@@ -1,34 +1,59 @@
 import React from 'react';
-import { Download, ExternalLink, FileText, Printer, X } from 'lucide-react';
+import {
+  AlertCircle,
+  CheckCircle2,
+  Clock,
+  Download,
+  ExternalLink,
+  FileText,
+  Printer,
+  X,
+} from 'lucide-react';
 import { EvidenceItem } from '../types/portal';
-import { IndicatorWithMeta, usePortal } from '../context/PortalContext';
+import {
+  getEvidenceReviewStatus,
+  IndicatorWithMeta,
+  InitiativeWithMeta,
+  isInitiativeEvidence,
+  usePortal,
+} from '../context/PortalContext';
 
 interface EvidencePreviewModalProps {
   evidence: EvidenceItem | null;
   indicator?: IndicatorWithMeta;
+  initiative?: InitiativeWithMeta;
   onClose: () => void;
 }
 
 export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
   evidence,
   indicator,
+  initiative,
   onClose,
 }) => {
   const { state } = usePortal();
 
   if (!evidence) return null;
 
+  const isInit = isInitiativeEvidence(evidence);
+  const reviewStatus = getEvidenceReviewStatus(evidence);
+
   const handleDownloadSummary = () => {
     const content = [
       `بوابة بصمة إنجاز — ${state.profile.schoolName}`,
       `=================================================`,
+      `مسار الشاهد: ${isInit ? 'مبادرة مدرسية نوعية' : 'مؤشر تقويم مدرسي'}`,
       `عنوان الشاهد: ${evidence.title}`,
       `نوع الشاهد: ${evidence.type}`,
-      `المبادرة / البرنامج: ${evidence.programName}`,
+      isInit
+        ? `المبادرة المرتبطة: ${initiative?.title || evidence.programName}`
+        : `البرنامج / الفعالية: ${evidence.programName}`,
       `المعلم المنفذ: ${evidence.teacherName}`,
       `الجهة المنفذة: ${evidence.executingEntity}`,
       `تاريخ التنفيذ: ${evidence.executionDate}`,
       `حالة النشر: ${evidence.publishStatus}`,
+      `حالة الاعتماد الإداري: ${reviewStatus}`,
+      evidence.reviewNote ? `ملاحظة مدير المدرسة: ${evidence.reviewNote}` : '',
       `الملف المرفق: ${evidence.fileName} (${evidence.fileType} · ${evidence.fileSize})`,
       evidence.externalUrl ? `رابط Google Drive: ${evidence.externalUrl}` : '',
       indicator ? `المؤشر المرتبط: [${indicator.code}] ${indicator.officialText}` : '',
@@ -95,11 +120,16 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
             </div>
             <div className="text-right sm:text-left space-y-1 shrink-0">
               <p className="text-xs text-[#B58732] dark:text-[#E5C17A] font-bold">
-                بطاقة توثيق شاهد رسمي
+                {isInit ? 'بطاقة توثيق شاهد مبادرة' : 'بطاقة توثيق شاهد مؤشر'}
               </p>
               {indicator && (
                 <p className="text-xs font-mono tabular-nums text-[#4B5D57] dark:text-[#9CB0A9]">
                   المؤشر {indicator.code}
+                </p>
+              )}
+              {isInit && (
+                <p className="text-xs font-semibold text-[#0B5D44] dark:text-[#34D399]">
+                  {initiative?.title || evidence.programName}
                 </p>
               )}
               <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9] tabular-nums">
@@ -110,11 +140,28 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
 
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2 text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
-              <span className="font-semibold text-[#0B5D44] dark:text-[#34D399]">{evidence.type}</span>
+              <span className="font-semibold text-[#0B5D44] dark:text-[#34D399]">
+                {evidence.type}
+              </span>
               <span aria-hidden="true">·</span>
               <span>{evidence.programName}</span>
               <span aria-hidden="true">·</span>
-              <span>{evidence.publishStatus}</span>
+              {reviewStatus === 'معتمد' ? (
+                <span className="inline-flex items-center gap-1 font-semibold text-[#0B5D44] dark:text-[#34D399]">
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  معتمد من المدير
+                </span>
+              ) : reviewStatus === 'يحتاج تحسين' ? (
+                <span className="inline-flex items-center gap-1 font-semibold text-amber-700 dark:text-amber-400">
+                  <AlertCircle className="w-3.5 h-3.5" />
+                  ملاحظة تحسين
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1">
+                  <Clock className="w-3.5 h-3.5" />
+                  قيد المراجعة
+                </span>
+              )}
             </div>
             <h3
               id="evidence-modal-title"
@@ -126,6 +173,17 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
               {evidence.summary}
             </p>
           </div>
+
+          {evidence.reviewNote && (
+            <div className="p-4 rounded-2xl glass-subtle space-y-1 text-xs">
+              <p className="font-bold text-[#B58732] dark:text-[#E5C17A]">
+                ملاحظة مدير المدرسة {evidence.reviewedAt ? `· ${evidence.reviewedAt}` : ''}
+              </p>
+              <p className="text-[#101A17] dark:text-[#EDF4F1] leading-relaxed">
+                {evidence.reviewNote}
+              </p>
+            </div>
+          )}
 
           {evidence.highlights.length > 0 && (
             <div className="space-y-3">
@@ -169,6 +227,14 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
                 <dt className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">المجال والمعيار المرتبط</dt>
                 <dd className="font-semibold text-[#101A17] dark:text-[#EDF4F1] mt-0.5">
                   {indicator.domainName} / {indicator.standardName}
+                </dd>
+              </div>
+            )}
+            {initiative && (
+              <div>
+                <dt className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">المبادرة والمجال المرتبط</dt>
+                <dd className="font-semibold text-[#101A17] dark:text-[#EDF4F1] mt-0.5">
+                  {initiative.title} ({initiative.domainName})
                 </dd>
               </div>
             )}

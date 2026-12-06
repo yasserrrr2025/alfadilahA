@@ -347,51 +347,70 @@ export async function syncPortalDataToGoogleSheet(
   }
 
   if (evidenceTab) {
-    clearRanges.push(`'${evidenceTab}'!A1:J1000`);
+    const initTitleMap = new Map(initiatives.map((i) => [i.id, i.title]));
+    clearRanges.push(`'${evidenceTab}'!A1:L1000`);
     dataUpdates.push({
       range: `'${evidenceTab}'!A1`,
       values: [
         [
-          'رقم المؤشر',
+          'مسار الشاهد',
+          'المؤشر / المبادرة',
           'عنوان الشاهد',
           'نوع الشاهد',
           'اسم المعلم',
           'السجل المدني',
           'البرنامج / المبادرة',
+          'حالة الاعتماد',
           'تاريخ التنفيذ',
           'اسم الملف',
           'رابط Google Drive',
           'الملخص',
         ],
-        ...evidences.map((e) => [
-          indicatorCodeMap.get(e.indicatorId) || e.indicatorId,
-          e.title,
-          e.type,
-          e.teacherName,
-          e.teacherCivilId || '',
-          e.programName,
-          e.executionDate,
-          e.fileName,
-          e.externalUrl || '',
-          e.summary,
-        ]),
+        ...evidences.map((e) => {
+          const isInit = e.targetKind === 'initiative' || (!e.indicatorId && Boolean(e.initiativeId));
+          const targetCol = isInit
+            ? (e.initiativeId && initTitleMap.get(e.initiativeId)) || e.programName || 'مبادرة'
+            : indicatorCodeMap.get(e.indicatorId) || e.indicatorId;
+          return [
+            isInit ? 'مبادرة مدرسية' : 'مؤشر تقويم',
+            targetCol,
+            e.title,
+            e.type,
+            e.teacherName,
+            e.teacherCivilId || '',
+            e.programName,
+            e.reviewStatus || 'قيد المراجعة',
+            e.executionDate,
+            e.fileName,
+            e.externalUrl || '',
+            e.summary,
+          ];
+        }),
       ],
     });
   }
 
   if (initiativeTab) {
-    clearRanges.push(`'${initiativeTab}'!A1:E500`);
+    clearRanges.push(`'${initiativeTab}'!A1:F500`);
     dataUpdates.push({
       range: `'${initiativeTab}'!A1`,
       values: [
-        ['اسم المبادرة', 'المجال', 'المؤشر الكمي', 'الأثر المحقق', 'العام الدراسي'],
-        ...initiatives.map((i) => [
-          i.title,
-          domainNameMap.get(i.domainId) || '',
-          i.impactMetricValue,
-          i.measurableImpact,
-          i.academicYear,
-        ]),
+        ['اسم المبادرة', 'المجال', 'عدد شواهد المعلمين', 'المؤشر الكمي', 'الأثر المحقق', 'العام الدراسي'],
+        ...initiatives.map((i) => {
+          const count = evidences.filter(
+            (e) =>
+              (e.targetKind === 'initiative' || (!e.indicatorId && Boolean(e.initiativeId))) &&
+              e.initiativeId === i.id
+          ).length;
+          return [
+            i.title,
+            domainNameMap.get(i.domainId) || '',
+            String(count),
+            i.impactMetricValue,
+            i.measurableImpact,
+            i.academicYear,
+          ];
+        }),
       ],
     });
   }

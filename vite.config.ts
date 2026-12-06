@@ -44,6 +44,7 @@ export default defineConfig(() => {
         'firebase/app',
         'firebase/auth',
         'xlsx',
+        'qrcode',
       ],
     },
     server: {

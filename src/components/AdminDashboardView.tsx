@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bar,
   BarChart,
@@ -9,9 +9,11 @@ import {
   YAxis,
 } from 'recharts';
 import {
+  AlertCircle,
   Award,
   Check,
   CheckCircle2,
+  Clock,
   Cloud,
   Copy,
   Download,
@@ -21,8 +23,10 @@ import {
   FilePlus2,
   FileSpreadsheet,
   FolderPlus,
+  Lightbulb,
   Link2,
   LogOut,
+  MessageSquare,
   Printer,
   RefreshCw,
   RotateCcw,
@@ -32,9 +36,22 @@ import {
   Upload,
   UploadCloud,
   UserPlus,
+  XCircle,
 } from 'lucide-react';
-import { usePortal } from '../context/PortalContext';
-import { EvidenceType, PortalRoute, Teacher } from '../types/portal';
+import {
+  getEvidenceReviewStatus,
+  isInitiativeEvidence,
+  TeacherStats,
+  usePortal,
+} from '../context/PortalContext';
+import {
+  EvidenceItem,
+  EvidenceTargetKind,
+  EvidenceType,
+  PortalRoute,
+  ReviewStatus,
+  Teacher,
+} from '../types/portal';
 import {
   cleanCivilId,
   downloadTeachersTemplateXlsx,
@@ -53,6 +70,8 @@ import {
 } from '../services/googleWorkspace';
 import { GoogleSignInButton } from './GoogleSignInButton';
 import { ConfirmActionModal } from './ConfirmActionModal';
+import { EvidencePreviewModal } from './EvidencePreviewModal';
+import { TeacherCertificateModal } from './TeacherCertificateModal';
 
 interface AdminDashboardViewProps {
   onNavigate: (route: PortalRoute) => void;
@@ -80,6 +99,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
     state,
     summary,
     indicatorsWithMeta,
+    initiativesWithMeta,
     teacherStatsList,
     googleUser,
     googleConnected,
@@ -91,9 +111,13 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
     addTeachersBulk,
     deleteTeacher,
     addEvidence,
+    reviewEvidence,
     deleteEvidence,
     addInitiative,
     deleteInitiative,
+    approveInitiativeProposal,
+    rejectInitiativeProposal,
+    deleteInitiativeProposal,
     updateSchoolProfile,
     updateCloudConfig,
     exportJsonBackup,
@@ -120,15 +144,22 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
 
   // Teacher Report filter
   const [reportTierFilter, setReportTierFilter] = useState<
-    'all' | 'مشارك متميز' | 'نشط' | 'لم يرفع شواهد بعد'
+    'all' | 'سفير التميز' | 'مشارك متميز' | 'نشط' | 'لم يرفع شواهد بعد'
   >('all');
   const [reportSearch, setReportSearch] = useState('');
+  const [certificateTeacherStats, setCertificateTeacherStats] = useState<TeacherStats | null>(null);
 
   // Cloud Sync controls
   const [sheetInput, setSheetInput] = useState(state.cloudConfig.spreadsheetId || '');
   const [availableSheetTabs, setAvailableSheetTabs] = useState<string[]>([]);
   const [selectedSheetTab, setSelectedSheetTab] = useState('');
   const [cloudBusy, setCloudBusy] = useState(false);
+
+  useEffect(() => {
+    setSheetInput(state.cloudConfig.spreadsheetId || '');
+    setAvailableSheetTabs([]);
+    setSelectedSheetTab('');
+  }, [state.cloudConfig.accountEmail, state.cloudConfig.spreadsheetId]);
 
   // Confirmation modal state
   const [confirmState, setConfirmState] = useState<{
@@ -146,21 +177,30 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
     action: () => {},
   });
 
-  // Add evidence state
+  // Add evidence state (dual mode: indicator or initiative)
+  const [evTargetKind, setEvTargetKind] = useState<EvidenceTargetKind>('indicator');
   const [evIndicatorId, setEvIndicatorId] = useState(indicatorsWithMeta[0]?.id || '');
+  const [evInitiativeId, setEvInitiativeId] = useState(state.initiatives[0]?.id || '');
   const [evTitle, setEvTitle] = useState('');
   const [evType, setEvType] = useState<EvidenceType>('وثيقة رسمية');
   const [evTeacherId, setEvTeacherId] = useState('');
   const [evTeacherManual, setEvTeacherManual] = useState('');
   const [evProgram, setEvProgram] = useState('');
   const [evEntity, setEvEntity] = useState('');
-  const [evDate, setEvDate] = useState(new Date().toLocaleDateString('ar-SA'));
+  const [evDate, setEvDate] = useState(new Date().toISOString().slice(0, 10));
   const [evFileName, setEvFileName] = useState('');
   const [evFileSize, setEvFileSize] = useState('1.8 MB');
   const [evUrl, setEvUrl] = useState('');
   const [evDriveId, setEvDriveId] = useState('');
   const [evSummary, setEvSummary] = useState('');
   const [uploadingDriveFile, setUploadingDriveFile] = useState(false);
+
+  // Evidence review & filters
+  const [evTrackFilter, setEvTrackFilter] = useState<'all' | 'indicator' | 'initiative'>('all');
+  const [evReviewFilter, setEvReviewFilter] = useState<'all' | ReviewStatus>('all');
+  const [reviewNoteTargetId, setReviewNoteTargetId] = useState<string | null>(null);
+  const [reviewNoteDraft, setReviewNoteDraft] = useState('');
+  const [previewAdminEvidence, setPreviewAdminEvidence] = useState<EvidenceItem | null>(null);
 
   // Add initiative state
   const [initTitle, setInitTitle] = useState('');
@@ -436,26 +476,41 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
 
   const handleAddEvidence = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!evTitle.trim() || !evIndicatorId) return;
+    if (!evTitle.trim()) return;
+    if (evTargetKind === 'indicator' && !evIndicatorId) return;
+    if (evTargetKind === 'initiative' && !evInitiativeId) return;
+
     const selectedTeacher = state.teachers.find((t) => t.id === evTeacherId);
+    const chosenInit =
+      evTargetKind === 'initiative'
+        ? state.initiatives.find((i) => i.id === evInitiativeId)
+        : undefined;
+
     addEvidence({
-      indicatorId: evIndicatorId,
+      targetKind: evTargetKind,
+      indicatorId: evTargetKind === 'initiative' ? '' : evIndicatorId,
+      initiativeId: evTargetKind === 'initiative' ? evInitiativeId : undefined,
       title: evTitle.trim(),
       summary: evSummary.trim() || 'شاهد ميداني موثق ومعتمد ضمن ملف إنجاز ثانوية الفضيلة الأولى.',
       type: evType,
-      programName: evProgram.trim() || 'برنامج التميز المؤسسي',
+      programName:
+        evTargetKind === 'initiative'
+          ? chosenInit?.title || evProgram.trim() || 'مبادرة مدرسية نوعية'
+          : evProgram.trim() || 'برنامج التميز المؤسسي',
       teacherId: selectedTeacher?.id,
       teacherName: selectedTeacher?.name || evTeacherManual.trim() || state.profile.principalName,
       teacherCivilId: selectedTeacher?.civilId,
       executingEntity: evEntity.trim() || 'لجنة التميز والجودة',
-      executionDate: evDate.trim() || new Date().toLocaleDateString('ar-SA'),
+      executionDate: evDate.trim() || new Date().toISOString().slice(0, 10),
       publishStatus: 'منشور',
+      reviewStatus: 'معتمد',
+      reviewedAt: new Date().toLocaleDateString('ar-SA'),
       fileName: evFileName.trim() || 'شاهد_معتمد_1447.pdf',
       fileType: 'PDF',
       fileSize: evFileSize,
       externalUrl: evUrl.trim() || undefined,
       driveFileId: evDriveId || undefined,
-      highlights: ['شاهد موثق عبر صفحة مدير المدرسة — ثانوية الفضيلة الأولى'],
+      highlights: ['شاهد موثق ومعتمد عبر صفحة مدير المدرسة — ثانوية الفضيلة الأولى'],
     });
     setEvTitle('');
     setEvProgram('');
@@ -464,7 +519,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
     setEvUrl('');
     setEvDriveId('');
     setEvSummary('');
-    showNotice('تم حفظ الشاهد ونشره وتحديث تقارير الإنجاز تلقائياً.');
+    showNotice('تم حفظ الشاهد واعتماده ونشره وتحديث تقارير الإنجاز تلقائياً.');
   };
 
   const handleAddInitiative = (e: React.FormEvent) => {
@@ -542,11 +597,23 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
     () =>
       teacherStatsList.slice(0, 8).map((ts) => ({
         name: ts.teacher.name.split(' ').slice(0, 2).join(' '),
-        'عدد الشواهد': ts.evidencesCount,
-        'المؤشرات المغطاة': ts.coveredIndicatorsCount,
+        'شواهد المؤشرات': ts.indicatorEvidencesCount,
+        'شواهد المبادرات': ts.initiativeEvidencesCount,
       })),
     [teacherStatsList]
   );
+
+  const filteredAdminEvidences = useMemo(() => {
+    return state.evidences.filter((ev) => {
+      const isInit = isInitiativeEvidence(ev);
+      if (evTrackFilter === 'indicator' && isInit) return false;
+      if (evTrackFilter === 'initiative' && !isInit) return false;
+      if (evReviewFilter !== 'all' && getEvidenceReviewStatus(ev) !== evReviewFilter) {
+        return false;
+      }
+      return true;
+    });
+  }, [state.evidences, evTrackFilter, evReviewFilter]);
 
   const avgEvidencesPerTeacher =
     summary.teachersCount > 0
@@ -655,8 +722,20 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           { id: 'teachers', label: `إعداد وإضافة المعلمين (${state.teachers.length})` },
           { id: 'teacher-report', label: 'تقرير المعلمين والإحصائيات' },
           { id: 'cloud', label: 'الربط مع Drive و Google Sheets' },
-          { id: 'evidences', label: `إدارة الشواهد (${state.evidences.length})` },
-          { id: 'initiatives', label: `المبادرات (${state.initiatives.length})` },
+          {
+            id: 'evidences',
+            label:
+              summary.pendingReviewEvidencesCount > 0
+                ? `مراجعة واعتماد الشواهد (${state.evidences.length} · ${summary.pendingReviewEvidencesCount} للمراجعة)`
+                : `مراجعة واعتماد الشواهد (${state.evidences.length})`,
+          },
+          {
+            id: 'initiatives',
+            label:
+              summary.pendingProposalsCount > 0
+                ? `المبادرات والمقترحات (${state.initiatives.length} · ${summary.pendingProposalsCount} مقترح)`
+                : `المبادرات والمقترحات (${state.initiatives.length})`,
+          },
           { id: 'profile', label: 'الإعدادات والنسخ الاحتياطي' },
         ].map((item) => (
           <button
@@ -1001,7 +1080,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                   exportTeachersReportXlsx(
                     state.teachers,
                     state.evidences,
-                    new Map(state.indicators.map((i) => [i.id, i.code]))
+                    new Map(state.indicators.map((i) => [i.id, i.code])),
+                    new Map(state.initiatives.map((i) => [i.id, i.title]))
                   )
                 }
                 className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium btn-glass-primary rounded-xl cursor-pointer"
@@ -1079,8 +1159,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                         direction: 'rtl',
                       }}
                     />
-                    <Bar dataKey="عدد الشواهد" fill="#0A4A36" radius={[4, 4, 0, 0]} maxBarSize={38} />
-                    <Bar dataKey="المؤشرات المغطاة" fill="#A67C2E" radius={[4, 4, 0, 0]} maxBarSize={38} />
+                    <Bar dataKey="شواهد المؤشرات" fill="#0B5D44" radius={[4, 4, 0, 0]} maxBarSize={38} />
+                    <Bar dataKey="شواهد المبادرات" fill="#B58732" radius={[4, 4, 0, 0]} maxBarSize={38} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -1089,34 +1169,36 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
 
           {/* Filter & Full Teachers Report Table */}
           <div className="glass-panel rounded-2xl overflow-hidden">
-            <div className="p-4 bg-[#F8F8F5] dark:bg-[#0F1614] border-b border-[#E3E1D8] dark:border-[#1E2B27] flex flex-wrap items-center justify-between gap-3 no-print">
-              <div className="flex flex-wrap items-center gap-1 p-1 bg-[#F0EFEA] dark:bg-[#121A18] rounded-md">
-                {(['all', 'مشارك متميز', 'نشط', 'لم يرفع شواهد بعد'] as const).map((tier) => (
-                  <button
-                    key={tier}
-                    type="button"
-                    onClick={() => setReportTierFilter(tier)}
-                    className={`px-3 py-1 text-xs font-medium rounded cursor-pointer ${
-                      reportTierFilter === tier
-                        ? 'bg-white dark:bg-[#1C2824] text-[#0A4A36] dark:text-[#34D399]'
-                        : 'text-[#525856] dark:text-[#9CA8A3]'
-                    }`}
-                  >
-                    {tier === 'all' ? 'الجميع' : tier}
-                  </button>
-                ))}
+            <div className="p-4 bg-white/40 dark:bg-white/[0.02] border-b border-black/8 dark:border-white/10 flex flex-wrap items-center justify-between gap-3 no-print">
+              <div className="flex flex-wrap items-center gap-1 p-1 glass-subtle rounded-xl">
+                {(['all', 'سفير التميز', 'مشارك متميز', 'نشط', 'لم يرفع شواهد بعد'] as const).map(
+                  (tier) => (
+                    <button
+                      key={tier}
+                      type="button"
+                      onClick={() => setReportTierFilter(tier)}
+                      className={`px-3 py-1.5 text-xs font-semibold rounded-lg cursor-pointer whitespace-nowrap ${
+                        reportTierFilter === tier
+                          ? 'bg-white dark:bg-[#1C2824] text-[#0B5D44] dark:text-[#34D399] shadow-xs'
+                          : 'text-[#4B5D57] dark:text-[#9CB0A9]'
+                      }`}
+                    >
+                      {tier === 'all' ? 'الجميع' : tier}
+                    </button>
+                  )
+                )}
               </div>
               <input
                 type="text"
                 value={reportSearch}
                 onChange={(e) => setReportSearch(e.target.value)}
                 placeholder="تصفية باسم المعلم أو التخصص..."
-                className="px-3 py-1.5 text-xs bg-white dark:bg-[#121A18] border border-[#E3E1D8] dark:border-[#1E2B27] rounded-md w-full sm:w-56"
+                className="px-3.5 py-2 text-xs glass-input rounded-xl w-full sm:w-56"
               />
             </div>
 
             {filteredReportList.length === 0 ? (
-              <div className="p-10 text-center text-sm text-[#525856] dark:text-[#9CA8A3]">
+              <div className="p-10 text-center text-sm text-[#4B5D57] dark:text-[#9CB0A9]">
                 {state.teachers.length === 0
                   ? 'أضف المعلمين من تبويب «إعداد وإضافة المعلمين» ليظهر تقريرهم التفصيلي هنا.'
                   : 'لا توجد بيانات مطابقة لهذا التصنيف.'}
@@ -1125,65 +1207,78 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
               <div className="overflow-x-auto">
                 <table className="w-full text-right border-collapse">
                   <thead>
-                    <tr className="border-b border-[#E3E1D8] dark:border-[#1E2B27] text-xs text-[#525856] dark:text-[#9CA8A3]">
+                    <tr className="border-b border-black/8 dark:border-white/10 text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
                       <th className="py-3 px-4">#</th>
                       <th className="py-3 px-4">اسم المعلم</th>
                       <th className="py-3 px-4">التخصص</th>
-                      <th className="py-3 px-4 text-center">الشواهد</th>
-                      <th className="py-3 px-4 text-center">المؤشرات المغطاة</th>
-                      <th className="py-3 px-4 text-center">المجالات</th>
+                      <th className="py-3 px-4 text-center">إجمالي الشواهد</th>
+                      <th className="py-3 px-4 text-center">المؤشرات</th>
+                      <th className="py-3 px-4 text-center">المبادرات</th>
+                      <th className="py-3 px-4 text-center">المعتمدة</th>
                       <th className="py-3 px-4">التصنيف</th>
-                      <th className="py-3 px-4">آخر رفع</th>
-                      <th className="py-3 px-4 text-left no-print">صفحة الإنجاز</th>
+                      <th className="py-3 px-4 text-left no-print">إجراءات</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E3E1D8] dark:divide-[#1E2B27] text-sm">
+                  <tbody className="divide-y divide-black/6 dark:divide-white/8 text-sm">
                     {filteredReportList.map((ts, idx) => (
-                      <tr key={ts.teacher.id} className="hover:bg-[#F8F8F5] dark:hover:bg-[#17211E]">
-                        <td className="py-3 px-4 font-mono text-xs text-[#525856] tabular-nums">
+                      <tr
+                        key={ts.teacher.id}
+                        className="hover:bg-white/45 dark:hover:bg-white/[0.03]"
+                      >
+                        <td className="py-3 px-4 font-mono text-xs text-[#4B5D57] tabular-nums">
                           {idx + 1}
                         </td>
-                        <td className="py-3 px-4 font-medium text-[#141716] dark:text-[#F1F5F3]">
+                        <td className="py-3 px-4 font-semibold text-[#101A17] dark:text-[#EDF4F1]">
                           {ts.teacher.name}
                         </td>
-                        <td className="py-3 px-4 text-xs text-[#525856] dark:text-[#9CA8A3]">
+                        <td className="py-3 px-4 text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
                           {ts.teacher.specialty}
                         </td>
-                        <td className="py-3 px-4 text-center font-mono font-bold text-[#0A4A36] dark:text-[#34D399] tabular-nums">
+                        <td className="py-3 px-4 text-center font-mono font-bold text-[#101A17] dark:text-[#EDF4F1] tabular-nums">
                           {ts.evidencesCount}
                         </td>
-                        <td className="py-3 px-4 text-center font-mono text-xs tabular-nums">
-                          {ts.coveredIndicatorsCount}
+                        <td className="py-3 px-4 text-center font-mono text-xs font-semibold text-[#0B5D44] dark:text-[#34D399] tabular-nums">
+                          {ts.indicatorEvidencesCount}
+                        </td>
+                        <td className="py-3 px-4 text-center font-mono text-xs font-semibold text-[#B58732] dark:text-[#E5C17A] tabular-nums">
+                          {ts.initiativeEvidencesCount}
                         </td>
                         <td className="py-3 px-4 text-center font-mono text-xs tabular-nums">
-                          {ts.coveredDomainsCount} / 4
+                          {ts.approvedEvidencesCount}
                         </td>
-                        <td className="py-3 px-4 text-xs font-medium">
+                        <td className="py-3 px-4 text-xs font-semibold">
                           <span
                             className={
-                              ts.tierLabel === 'مشارك متميز'
-                                ? 'text-[#0E6B4B] dark:text-[#34D399]'
+                              ts.tierLabel === 'سفير التميز' || ts.tierLabel === 'مشارك متميز'
+                                ? 'text-[#0B5D44] dark:text-[#34D399]'
                                 : ts.tierLabel === 'نشط'
-                                  ? 'text-[#A67C2E]'
-                                  : 'text-[#525856] dark:text-[#9CA8A3]'
+                                  ? 'text-[#B58732] dark:text-[#E5C17A]'
+                                  : 'text-[#4B5D57] dark:text-[#9CB0A9]'
                             }
                           >
                             {ts.tierLabel}
                           </span>
                         </td>
-                        <td className="py-3 px-4 font-mono text-xs text-[#525856] dark:text-[#9CA8A3] tabular-nums">
-                          {ts.lastUploadDate}
-                        </td>
                         <td className="py-3 px-4 text-left no-print">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onNavigate({ view: 'teacher-portfolio', teacherId: ts.teacher.id })
-                            }
-                            className="text-xs font-medium text-[#0A4A36] dark:text-[#34D399] hover:underline cursor-pointer whitespace-nowrap"
-                          >
-                            فتح ملف الإنجاز
-                          </button>
+                          <div className="flex items-center justify-end gap-3">
+                            <button
+                              type="button"
+                              onClick={() => setCertificateTeacherStats(ts)}
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-[#B58732] dark:text-[#E5C17A] hover:underline cursor-pointer whitespace-nowrap"
+                            >
+                              <Award className="w-3.5 h-3.5" />
+                              شهادة شكر
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onNavigate({ view: 'teacher-portfolio', teacherId: ts.teacher.id })
+                              }
+                              className="text-xs font-semibold text-[#0B5D44] dark:text-[#34D399] hover:underline cursor-pointer whitespace-nowrap"
+                            >
+                              ملف الإنجاز
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))}
@@ -1228,8 +1323,22 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                 <GoogleSignInButton
                   onClick={async () => {
                     const ok = await connectGoogleWorkspace();
-                    if (ok) showNotice('تم ربط حساب Google Drive و Google Sheets بنجاح.');
-                    else showNotice('تم إلغاء تسجيل الدخول أو تعذر الاتصال بحساب Google.', 'err');
+                    if (ok) {
+                      try {
+                        const folder = await ensureSchoolDriveFolder();
+                        updateCloudConfig({
+                          driveFolderId: folder.id,
+                          driveFolderName: folder.name,
+                        });
+                        showNotice(
+                          `تم ربط حساب Google وتهيئة مجلد Drive الخاص به تلقائياً («${folder.name}»).`
+                        );
+                      } catch {
+                        showNotice('تم ربط حساب Google Drive و Google Sheets بنجاح.');
+                      }
+                    } else {
+                      showNotice('تم إلغاء تسجيل الدخول أو تعذر الاتصال بحساب Google.', 'err');
+                    }
                   }}
                   loading={googleAuthLoading}
                 />
@@ -1395,39 +1504,87 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
         </div>
       )}
 
-      {/* TAB 4: EVIDENCES MANAGEMENT */}
+      {/* TAB 4: EVIDENCES MANAGEMENT & PRINCIPAL REVIEW */}
       {tab === 'evidences' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <form
             onSubmit={handleAddEvidence}
             className="lg:col-span-5 glass-panel rounded-2xl p-6 space-y-4"
           >
-            <div className="flex items-center gap-2 pb-3 border-b border-[#E3E1D8] dark:border-[#1E2B27]">
-              <FilePlus2 className="w-4 h-4 text-[#0A4A36] dark:text-[#34D399]" />
-              <h2 className="text-base font-semibold text-[#141716] dark:text-[#F1F5F3]">
-                إضافة شاهد موثق جديد
-              </h2>
+            <div className="flex items-center justify-between gap-2 pb-3 border-b border-black/8 dark:border-white/10">
+              <div className="flex items-center gap-2">
+                <FilePlus2 className="w-4 h-4 text-[#0B5D44] dark:text-[#34D399]" />
+                <h2 className="text-base font-bold text-[#101A17] dark:text-[#EDF4F1]">
+                  إضافة شاهد معتمد جديد
+                </h2>
+              </div>
+              <div className="flex items-center gap-1 p-0.5 glass-subtle rounded-lg">
+                <button
+                  type="button"
+                  onClick={() => setEvTargetKind('indicator')}
+                  className={`px-2.5 py-1 text-[11px] font-semibold rounded-md cursor-pointer ${
+                    evTargetKind === 'indicator'
+                      ? 'bg-[#0B5D44] text-white'
+                      : 'text-[#4B5D57] dark:text-[#9CB0A9]'
+                  }`}
+                >
+                  مؤشر
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEvTargetKind('initiative');
+                    setEvType('مبادرة نوعية');
+                  }}
+                  className={`px-2.5 py-1 text-[11px] font-semibold rounded-md cursor-pointer ${
+                    evTargetKind === 'initiative'
+                      ? 'bg-[#B58732] text-white'
+                      : 'text-[#4B5D57] dark:text-[#9CB0A9]'
+                  }`}
+                >
+                  مبادرة
+                </button>
+              </div>
             </div>
 
-            <div className="space-y-1.5">
-              <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
-                المؤشر الرسمي المرتبط *
-              </label>
-              <select
-                value={evIndicatorId}
-                onChange={(e) => setEvIndicatorId(e.target.value)}
-                className="w-full px-3 py-2 text-xs glass-input rounded-xl"
-              >
-                {indicatorsWithMeta.map((ind) => (
-                  <option key={ind.id} value={ind.id}>
-                    [{ind.code}] {ind.isComplete ? '✓' : '○'} {ind.officialText.slice(0, 56)}...
-                  </option>
-                ))}
-              </select>
-            </div>
+            {evTargetKind === 'indicator' ? (
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+                  المؤشر الرسمي المرتبط *
+                </label>
+                <select
+                  value={evIndicatorId}
+                  onChange={(e) => setEvIndicatorId(e.target.value)}
+                  className="w-full px-3 py-2 text-xs glass-input rounded-xl"
+                >
+                  {indicatorsWithMeta.map((ind) => (
+                    <option key={ind.id} value={ind.id}>
+                      [{ind.code}] {ind.isComplete ? '✓' : '○'} {ind.officialText.slice(0, 56)}...
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : (
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+                  المبادرة المدرسية المرتبطة *
+                </label>
+                <select
+                  value={evInitiativeId}
+                  onChange={(e) => setEvInitiativeId(e.target.value)}
+                  className="w-full px-3 py-2 text-xs glass-input rounded-xl"
+                >
+                  {state.initiatives.map((init) => (
+                    <option key={init.id} value={init.id}>
+                      {init.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
+              <label className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
                 عنوان الشاهد *
               </label>
               <input
@@ -1442,7 +1599,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
+                <label className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
                   نوع الشاهد
                 </label>
                 <select
@@ -1458,11 +1615,11 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                 </select>
               </div>
               <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
+                <label className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
                   تاريخ التنفيذ
                 </label>
                 <input
-                  type="text"
+                  type="date"
                   value={evDate}
                   onChange={(e) => setEvDate(e.target.value)}
                   className="w-full px-3 py-2 text-xs font-mono glass-input rounded-xl"
@@ -1471,7 +1628,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
+              <label className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
                 المعلم المنفذ
               </label>
               {state.teachers.length > 0 ? (
@@ -1500,8 +1657,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
-                  البرنامج / المبادرة
+                <label className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+                  البرنامج / الفعالية
                 </label>
                 <input
                   type="text"
@@ -1511,7 +1668,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
+                <label className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
                   الجهة المنفذة
                 </label>
                 <input
@@ -1524,11 +1681,11 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
+              <label className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
                 إرفاق ملف الشاهد
               </label>
-              <label className="flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium bg-[#F8F8F5] dark:bg-[#0F1614] border border-dashed border-[#0A4A36]/50 dark:border-[#34D399]/50 rounded-md cursor-pointer">
-                <UploadCloud className="w-4 h-4 text-[#0A4A36] dark:text-[#34D399]" />
+              <label className="flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium glass-subtle border border-dashed border-[#0B5D44]/50 dark:border-[#34D399]/50 rounded-xl cursor-pointer">
+                <UploadCloud className="w-4 h-4 text-[#0B5D44] dark:text-[#34D399]" />
                 <span>
                   {uploadingDriveFile
                     ? 'جاري الرفع إلى Google Drive...'
@@ -1539,7 +1696,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
+              <label className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
                 رابط Google Drive (اختياري)
               </label>
               <input
@@ -1553,7 +1710,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
+              <label className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
                 ملخص الشاهد
               </label>
               <textarea
@@ -1567,56 +1724,230 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
             <button
               type="submit"
               disabled={uploadingDriveFile}
-              className="w-full py-2.5 px-4 text-xs font-medium btn-glass-primary rounded-xl cursor-pointer"
+              className="w-full py-2.5 px-4 text-xs font-semibold btn-glass-primary rounded-xl cursor-pointer"
             >
-              حفظ ونشر الشاهد
+              حفظ واعتماد ونشر الشاهد
             </button>
           </form>
 
+          {/* Principal Review & Approval Queue */}
           <div className="lg:col-span-7 glass-panel rounded-2xl overflow-hidden">
-            <div className="px-6 py-4 bg-[#F8F8F5] dark:bg-[#0F1614] border-b border-[#E3E1D8] dark:border-[#1E2B27]">
-              <h2 className="text-base font-semibold text-[#141716] dark:text-[#F1F5F3]">
-                الشواهد المرفوعة ({state.evidences.length})
-              </h2>
+            <div className="px-6 py-4 bg-white/40 dark:bg-white/[0.02] border-b border-black/8 dark:border-white/10 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-base font-bold text-[#101A17] dark:text-[#EDF4F1]">
+                  مراجعة واعتماد شواهد المعلمين ({filteredAdminEvidences.length})
+                </h2>
+                <span className="text-xs text-[#4B5D57] dark:text-[#9CB0A9] tabular-nums">
+                  معتمد: {summary.approvedEvidencesCount} · قيد المراجعة:{' '}
+                  {summary.pendingReviewEvidencesCount}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-center gap-1 p-1 glass-subtle rounded-xl">
+                  {(
+                    [
+                      { id: 'all', label: 'الكل' },
+                      { id: 'indicator', label: 'المؤشرات' },
+                      { id: 'initiative', label: 'المبادرات' },
+                    ] as const
+                  ).map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setEvTrackFilter(item.id)}
+                      className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg cursor-pointer ${
+                        evTrackFilter === item.id
+                          ? 'bg-white dark:bg-[#1C2824] text-[#0B5D44] dark:text-[#34D399]'
+                          : 'text-[#4B5D57] dark:text-[#9CB0A9]'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-1 p-1 glass-subtle rounded-xl">
+                  {(['all', 'قيد المراجعة', 'معتمد', 'يحتاج تحسين'] as const).map((status) => (
+                    <button
+                      key={status}
+                      type="button"
+                      onClick={() => setEvReviewFilter(status)}
+                      className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg cursor-pointer whitespace-nowrap ${
+                        evReviewFilter === status
+                          ? 'bg-white dark:bg-[#1C2824] text-[#0B5D44] dark:text-[#34D399]'
+                          : 'text-[#4B5D57] dark:text-[#9CB0A9]'
+                      }`}
+                    >
+                      {status === 'all' ? 'كل الحالات' : status}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
-            {state.evidences.length === 0 ? (
-              <div className="p-10 text-center text-xs text-[#525856] dark:text-[#9CA8A3]">
-                لا توجد شواهد مرفوعة حالياً. أضف أول شاهد من النموذج أو عبر بوابة المعلم.
+
+            {filteredAdminEvidences.length === 0 ? (
+              <div className="p-10 text-center text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
+                {state.evidences.length === 0
+                  ? 'لا توجد شواهد مرفوعة حالياً. أضف أول شاهد من النموذج أو عبر بوابة المعلم.'
+                  : 'لا توجد شواهد مطابقة لعوامل التصفية الحالية.'}
               </div>
             ) : (
-              <div className="divide-y divide-[#E3E1D8] dark:divide-[#1E2B27] max-h-[600px] overflow-y-auto">
-                {state.evidences.map((ev) => {
-                  const ind = indicatorsWithMeta.find((i) => i.id === ev.indicatorId);
+              <div className="divide-y divide-black/6 dark:divide-white/8 max-h-[680px] overflow-y-auto">
+                {filteredAdminEvidences.map((ev) => {
+                  const isInit = isInitiativeEvidence(ev);
+                  const ind = !isInit
+                    ? indicatorsWithMeta.find((i) => i.id === ev.indicatorId)
+                    : undefined;
+                  const init =
+                    isInit && ev.initiativeId
+                      ? initiativesWithMeta.find((i) => i.id === ev.initiativeId)
+                      : undefined;
+                  const reviewStatus = getEvidenceReviewStatus(ev);
+                  const isEditingNote = reviewNoteTargetId === ev.id;
+
                   return (
                     <div
                       key={ev.id}
-                      className="p-4 flex items-start justify-between gap-4 hover:bg-[#F8F8F5] dark:hover:bg-[#17211E]"
+                      className="p-5 space-y-3 hover:bg-white/40 dark:hover:bg-white/[0.02]"
                     >
-                      <div className="space-y-1 min-w-0">
-                        <p className="text-[11px] text-[#525856] dark:text-[#9CA8A3]">
-                          <span className="font-mono text-[#0A4A36] dark:text-[#34D399]">
-                            {ind?.code}
-                          </span>{' '}
-                          · {ev.type} · {ev.executionDate}
-                        </p>
-                        <p className="text-sm font-medium text-[#141716] dark:text-[#F1F5F3]">
-                          {ev.title}
-                        </p>
-                        <p className="text-xs text-[#525856] dark:text-[#9CA8A3]">
-                          {ev.teacherName} · {ev.executingEntity}
-                        </p>
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="space-y-1 min-w-0">
+                          <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#4B5D57] dark:text-[#9CB0A9]">
+                            {isInit ? (
+                              <span className="font-semibold text-[#B58732] dark:text-[#E5C17A]">
+                                مبادرة · {init?.title || ev.programName}
+                              </span>
+                            ) : (
+                              <span className="font-mono font-semibold text-[#0B5D44] dark:text-[#34D399]">
+                                مؤشر {ind?.code}
+                              </span>
+                            )}
+                            <span aria-hidden="true">·</span>
+                            <span>{ev.executionDate}</span>
+                            <span aria-hidden="true">·</span>
+                            {reviewStatus === 'معتمد' ? (
+                              <span className="inline-flex items-center gap-1 font-semibold text-[#0B5D44] dark:text-[#34D399]">
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                معتمد
+                              </span>
+                            ) : reviewStatus === 'يحتاج تحسين' ? (
+                              <span className="inline-flex items-center gap-1 font-semibold text-amber-700 dark:text-amber-400">
+                                <AlertCircle className="w-3.5 h-3.5" />
+                                ملاحظة تحسين
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1">
+                                <Clock className="w-3.5 h-3.5" />
+                                قيد المراجعة
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-sm font-bold text-[#101A17] dark:text-[#EDF4F1]">
+                            {ev.title}
+                          </p>
+                          <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
+                            المعلم: {ev.teacherName} · {ev.executingEntity}
+                          </p>
+                          {ev.reviewNote && (
+                            <p className="text-xs text-amber-800 dark:text-amber-300 pt-1">
+                              ملاحظتك المسجلة: {ev.reviewNote}
+                            </p>
+                          )}
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            deleteEvidence(ev.id);
+                            showNotice('تم حذف الشاهد وتحديث الإحصائيات.');
+                          }}
+                          aria-label={`حذف الشاهد ${ev.title}`}
+                          className="p-2 text-[#4B5D57] hover:text-red-600 hover:bg-red-500/10 rounded-lg shrink-0 cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          deleteEvidence(ev.id);
-                          showNotice('تم حذف الشاهد وتحديث إحصائيات المؤشر.');
-                        }}
-                        aria-label={`حذف الشاهد ${ev.title}`}
-                        className="p-2 text-[#525856] hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-md shrink-0 cursor-pointer"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+
+                      {/* Principal Review Actions Row */}
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => setPreviewAdminEvidence(ev)}
+                          className="btn-glass-secondary inline-flex items-center gap-1 px-3 py-1.5 text-[11px] font-semibold text-[#101A17] dark:text-[#EDF4F1] rounded-lg cursor-pointer"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          معاينة
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            reviewEvidence(ev.id, 'معتمد', '');
+                            setReviewNoteTargetId(null);
+                            showNotice(`تم اعتماد الشاهد «${ev.title}» رسمياً.`);
+                          }}
+                          className={`inline-flex items-center gap-1 px-3 py-1.5 text-[11px] font-semibold rounded-lg cursor-pointer transition-colors ${
+                            reviewStatus === 'معتمد'
+                              ? 'bg-[#0B5D44] text-white'
+                              : 'bg-[#0B5D44]/10 text-[#0B5D44] dark:text-[#34D399] hover:bg-[#0B5D44] hover:text-white'
+                          }`}
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          اعتماد الشاهد
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (isEditingNote) {
+                              setReviewNoteTargetId(null);
+                            } else {
+                              setReviewNoteTargetId(ev.id);
+                              setReviewNoteDraft(ev.reviewNote || '');
+                            }
+                          }}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 text-[11px] font-semibold rounded-lg bg-amber-500/10 text-amber-800 dark:text-amber-300 hover:bg-amber-500/20 cursor-pointer"
+                        >
+                          <MessageSquare className="w-3.5 h-3.5" />
+                          إرسال ملاحظة تحسين
+                        </button>
+                      </div>
+
+                      {isEditingNote && (
+                        <div className="p-3.5 rounded-xl glass-subtle space-y-2.5">
+                          <textarea
+                            rows={2}
+                            value={reviewNoteDraft}
+                            onChange={(e) => setReviewNoteDraft(e.target.value)}
+                            placeholder="اكتب ملاحظة التحسين للمعلم (ستظهر له فوراً داخل بوابة المعلم)..."
+                            className="glass-input w-full px-3 py-2 text-xs rounded-lg text-[#101A17] dark:text-[#EDF4F1]"
+                          />
+                          <div className="flex items-center justify-end gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setReviewNoteTargetId(null)}
+                              className="px-3 py-1.5 text-xs text-[#4B5D57] dark:text-[#9CB0A9] cursor-pointer"
+                            >
+                              إلغاء
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                reviewEvidence(
+                                  ev.id,
+                                  'يحتاج تحسين',
+                                  reviewNoteDraft || 'يرجى استكمال تفاصيل التوثيق أو إرفاق الملف الداعم.'
+                                );
+                                setReviewNoteTargetId(null);
+                                setReviewNoteDraft('');
+                                showNotice('تم إرسال ملاحظة التحسين وحفظها في سجل المعلم.');
+                              }}
+                              className="btn-glass-primary px-3.5 py-1.5 text-xs font-semibold rounded-lg cursor-pointer"
+                            >
+                              حفظ وإرسال الملاحظة
+                            </button>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   );
                 })}
@@ -1626,131 +1957,246 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
         </div>
       )}
 
-      {/* TAB 5: INITIATIVES */}
+      {/* TAB 5: INITIATIVES & TEACHER PROPOSALS */}
       {tab === 'initiatives' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <form
-            onSubmit={handleAddInitiative}
-            className="lg:col-span-5 glass-panel rounded-2xl p-6 space-y-4"
-          >
-            <h2 className="text-base font-semibold text-[#141716] dark:text-[#F1F5F3] pb-3 border-b border-[#E3E1D8] dark:border-[#1E2B27]">
-              إضافة مبادرة مدرسية جديدة
-            </h2>
-            <div className="space-y-1.5">
-              <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
-                اسم المبادرة *
-              </label>
-              <input
-                required
-                type="text"
-                value={initTitle}
-                onChange={(e) => setInitTitle(e.target.value)}
-                className="w-full px-3 py-2 text-sm glass-input rounded-xl"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
-                العنوان الفرعي
-              </label>
-              <input
-                type="text"
-                value={initSubtitle}
-                onChange={(e) => setInitSubtitle(e.target.value)}
-                className="w-full px-3 py-2 text-xs glass-input rounded-xl"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
-                المجال المرتبط
-              </label>
-              <select
-                value={initDomainId}
-                onChange={(e) => setInitDomainId(e.target.value)}
-                className="w-full px-3 py-2 text-xs glass-input rounded-xl"
-              >
-                {state.domains.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.code}. {d.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
+        <div className="space-y-8">
+          {/* Teacher Submitted Initiative Proposals Queue */}
+          {(state.initiativeProposals || []).length > 0 && (
+            <section className="glass-panel rounded-2xl overflow-hidden">
+              <div className="px-6 py-4 bg-white/40 dark:bg-white/[0.02] border-b border-black/8 dark:border-white/10 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Lightbulb className="w-4 h-4 text-[#B58732] dark:text-[#E5C17A]" />
+                  <h2 className="text-base font-bold text-[#101A17] dark:text-[#EDF4F1]">
+                    مقترحات المبادرات المرسلة من المعلمين ({state.initiativeProposals.length})
+                  </h2>
+                </div>
+                <span className="text-xs text-[#4B5D57] dark:text-[#9CB0A9] tabular-nums">
+                  بانتظار الاعتماد: {summary.pendingProposalsCount}
+                </span>
+              </div>
+
+              <div className="divide-y divide-black/6 dark:divide-white/8">
+                {state.initiativeProposals.map((prop) => {
+                  const dom = state.domains.find((d) => d.id === prop.domainId);
+                  return (
+                    <div
+                      key={prop.id}
+                      className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                    >
+                      <div className="space-y-1.5 flex-1">
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
+                          <span className="font-semibold text-[#0B5D44] dark:text-[#34D399]">
+                            مقترح من أ. {prop.teacherName}
+                          </span>
+                          <span aria-hidden="true">·</span>
+                          <span>{dom?.name}</span>
+                          <span aria-hidden="true">·</span>
+                          <span className="font-mono tabular-nums">{prop.submittedAt}</span>
+                          <span aria-hidden="true">·</span>
+                          <span
+                            className={`font-semibold ${
+                              prop.status === 'معتمد'
+                                ? 'text-[#0B5D44] dark:text-[#34D399]'
+                                : prop.status === 'مرفوض'
+                                  ? 'text-red-600 dark:text-red-400'
+                                  : 'text-[#B58732] dark:text-[#E5C17A]'
+                            }`}
+                          >
+                            {prop.status}
+                          </span>
+                        </div>
+                        <p className="text-sm font-bold text-[#101A17] dark:text-[#EDF4F1]">
+                          {prop.title}
+                        </p>
+                        <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9] leading-relaxed">
+                          {prop.description}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 shrink-0">
+                        {prop.status === 'قيد المراجعة' && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                approveInitiativeProposal(prop.id);
+                                showNotice(
+                                  `تم اعتماد المبادرة «${prop.title}» ونشرها رسمياً للمعلمين.`
+                                );
+                              }}
+                              className="btn-glass-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl cursor-pointer whitespace-nowrap"
+                            >
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              اعتماد ونشر المبادرة
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                rejectInitiativeProposal(prop.id);
+                                showNotice('تم رفض المقترح وإشعار المعلم في بوابته.');
+                              }}
+                              className="btn-glass-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-red-600 dark:text-red-400 rounded-xl cursor-pointer whitespace-nowrap"
+                            >
+                              <XCircle className="w-3.5 h-3.5" />
+                              رفض
+                            </button>
+                          </>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => deleteInitiativeProposal(prop.id)}
+                          aria-label={`حذف مقترح ${prop.title}`}
+                          className="p-2 text-[#4B5D57] hover:text-red-600 rounded-lg cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <form
+              onSubmit={handleAddInitiative}
+              className="lg:col-span-5 glass-panel rounded-2xl p-6 space-y-4"
+            >
+              <h2 className="text-base font-bold text-[#101A17] dark:text-[#EDF4F1] pb-3 border-b border-black/8 dark:border-white/10">
+                إضافة مبادرة مدرسية جديدة
+              </h2>
               <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
-                  رقم الأثر
+                <label className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+                  اسم المبادرة *
                 </label>
                 <input
+                  required
                   type="text"
-                  value={initImpactValue}
-                  onChange={(e) => setInitImpactValue(e.target.value)}
-                  className="w-full px-3 py-2 text-xs font-mono glass-input rounded-xl"
+                  value={initTitle}
+                  onChange={(e) => setInitTitle(e.target.value)}
+                  className="w-full px-3 py-2 text-sm glass-input rounded-xl"
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
-                  وصف المؤشر
+                <label className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+                  العنوان الفرعي
                 </label>
                 <input
                   type="text"
-                  value={initImpactLabel}
-                  onChange={(e) => setInitImpactLabel(e.target.value)}
+                  value={initSubtitle}
+                  onChange={(e) => setInitSubtitle(e.target.value)}
                   className="w-full px-3 py-2 text-xs glass-input rounded-xl"
                 />
               </div>
-            </div>
-            <div className="space-y-1.5">
-              <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
-                وصف المبادرة
-              </label>
-              <textarea
-                rows={3}
-                value={initDesc}
-                onChange={(e) => setInitDesc(e.target.value)}
-                className="w-full px-3 py-2 text-xs glass-input rounded-xl"
-              />
-            </div>
-            <button
-              type="submit"
-              className="w-full py-2.5 px-4 text-xs font-medium btn-glass-primary rounded-xl cursor-pointer"
-            >
-              نشر المبادرة
-            </button>
-          </form>
-
-          <div className="lg:col-span-7 glass-panel rounded-2xl overflow-hidden">
-            <div className="px-6 py-4 bg-[#F8F8F5] dark:bg-[#0F1614] border-b border-[#E3E1D8] dark:border-[#1E2B27]">
-              <h2 className="text-base font-semibold text-[#141716] dark:text-[#F1F5F3]">
-                المبادرات الحالية ({state.initiatives.length})
-              </h2>
-            </div>
-            <div className="divide-y divide-[#E3E1D8] dark:divide-[#1E2B27]">
-              {state.initiatives.map((init) => (
-                <div
-                  key={init.id}
-                  className="p-5 flex items-start justify-between gap-4 hover:bg-[#F8F8F5] dark:hover:bg-[#17211E]"
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+                  المجال المرتبط
+                </label>
+                <select
+                  value={initDomainId}
+                  onChange={(e) => setInitDomainId(e.target.value)}
+                  className="w-full px-3 py-2 text-xs glass-input rounded-xl"
                 >
-                  <div className="space-y-1">
-                    <p className="text-sm font-semibold text-[#141716] dark:text-[#F1F5F3]">
-                      {init.title}
-                    </p>
-                    <p className="text-xs text-[#525856] dark:text-[#9CA8A3]">
-                      {init.measurableImpact}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      deleteInitiative(init.id);
-                      showNotice('تم حذف المبادرة.');
-                    }}
-                    aria-label={`حذف ${init.title}`}
-                    className="p-2 text-[#525856] hover:text-red-600 rounded cursor-pointer shrink-0"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                  {state.domains.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.code}. {d.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+                    رقم الأثر
+                  </label>
+                  <input
+                    type="text"
+                    value={initImpactValue}
+                    onChange={(e) => setInitImpactValue(e.target.value)}
+                    className="w-full px-3 py-2 text-xs font-mono glass-input rounded-xl"
+                  />
                 </div>
-              ))}
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+                    وصف المؤشر
+                  </label>
+                  <input
+                    type="text"
+                    value={initImpactLabel}
+                    onChange={(e) => setInitImpactLabel(e.target.value)}
+                    className="w-full px-3 py-2 text-xs glass-input rounded-xl"
+                  />
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+                  وصف المبادرة
+                </label>
+                <textarea
+                  rows={3}
+                  value={initDesc}
+                  onChange={(e) => setInitDesc(e.target.value)}
+                  className="w-full px-3 py-2 text-xs glass-input rounded-xl"
+                />
+              </div>
+              <button
+                type="submit"
+                className="w-full py-2.5 px-4 text-xs font-semibold btn-glass-primary rounded-xl cursor-pointer"
+              >
+                نشر المبادرة للمعلمين والزوار
+              </button>
+            </form>
+
+            <div className="lg:col-span-7 glass-panel rounded-2xl overflow-hidden">
+              <div className="px-6 py-4 bg-white/40 dark:bg-white/[0.02] border-b border-black/8 dark:border-white/10">
+                <h2 className="text-base font-bold text-[#101A17] dark:text-[#EDF4F1]">
+                  المبادرات الحالية وتفاعل المعلمين ({initiativesWithMeta.length})
+                </h2>
+              </div>
+              <div className="divide-y divide-black/6 dark:divide-white/8">
+                {initiativesWithMeta.map((init) => (
+                  <div
+                    key={init.id}
+                    className="p-5 flex items-start justify-between gap-4 hover:bg-white/40 dark:hover:bg-white/[0.02]"
+                  >
+                    <div className="space-y-1.5 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#4B5D57] dark:text-[#9CB0A9]">
+                        <span>{init.domainName}</span>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-semibold text-[#0B5D44] dark:text-[#34D399] tabular-nums">
+                          {init.publishedEvidencesCount} شواهد معلمين
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span className="tabular-nums">
+                          {init.participatingTeachersCount} معلم مشارك
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onNavigate({ view: 'initiatives', initiativeId: init.id })}
+                        className="text-sm font-bold text-[#101A17] dark:text-[#EDF4F1] hover:text-[#0B5D44] dark:hover:text-[#34D399] text-right cursor-pointer"
+                      >
+                        {init.title}
+                      </button>
+                      <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
+                        {init.measurableImpact}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        deleteInitiative(init.id);
+                        showNotice('تم حذف المبادرة.');
+                      }}
+                      aria-label={`حذف ${init.title}`}
+                      className="p-2 text-[#4B5D57] hover:text-red-600 rounded-lg cursor-pointer shrink-0"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -1909,6 +2355,28 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
         loading={cloudBusy}
         onConfirm={() => confirmState.action()}
         onCancel={() => setConfirmState((prev) => ({ ...prev, open: false }))}
+      />
+
+      <EvidencePreviewModal
+        evidence={previewAdminEvidence}
+        indicator={
+          previewAdminEvidence && !isInitiativeEvidence(previewAdminEvidence)
+            ? indicatorsWithMeta.find((i) => i.id === previewAdminEvidence.indicatorId)
+            : undefined
+        }
+        initiative={
+          previewAdminEvidence &&
+          isInitiativeEvidence(previewAdminEvidence) &&
+          previewAdminEvidence.initiativeId
+            ? initiativesWithMeta.find((i) => i.id === previewAdminEvidence.initiativeId)
+            : undefined
+        }
+        onClose={() => setPreviewAdminEvidence(null)}
+      />
+
+      <TeacherCertificateModal
+        stats={certificateTeacherStats}
+        onClose={() => setCertificateTeacherStats(null)}
       />
     </div>
   );

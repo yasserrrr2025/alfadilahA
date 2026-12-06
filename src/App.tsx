@@ -23,7 +23,12 @@ function parseHashRoute(hash: string): PortalRoute {
   if (parts[0] === 'evidence') return { view: 'evidence' };
   if (parts[0] === 'initiatives') return { view: 'initiatives', initiativeId: parts[1] };
   if (parts[0] === 'reports') return { view: 'reports' };
-  if (parts[0] === 'teacher') return { view: 'teacher' };
+  if (parts[0] === 'teacher') {
+    if (parts[1] === 'initiative' && parts[2]) {
+      return { view: 'teacher', preselectInitiativeId: decodeURIComponent(parts[2]) };
+    }
+    return { view: 'teacher' };
+  }
   if (parts[0] === 'teacher-portfolio' && parts[1]) {
     return { view: 'teacher-portfolio', teacherId: decodeURIComponent(parts[1]) };
   }
@@ -46,7 +51,9 @@ function serializeHashRoute(route: PortalRoute): string {
     case 'reports':
       return '#/reports';
     case 'teacher':
-      return '#/teacher';
+      return route.preselectInitiativeId
+        ? `#/teacher/initiative/${encodeURIComponent(route.preselectInitiativeId)}`
+        : '#/teacher';
     case 'teacher-portfolio':
       return `#/teacher-portfolio/${encodeURIComponent(route.teacherId)}`;
     case 'admin':
@@ -165,7 +172,11 @@ const PortalShell: React.FC = () => {
         )}
         {route.view === 'reports' && <ReportsView onNavigate={navigate} />}
         {route.view === 'teacher' && (
-          <TeacherPortalView onNavigate={navigate} onOpenAdmin={handleOpenAdmin} />
+          <TeacherPortalView
+            preselectInitiativeId={route.preselectInitiativeId}
+            onNavigate={navigate}
+            onOpenAdmin={handleOpenAdmin}
+          />
         )}
         {route.view === 'teacher-portfolio' && (
           <TeacherPortfolioView teacherId={route.teacherId} onNavigate={navigate} />

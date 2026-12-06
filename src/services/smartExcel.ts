@@ -297,14 +297,21 @@ export function downloadTeachersTemplateXlsx(): void {
 export function exportTeachersReportXlsx(
   teachers: Teacher[],
   evidences: EvidenceItem[],
-  indicatorCodeMap: Map<string, string>
+  indicatorCodeMap: Map<string, string>,
+  initiativeTitleMap?: Map<string, string>
 ): void {
+  const isInit = (e: EvidenceItem) =>
+    e.targetKind === 'initiative' || (!e.indicatorId && Boolean(e.initiativeId));
+
   const summaryRows = [
     [
       'اسم المعلم',
       'السجل المدني',
       'التخصص',
-      'عدد الشواهد المرفوعة',
+      'إجمالي الشواهد',
+      'شواهد المؤشرات',
+      'شواهد المبادرات',
+      'الشواهد المعتمدة',
       'عدد المؤشرات المغطاة',
       'حالة المشاركة',
       'تاريخ آخر رفع',
@@ -313,19 +320,27 @@ export function exportTeachersReportXlsx(
       const tEvidences = evidences.filter(
         (e) => e.teacherId === teacher.id || e.teacherCivilId === teacher.civilId
       );
-      const uniqueIndicators = new Set(tEvidences.map((e) => e.indicatorId)).size;
+      const indEvs = tEvidences.filter((e) => !isInit(e));
+      const initEvs = tEvidences.filter((e) => isInit(e));
+      const approvedCount = tEvidences.filter((e) => e.reviewStatus === 'معتمد').length;
+      const uniqueIndicators = new Set(indEvs.map((e) => e.indicatorId).filter(Boolean)).size;
       const status =
-        tEvidences.length >= 3
-          ? 'مشارك متميز'
-          : tEvidences.length >= 1
-            ? 'نشط'
-            : 'لم يرفع شواهد بعد';
+        tEvidences.length >= 5 || (approvedCount >= 2 && initEvs.length >= 1)
+          ? 'سفير التميز'
+          : tEvidences.length >= 3
+            ? 'مشارك متميز'
+            : tEvidences.length >= 1
+              ? 'نشط'
+              : 'لم يرفع شواهد بعد';
       const lastDate = tEvidences[0]?.executionDate || '—';
       return [
         teacher.name,
         teacher.civilId,
         teacher.specialty || 'تعليم عام',
         tEvidences.length,
+        indEvs.length,
+        initEvs.length,
+        approvedCount,
         uniqueIndicators,
         status,
         lastDate,
@@ -334,16 +349,36 @@ export function exportTeachersReportXlsx(
   ];
 
   const evidenceRows = [
-    ['اسم المعلم', 'السجل المدني', 'رقم المؤشر', 'عنوان الشاهد', 'نوع الشاهد', 'تاريخ التنفيذ', 'الملف / الرابط'],
-    ...evidences.map((ev) => [
-      ev.teacherName,
-      ev.teacherCivilId || '—',
-      indicatorCodeMap.get(ev.indicatorId) || ev.indicatorId,
-      ev.title,
-      ev.type,
-      ev.executionDate,
-      ev.externalUrl || ev.fileName,
-    ]),
+    [
+      'اسم المعلم',
+      'السجل المدني',
+      'مسار الشاهد',
+      'المؤشر / المبادرة',
+      'عنوان الشاهد',
+      'نوع الشاهد',
+      'حالة الاعتماد',
+      'ملاحظة المدير',
+      'تاريخ التنفيذ',
+      'الملف / الرابط',
+    ],
+    ...evidences.map((ev) => {
+      const initFlag = isInit(ev);
+      const targetLabel = initFlag
+        ? (ev.initiativeId && initiativeTitleMap?.get(ev.initiativeId)) || ev.programName || 'مبادرة'
+        : indicatorCodeMap.get(ev.indicatorId) || ev.indicatorId;
+      return [
+        ev.teacherName,
+        ev.teacherCivilId || '—',
+        initFlag ? 'مبادرة مدرسية' : 'مؤشر تقويم',
+        targetLabel,
+        ev.title,
+        ev.type,
+        ev.reviewStatus || 'قيد المراجعة',
+        ev.reviewNote || '—',
+        ev.executionDate,
+        ev.externalUrl || ev.fileName,
+      ];
+    }),
   ];
 
   const wb = XLSX.utils.book_new();
@@ -352,10 +387,13 @@ export function exportTeachersReportXlsx(
     { wch: 28 },
     { wch: 16 },
     { wch: 18 },
-    { wch: 18 },
-    { wch: 18 },
+    { wch: 15 },
+    { wch: 15 },
+    { wch: 15 },
+    { wch: 15 },
     { wch: 18 },
     { wch: 16 },
+    { wch: 15 },
   ];
   XLSX.utils.book_append_sheet(wb, wsSummary, 'تقرير المعلمين');
 
@@ -363,11 +401,14 @@ export function exportTeachersReportXlsx(
   wsEv['!cols'] = [
     { wch: 26 },
     { wch: 16 },
+    { wch: 15 },
+    { wch: 24 },
+    { wch: 34 },
+    { wch: 15 },
+    { wch: 15 },
+    { wch: 28 },
     { wch: 14 },
-    { wch: 36 },
-    { wch: 16 },
-    { wch: 14 },
-    { wch: 32 },
+    { wch: 30 },
   ];
   XLSX.utils.book_append_sheet(wb, wsEv, 'سجل الشواهد');
 

@@ -1,6 +1,19 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, Download, Eye, Search, UserCheck } from 'lucide-react';
-import { usePortal } from '../context/PortalContext';
+import {
+  AlertCircle,
+  ArrowLeft,
+  CheckCircle2,
+  Clock,
+  Download,
+  Eye,
+  Search,
+  UserCheck,
+} from 'lucide-react';
+import {
+  getEvidenceReviewStatus,
+  isInitiativeEvidence,
+  usePortal,
+} from '../context/PortalContext';
 import { EvidenceItem, EvidenceType, PortalRoute } from '../types/portal';
 import { EvidencePreviewModal } from './EvidencePreviewModal';
 
@@ -19,8 +32,9 @@ const EVIDENCE_TYPES: ('الكل' | EvidenceType)[] = [
 ];
 
 export const EvidenceLibraryView: React.FC<EvidenceLibraryViewProps> = ({ onNavigate }) => {
-  const { state, indicatorsWithMeta, exportEvidenceCsv } = usePortal();
+  const { state, indicatorsWithMeta, initiativesWithMeta, exportEvidenceCsv } = usePortal();
   const [searchQuery, setSearchQuery] = useState('');
+  const [trackFilter, setTrackFilter] = useState<'all' | 'indicator' | 'initiative'>('all');
   const [domainFilter, setDomainFilter] = useState('all');
   const [typeFilter, setTypeFilter] = useState<'الكل' | EvidenceType>('الكل');
   const [previewItem, setPreviewItem] = useState<EvidenceItem | null>(null);
@@ -30,12 +44,24 @@ export const EvidenceLibraryView: React.FC<EvidenceLibraryViewProps> = ({ onNavi
     [indicatorsWithMeta]
   );
 
+  const initiativeMap = useMemo(
+    () => new Map(initiativesWithMeta.map((i) => [i.id, i])),
+    [initiativesWithMeta]
+  );
+
   const filteredEvidences = useMemo(() => {
     const q = searchQuery.trim();
     return state.evidences.filter((ev) => {
       if (ev.publishStatus !== 'منشور') return false;
-      const ind = indicatorMap.get(ev.indicatorId);
-      if (domainFilter !== 'all' && ind?.domainId !== domainFilter) return false;
+      const isInit = isInitiativeEvidence(ev);
+      if (trackFilter === 'indicator' && isInit) return false;
+      if (trackFilter === 'initiative' && !isInit) return false;
+
+      const ind = !isInit ? indicatorMap.get(ev.indicatorId) : undefined;
+      const init = isInit && ev.initiativeId ? initiativeMap.get(ev.initiativeId) : undefined;
+      const itemDomainId = isInit ? init?.domainId : ind?.domainId;
+
+      if (domainFilter !== 'all' && itemDomainId !== domainFilter) return false;
       if (typeFilter !== 'الكل' && ev.type !== typeFilter) return false;
       if (
         q &&
@@ -44,13 +70,22 @@ export const EvidenceLibraryView: React.FC<EvidenceLibraryViewProps> = ({ onNavi
         !ev.teacherName.includes(q) &&
         !ev.programName.includes(q) &&
         !ev.executingEntity.includes(q) &&
-        !(ind?.code.includes(q) ?? false)
+        !(ind?.code.includes(q) ?? false) &&
+        !(init?.title.includes(q) ?? false)
       ) {
         return false;
       }
       return true;
     });
-  }, [state.evidences, indicatorMap, domainFilter, typeFilter, searchQuery]);
+  }, [
+    state.evidences,
+    indicatorMap,
+    initiativeMap,
+    trackFilter,
+    domainFilter,
+    typeFilter,
+    searchQuery,
+  ]);
 
   return (
     <div className="max-w-[1380px] mx-auto px-5 md:px-10 py-10 space-y-10 pb-20">
@@ -63,8 +98,8 @@ export const EvidenceLibraryView: React.FC<EvidenceLibraryViewProps> = ({ onNavi
             مكتبة الشواهد والوثائق المدرسية
           </h1>
           <p className="text-sm text-[#4B5D57] dark:text-[#9CB0A9] leading-relaxed">
-            فهرس موحّد وقابل للبحث لجميع الشواهد والتقارير المرفوعة من معلمي المدرسة وإدارتها
-            للعام الدراسي {state.profile.academicYear}.
+            فهرس موحّد وقابل للبحث لجميع شواهد مؤشرات التقويم وشواهد المبادرات المدرسية المرفوعة من
+            معلمي المدرسة وإدارتها للعام الدراسي {state.profile.academicYear}.
           </p>
         </div>
 
@@ -83,14 +118,38 @@ export const EvidenceLibraryView: React.FC<EvidenceLibraryViewProps> = ({ onNavi
             className="btn-glass-secondary inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1] rounded-xl whitespace-nowrap cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
-            تصدير المصفوفة (CSV)
+            تصدير السجل (CSV)
           </button>
         </div>
       </div>
 
       {/* Filters Toolbar */}
       <div className="space-y-4">
-        <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
+        <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
+          {/* Track Switch: All / Indicators / Initiatives */}
+          <div className="flex items-center gap-1 p-1 glass-subtle rounded-xl shrink-0 self-start">
+            {(
+              [
+                { id: 'all', label: 'جميع الشواهد' },
+                { id: 'indicator', label: 'شواهد المؤشرات' },
+                { id: 'initiative', label: 'شواهد المبادرات' },
+              ] as const
+            ).map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setTrackFilter(item.id)}
+                className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-all whitespace-nowrap cursor-pointer ${
+                  trackFilter === item.id
+                    ? 'bg-white dark:bg-[#173028] text-[#0B5D44] dark:text-[#34D399] shadow-sm'
+                    : 'text-[#4B5D57] dark:text-[#9CB0A9] hover:text-[#101A17] dark:hover:text-white'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+
           <div className="relative flex-1 max-w-lg">
             <Search className="w-4 h-4 text-[#4B5D57] dark:text-[#9CB0A9] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
@@ -148,8 +207,8 @@ export const EvidenceLibraryView: React.FC<EvidenceLibraryViewProps> = ({ onNavi
           </p>
           <p className="text-sm text-[#4B5D57] dark:text-[#9CB0A9] max-w-md mx-auto">
             {state.evidences.length === 0
-              ? 'تم تصفير الشواهد السابقة بالكامل. يمكن للمعلمين الدخول بالسجل المدني ورفع شواهدهم لكل مؤشر لتظهر هنا تلقائياً.'
-              : 'جرّب تعديل كلمة البحث أو اختيار جميع المجالات.'}
+              ? 'يمكن للمعلمين الدخول بالسجل المدني ورفع شواهدهم للمؤشرات أو للمبادرات المدرسية لتظهر هنا تلقائياً.'
+              : 'جرّب تعديل كلمة البحث أو اختيار جميع المسارات والمجالات.'}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
             <button
@@ -164,6 +223,7 @@ export const EvidenceLibraryView: React.FC<EvidenceLibraryViewProps> = ({ onNavi
                 type="button"
                 onClick={() => {
                   setSearchQuery('');
+                  setTrackFilter('all');
                   setDomainFilter('all');
                   setTypeFilter('الكل');
                 }}
@@ -177,7 +237,11 @@ export const EvidenceLibraryView: React.FC<EvidenceLibraryViewProps> = ({ onNavi
       ) : (
         <div className="glass-panel rounded-2xl divide-y divide-black/6 dark:divide-white/8 overflow-hidden">
           {filteredEvidences.map((ev) => {
-            const ind = indicatorMap.get(ev.indicatorId);
+            const isInit = isInitiativeEvidence(ev);
+            const ind = !isInit ? indicatorMap.get(ev.indicatorId) : undefined;
+            const init = isInit && ev.initiativeId ? initiativeMap.get(ev.initiativeId) : undefined;
+            const reviewStatus = getEvidenceReviewStatus(ev);
+
             return (
               <article
                 key={ev.id}
@@ -189,17 +253,49 @@ export const EvidenceLibraryView: React.FC<EvidenceLibraryViewProps> = ({ onNavi
                       {ev.type}
                     </span>
                     <span aria-hidden="true">·</span>
-                    {ind && (
+                    {isInit ? (
                       <>
-                        <span className="font-mono text-[#B58732] dark:text-[#E5C17A] tabular-nums">
-                          مؤشر {ind.code}
+                        <span className="font-semibold text-[#B58732] dark:text-[#E5C17A]">
+                          مبادرة مدرسية · {init?.title || ev.programName}
                         </span>
-                        <span aria-hidden="true">·</span>
-                        <span>{ind.domainName}</span>
+                        {init?.domainName && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span>{init.domainName}</span>
+                          </>
+                        )}
                         <span aria-hidden="true">·</span>
                       </>
+                    ) : (
+                      ind && (
+                        <>
+                          <span className="font-mono text-[#B58732] dark:text-[#E5C17A] tabular-nums">
+                            مؤشر {ind.code}
+                          </span>
+                          <span aria-hidden="true">·</span>
+                          <span>{ind.domainName}</span>
+                          <span aria-hidden="true">·</span>
+                        </>
+                      )
                     )}
                     <span className="tabular-nums">{ev.executionDate}</span>
+                    <span aria-hidden="true">·</span>
+                    {reviewStatus === 'معتمد' ? (
+                      <span className="inline-flex items-center gap-1 font-semibold text-[#0B5D44] dark:text-[#34D399]">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        معتمد من المدير
+                      </span>
+                    ) : reviewStatus === 'يحتاج تحسين' ? (
+                      <span className="inline-flex items-center gap-1 font-semibold text-amber-700 dark:text-amber-400">
+                        <AlertCircle className="w-3.5 h-3.5" />
+                        ملاحظة تحسين
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="w-3.5 h-3.5" />
+                        قيد المراجعة
+                      </span>
+                    )}
                   </div>
                   <h2 className="font-editorial text-xl md:text-2xl font-bold text-[#101A17] dark:text-[#EDF4F1] leading-snug">
                     {ev.title}
@@ -246,6 +342,16 @@ export const EvidenceLibraryView: React.FC<EvidenceLibraryViewProps> = ({ onNavi
                       <ArrowLeft className="w-3.5 h-3.5" />
                     </button>
                   )}
+                  {init && (
+                    <button
+                      type="button"
+                      onClick={() => onNavigate({ view: 'initiatives', initiativeId: init.id })}
+                      className="btn-glass-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1] rounded-xl whitespace-nowrap cursor-pointer"
+                    >
+                      بطاقة المبادرة
+                      <ArrowLeft className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
               </article>
             );
@@ -255,7 +361,16 @@ export const EvidenceLibraryView: React.FC<EvidenceLibraryViewProps> = ({ onNavi
 
       <EvidencePreviewModal
         evidence={previewItem}
-        indicator={previewItem ? indicatorMap.get(previewItem.indicatorId) : undefined}
+        indicator={
+          previewItem && !isInitiativeEvidence(previewItem)
+            ? indicatorMap.get(previewItem.indicatorId)
+            : undefined
+        }
+        initiative={
+          previewItem && isInitiativeEvidence(previewItem) && previewItem.initiativeId
+            ? initiativeMap.get(previewItem.initiativeId)
+            : undefined
+        }
         onClose={() => setPreviewItem(null)}
       />
     </div>

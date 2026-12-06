@@ -321,4 +321,27 @@
   .print-break-inside-avoid {
     break-inside: avoid;
   }
+
+  body.printing-certificate main {
+    display: none !important;
+  }
+  body.printing-certificate .certificate-modal-root {
+    position: static !important;
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+    padding: 0 !important;
+    display: block !important;
+  }
+  body.printing-certificate .certificate-print-wrapper {
+    background: #ffffff !important;
+    padding: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  body.printing-certificate #printable-certificate-sheet {
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+  }
 }

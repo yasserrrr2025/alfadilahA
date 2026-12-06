@@ -554,6 +554,7 @@ export const INITIAL_PORTAL_STATE: PortalState = {
       published: true,
     },
   ],
+  initiativeProposals: [],
   benchmarks: [
     {
       subject: 'القدرات العامة',
