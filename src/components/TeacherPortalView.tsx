@@ -468,32 +468,14 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                     لم يتم إضافة قائمة المعلمين بعد
                   </p>
                   <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9] leading-relaxed">
-                    لتمكين المعلمين من الدخول بالسجل المدني ورفع شواهدهم للمؤشرات والمبادرات، يرجى
-                    الدخول إلى صفحة مدير المدرسة وإضافة أسماء المعلمين يدوياً أو عبر ملف إكسل أو
-                    Google Sheets، ثم مشاركة الرابط المخصص للمدرسة.
+                    يرجى التواصل مع مدير المدرسة لإضافة أسماء المعلمين وأرقام السجل المدني في لوحة
+                    التحكم الخاصة بالمدرسة، ثم إعادة المحاولة.
                   </p>
                   {cloudDbError && (
                     <p className="text-[11px] text-amber-700 dark:text-amber-300 bg-amber-500/10 px-3 py-2 rounded-xl">
                       {cloudDbError}
                     </p>
                   )}
-                  <div className="flex flex-wrap items-center gap-3 pt-1">
-                    <button
-                      type="button"
-                      onClick={onOpenAdmin}
-                      className="btn-glass-primary inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-xl cursor-pointer"
-                    >
-                      <ShieldCheck className="w-4 h-4" />
-                      الانتقال إلى صفحة المدير
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate({ view: 'home' })}
-                      className="text-xs font-medium text-[#4B5D57] dark:text-[#9CB0A9] hover:text-[#101A17] dark:hover:text-white cursor-pointer"
-                    >
-                      العودة للرئيسية
-                    </button>
-                  </div>
                 </div>
               ) : (
                 <form onSubmit={handleTeacherLogin} className="space-y-5">
@@ -547,13 +529,10 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                     {state.teachers.length}
                   </strong>
                 </span>
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ view: 'home' })}
-                  className="text-[#0B5D44] dark:text-[#34D399] font-semibold hover:underline cursor-pointer"
-                >
-                  العودة إلى البوابة الرئيسية
-                </button>
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0B5D44] dark:text-[#34D399]">
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  دخول خاص ومؤمّن لكل معلم
+                </span>
               </div>
             </div>
           </div>

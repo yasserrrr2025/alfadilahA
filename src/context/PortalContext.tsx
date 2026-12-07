@@ -146,6 +146,7 @@ interface PortalContextValue {
   schoolId: string;
   hasActiveSchool: boolean;
   setActiveSchoolId: (nextSchoolId: string) => string;
+  exitToPlatformHome: () => void;
   loginAdminWithMinistryCode: (
     ministryCode: string,
     pin: string
@@ -269,6 +270,20 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setSchoolIdState(cleanId);
     }
     return cleanId;
+  };
+
+  const exitToPlatformHome = () => {
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('school');
+      url.hash = '#/home';
+      window.history.replaceState({}, '', url.toString());
+    } catch {
+      // ignore
+    }
+    setIsAdmin(false);
+    setLoggedInTeacherId(null);
+    setHasActiveSchool(false);
   };
 
   useEffect(() => {
@@ -1326,6 +1341,7 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         schoolId,
         hasActiveSchool,
         setActiveSchoolId,
+        exitToPlatformHome,
         loginAdminWithMinistryCode,
         createNewSchool,
         updateAdminPin,

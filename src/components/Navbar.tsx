@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import {
+  Award,
   BarChart3,
   FileCheck2,
   Home,
   Layers,
+  LogOut,
   Menu,
   Moon,
   Search,
@@ -38,10 +40,24 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenAdmin,
   onOpenCommandSearch,
 }) => {
-  const { darkMode, toggleDarkMode, hasActiveSchool } = usePortal();
+  const {
+    state,
+    darkMode,
+    toggleDarkMode,
+    hasActiveSchool,
+    loggedInTeacher,
+    logoutTeacher,
+    exitToPlatformHome,
+  } = usePortal();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const showSchoolTabs = hasActiveSchool && route.view !== 'create-school';
+  const isTeacherMode =
+    !isAdmin &&
+    hasActiveSchool &&
+    (route.view === 'teacher' || Boolean(loggedInTeacher));
+
+  const showSchoolTabs =
+    hasActiveSchool && route.view !== 'create-school' && !isTeacherMode;
 
   const handleNavClick = (view: PortalRoute['view']) => {
     setMobileOpen(false);
@@ -52,6 +68,26 @@ export const Navbar: React.FC<NavbarProps> = ({
     else if (view === 'reports') onNavigate({ view: 'reports' });
   };
 
+  const handleLogoClick = () => {
+    setMobileOpen(false);
+    if (isTeacherMode) {
+      onNavigate({ view: 'teacher' });
+      return;
+    }
+    if (route.view === 'create-school' || !hasActiveSchool) {
+      exitToPlatformHome();
+      onNavigate({ view: 'home' });
+      return;
+    }
+    onNavigate({ view: 'home' });
+  };
+
+  const handleTeacherLogout = () => {
+    setMobileOpen(false);
+    logoutTeacher();
+    onNavigate({ view: 'teacher' });
+  };
+
   return (
     <>
       <header className="sticky top-0 z-40 glass-nav no-print">
@@ -59,7 +95,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Zone 1: Brand Wordmark */}
           <button
             type="button"
-            onClick={() => handleNavClick('home')}
+            onClick={handleLogoClick}
             className="flex items-center gap-3 text-[#101A17] dark:text-[#EDF4F1] whitespace-nowrap shrink-0 cursor-pointer group"
           >
             <span className="w-9 h-9 rounded-xl glass-subtle flex items-center justify-center group-hover:scale-[1.05] group-hover:border-[#0B5D44]/30 transition-all">
@@ -93,13 +129,15 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span className="block font-editorial text-lg md:text-[21px] font-bold tracking-tight leading-tight group-hover:text-[#0B5D44] dark:group-hover:text-[#34D399] transition-colors">
                 بصمة إنجاز
               </span>
-              <span className="hidden xl:block text-[10px] font-medium text-[#4B5D57] dark:text-[#9CB0A9]">
-                بوابة التميز المدرسي
+              <span className="hidden sm:block text-[10px] font-medium text-[#4B5D57] dark:text-[#9CB0A9] max-w-[200px] truncate">
+                {hasActiveSchool && route.view !== 'create-school'
+                  ? state.profile.schoolName
+                  : 'منصة بوابات التميز المدرسي'}
               </span>
             </div>
           </button>
 
-          {/* Zone 2: Floating Pill Segmented Nav (ONLY when inside a school portal) */}
+          {/* Zone 2: School Nav Tabs (hidden on Landing, Create School, and Teacher Mode) */}
           {showSchoolTabs && (
             <nav
               aria-label="التنقل الرئيسي"
@@ -128,7 +166,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </nav>
           )}
 
-          {/* Zone 3: Quick Search + Theme Toggle + Admin CTA */}
+          {/* Zone 3: Context-Aware Actions */}
           <div className="flex items-center gap-2 shrink-0">
             {showSchoolTabs && (
               <button
@@ -160,17 +198,54 @@ export const Navbar: React.FC<NavbarProps> = ({
               )}
             </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                onOpenAdmin();
-              }}
-              className="btn-glass-primary inline-flex items-center gap-1.5 px-4 py-2.5 text-xs md:text-[13px] font-semibold rounded-xl whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <ShieldCheck className="w-3.5 h-3.5 hidden sm:inline" />
-              {isAdmin ? 'صفحة المدير' : 'دخول المدير'}
-            </button>
+            {isTeacherMode ? (
+              loggedInTeacher ? (
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onNavigate({
+                        view: route.view === 'teacher-portfolio' ? 'teacher' : 'teacher-portfolio',
+                        ...(route.view === 'teacher-portfolio'
+                          ? {}
+                          : { teacherId: loggedInTeacher.id }),
+                      } as PortalRoute)
+                    }
+                    className="btn-glass-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#0B5D44] dark:text-[#34D399] rounded-xl whitespace-nowrap cursor-pointer"
+                  >
+                    <Award className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">
+                      {route.view === 'teacher-portfolio' ? 'رفع الشواهد' : 'ملف إنجازي'}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleTeacherLogout}
+                    className="btn-glass-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-red-700 dark:text-red-400 border-red-200/70 dark:border-red-500/25 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-xl whitespace-nowrap cursor-pointer"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    تسجيل الخروج
+                  </button>
+                </div>
+              ) : (
+                <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl glass-subtle text-xs font-semibold text-[#0B5D44] dark:text-[#34D399]">
+                  <UserCheck className="w-3.5 h-3.5" />
+                  بوابة المعلمين
+                </span>
+              )
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  onOpenAdmin();
+                }}
+                className="btn-glass-primary inline-flex items-center gap-1.5 px-4 py-2.5 text-xs md:text-[13px] font-semibold rounded-xl whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <ShieldCheck className="w-3.5 h-3.5 hidden sm:inline" />
+                {isAdmin ? 'صفحة المدير' : 'دخول المدير'}
+              </button>
+            )}
 
             {showSchoolTabs && (
               <button
@@ -224,7 +299,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         )}
       </header>
 
-      {/* Mobile Floating Bottom Quick-Nav Bar (ONLY inside a school portal) */}
+      {/* Mobile Floating Bottom Quick-Nav Bar (ONLY inside school portal when NOT in Teacher Mode) */}
       {showSchoolTabs && (
         <nav
           aria-label="شريط التنقل السريع للجوال"

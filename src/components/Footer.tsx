@@ -3,30 +3,38 @@ import { usePortal } from '../context/PortalContext';
 import { PortalRoute } from '../types/portal';
 
 interface FooterProps {
+  routeView?: PortalRoute['view'];
   onNavigate: (route: PortalRoute) => void;
   onOpenAdmin: () => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAdmin }) => {
-  const { state, hasActiveSchool } = usePortal();
+export const Footer: React.FC<FooterProps> = ({ routeView, onNavigate, onOpenAdmin }) => {
+  const { state, hasActiveSchool, isAdmin, loggedInTeacher } = usePortal();
+  const isTeacherMode =
+    !isAdmin && hasActiveSchool && (routeView === 'teacher' || Boolean(loggedInTeacher));
+  const showSchoolDirectory = hasActiveSchool && routeView !== 'create-school' && !isTeacherMode;
 
   return (
     <footer className="mt-8 border-t border-white/60 dark:border-white/10 bg-white/55 dark:bg-[#091512]/65 backdrop-blur-xl no-print">
-      <div className="max-w-[1380px] mx-auto px-5 md:px-10 py-12 grid grid-cols-1 md:grid-cols-12 gap-10">
+      <div className="max-w-[1380px] mx-auto px-5 md:px-10 py-10 grid grid-cols-1 md:grid-cols-12 gap-8">
         <div className="md:col-span-5 space-y-3">
           <p className="font-editorial text-2xl font-bold text-[#101A17] dark:text-[#EDF4F1]">
-            {hasActiveSchool ? state.profile.schoolName : 'منصة بصمة إنجاز'}
+            {hasActiveSchool && routeView !== 'create-school'
+              ? state.profile.schoolName
+              : 'منصة بصمة إنجاز'}
           </p>
           <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9] leading-relaxed max-w-sm">
             بوابة «بصمة إنجاز» للتميز والاعتماد المدرسي — منظومة توثيقية لمجالات التقويم المدرسي،
             بوابة المعلمين، وصفحات الإنجاز الشخصي وفق معايير هيئة تقويم التعليم والتدريب.
           </p>
           <p className="text-xs font-medium text-[#0B5D44] dark:text-[#34D399]">
-            {hasActiveSchool ? state.profile.stageLabel : 'منصة متعددة المدارس — بوابة معزولة لكل مدرسة'}
+            {hasActiveSchool && routeView !== 'create-school'
+              ? state.profile.stageLabel
+              : 'منصة متعددة المدارس — بوابة معزولة لكل مدرسة'}
           </p>
         </div>
 
-        {hasActiveSchool ? (
+        {showSchoolDirectory ? (
           <>
             <div className="md:col-span-4 space-y-3">
               <h3 className="text-xs font-bold text-[#101A17] dark:text-[#EDF4F1]">أقسام البوابة</h3>
@@ -97,6 +105,10 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAdmin }) => {
               </div>
             </div>
           </>
+        ) : isTeacherMode ? (
+          <div className="md:col-span-7 flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2 text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
+            <span>بوابة المعلم الخاصة — {state.profile.schoolName}</span>
+          </div>
         ) : (
           <div className="md:col-span-7 flex flex-col sm:flex-row sm:items-center sm:justify-end gap-3">
             <button

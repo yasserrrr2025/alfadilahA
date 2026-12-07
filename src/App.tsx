@@ -108,11 +108,21 @@ const AmbientGlassBackdrop: React.FC = () => (
 );
 
 const PortalShell: React.FC = () => {
-  const { isAdmin, hasActiveSchool } = usePortal();
+  const { isAdmin, hasActiveSchool, loggedInTeacher, state } = usePortal();
   const [route, setRoute] = useState<PortalRoute>(() => parseHashRoute(window.location.hash));
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [pendingAdminNav, setPendingAdminNav] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
+
+  const isTeacherMode =
+    !isAdmin && hasActiveSchool && (route.view === 'teacher' || Boolean(loggedInTeacher));
+
+  useEffect(() => {
+    document.title =
+      hasActiveSchool && route.view !== 'create-school'
+        ? `بصمة إنجاز | ${state.profile.schoolName}`
+        : 'بصمة إنجاز | منصة بوابات التميز المدرسي';
+  }, [hasActiveSchool, route.view, state.profile.schoolName]);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -120,6 +130,7 @@ const PortalShell: React.FC = () => {
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        if (!hasActiveSchool || isTeacherMode || route.view === 'create-school') return;
         e.preventDefault();
         setCommandOpen((prev) => !prev);
       }
@@ -130,9 +141,21 @@ const PortalShell: React.FC = () => {
       window.removeEventListener('hashchange', onHashChange);
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, []);
+  }, [hasActiveSchool, isTeacherMode, route.view]);
 
   const navigate = (next: PortalRoute) => {
+    // Hard privacy guard: logged-in teacher can ONLY access their own portal & own portfolio
+    if (loggedInTeacher && !isAdmin) {
+      const allowedOwnPortfolio =
+        next.view === 'teacher-portfolio' && next.teacherId === loggedInTeacher.id;
+      if (next.view !== 'teacher' && !allowedOwnPortfolio) {
+        const safeRoute: PortalRoute = { view: 'teacher' };
+        setRoute(safeRoute);
+        window.location.hash = '#/teacher';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+    }
     if (next.view === 'admin' && !isAdmin) {
       setPendingAdminNav(true);
       setLoginModalOpen(true);
@@ -174,6 +197,14 @@ const PortalShell: React.FC = () => {
           <CreateSchoolView onNavigate={navigate} />
         ) : !hasActiveSchool ? (
           <PlatformLandingView onNavigate={navigate} onOpenAdmin={handleOpenAdmin} />
+        ) : loggedInTeacher &&
+          !isAdmin &&
+          route.view !== 'teacher' &&
+          !(route.view === 'teacher-portfolio' && route.teacherId === loggedInTeacher.id) ? (
+          <TeacherPortalView
+            onNavigate={navigate}
+            onOpenAdmin={handleOpenAdmin}
+          />
         ) : (
           <>
             {route.view === 'home' && <HomeView onNavigate={navigate} />}
@@ -215,7 +246,7 @@ const PortalShell: React.FC = () => {
         )}
       </main>
 
-      <Footer onNavigate={navigate} onOpenAdmin={handleOpenAdmin} />
+      <Footer routeView={route.view} onNavigate={navigate} onOpenAdmin={handleOpenAdmin} />
 
       <AdminLoginModal
         open={loginModalOpen}

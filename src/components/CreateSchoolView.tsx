@@ -33,7 +33,7 @@ const STAGE_OPTIONS = [
 ];
 
 export const CreateSchoolView: React.FC<CreateSchoolViewProps> = ({ onNavigate }) => {
-  const { createNewSchool } = usePortal();
+  const { createNewSchool, exitToPlatformHome } = usePortal();
 
   const [schoolName, setSchoolName] = useState('');
   const [ministryCode, setMinistryCode] = useState('');
@@ -333,7 +333,10 @@ export const CreateSchoolView: React.FC<CreateSchoolViewProps> = ({ onNavigate }
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
             <button
               type="button"
-              onClick={() => onNavigate({ view: 'home' })}
+              onClick={() => {
+                exitToPlatformHome();
+                onNavigate({ view: 'home' });
+              }}
               className="btn-glass-secondary px-5 py-2.5 text-xs font-semibold rounded-xl cursor-pointer"
             >
               العودة للرئيسية
