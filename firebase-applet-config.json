@@ -1,11 +1,11 @@
 {
-  "projectId": "prismatic-oxide-g53sn",
-  "appId": "1:852510353455:web:c3b27080208a0f9750beda",
-  "apiKey": "AIzaSyC2_KLqf9u5FUabN5tS7gYEql4VVB55pRc",
-  "authDomain": "prismatic-oxide-g53sn.firebaseapp.com",
-  "storageBucket": "prismatic-oxide-g53sn.firebasestorage.app",
-  "messagingSenderId": "852510353455",
+  "projectId": "teatcher2",
+  "appId": "1:506582734145:web:80f5ae5369295dd6d3fdc0",
+  "apiKey": "AIzaSyBUU58ANdbFoftC0XgydGkMlsphxFY2aT8",
+  "authDomain": "teatcher2.firebaseapp.com",
+  "storageBucket": "teatcher2.firebasestorage.app",
+  "messagingSenderId": "506582734145",
   "measurementId": "",
-  "oAuthClientId": "852510353455-5493nto4tqj8rknkskg62d9vu37t0fni.apps.googleusercontent.com",
+  "oAuthClientId": "",
   "recaptchaSiteKey": ""
 }
