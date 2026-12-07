@@ -139,6 +139,7 @@ export interface AcademicBenchmarkMetric {
 
 export interface SchoolProfile {
   schoolName: string;
+  ministryCode?: string;
   stageLabel: string;
   educationDepartment: string;
   sector: string;
@@ -162,11 +163,14 @@ export interface CloudSyncConfig {
   spreadsheetTitle: string;
   driveFolderId: string;
   driveFolderName: string;
+  driveBridgeReady?: boolean;
+  driveOwnerEmail?: string;
   lastSyncedAt: string;
 }
 
 export interface PortalState {
   profile: SchoolProfile;
+  adminPin?: string;
   domains: Domain[];
   standards: Standard[];
   indicators: Indicator[];
@@ -188,4 +192,5 @@ export type PortalRoute =
   | { view: 'reports' }
   | { view: 'teacher'; preselectInitiativeId?: string }
   | { view: 'teacher-portfolio'; teacherId: string }
+  | { view: 'create-school' }
   | { view: 'admin' };

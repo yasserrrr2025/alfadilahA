@@ -61,6 +61,14 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
             <span className="font-bold text-[#101A17] dark:text-[#EDF4F1]">
               {state.profile.schoolName}
             </span>
+            {state.profile.ministryCode && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="font-mono text-[11px] font-semibold text-[#0B5D44] dark:text-[#34D399]">
+                  الرقم الوزاري: {state.profile.ministryCode}
+                </span>
+              </>
+            )}
             <span aria-hidden="true">·</span>
             <span>{state.profile.stageLabel}</span>
             <span aria-hidden="true" className="hidden sm:inline">
@@ -69,7 +77,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
             <span className="hidden sm:inline">{state.profile.academicYear}</span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0B5D44]/10 dark:bg-[#34D399]/15 text-[11px] font-bold text-[#0B5D44] dark:text-[#34D399] tabular-nums">
               <Sparkles className="w-3 h-3" />
               اكتمال التوثيق {summary.completionRate}%
@@ -81,7 +89,15 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B5D44] dark:text-[#34D399] hover:underline whitespace-nowrap cursor-pointer"
             >
               <UserCheck className="w-3.5 h-3.5" />
-              دخول المعلم بالسجل المدني
+              دخول المعلم
+            </button>
+            <span aria-hidden="true" className="h-3.5 w-px bg-black/10 dark:bg-white/15" />
+            <button
+              type="button"
+              onClick={() => onNavigate({ view: 'create-school' })}
+              className="btn-glass-secondary px-3 py-1.5 text-xs font-semibold text-[#B58732] dark:text-[#E5C17A] rounded-xl whitespace-nowrap cursor-pointer"
+            >
+              + إنشاء بوابة مدرسة
             </button>
           </div>
         </div>

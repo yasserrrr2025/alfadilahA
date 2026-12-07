@@ -22,6 +22,7 @@ import {
 } from '../services/googleWorkspace';
 import { cleanCivilId } from '../services/smartExcel';
 import {
+  checkSchoolExistsInCloud,
   CloudDbStatus,
   getSchoolIdFromUrl,
   sanitizeSchoolId,
@@ -143,6 +144,16 @@ interface PortalContextValue {
   state: PortalState;
   schoolId: string;
   setActiveSchoolId: (nextSchoolId: string) => string;
+  createNewSchool: (input: {
+    schoolName: string;
+    ministryCode?: string;
+    schoolSlug: string;
+    stageLabel: string;
+    educationDepartment?: string;
+    principalName: string;
+    adminPin: string;
+  }) => Promise<{ ok: boolean; schoolId?: string; error?: string }>;
+  updateAdminPin: (newPin: string) => void;
   cloudDbStatus: CloudDbStatus;
   cloudDbError: string | null;
   syncSchoolNow: () => Promise<{ ok: boolean; error?: string }>;
@@ -290,6 +301,7 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           setState((prev) => ({
             ...prev,
             profile: remote.profile ? { ...prev.profile, ...remote.profile } : prev.profile,
+            adminPin: remote.adminPin ?? prev.adminPin,
             teachers: remote.teachers,
             evidences: remote.evidences,
             initiatives:
@@ -297,6 +309,15 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
                 ? remote.initiatives
                 : prev.initiatives,
             initiativeProposals: remote.initiativeProposals || [],
+            cloudConfig: remote.cloudPublic
+              ? {
+                  ...prev.cloudConfig,
+                  driveFolderId: remote.cloudPublic.driveFolderId || prev.cloudConfig.driveFolderId,
+                  driveFolderName: remote.cloudPublic.driveFolderName || prev.cloudConfig.driveFolderName,
+                  driveBridgeReady: Boolean(remote.cloudPublic.driveBridgeReady),
+                  driveOwnerEmail: remote.cloudPublic.driveOwnerEmail || prev.cloudConfig.driveOwnerEmail,
+                }
+              : prev.cloudConfig,
           }));
           setCloudDbStatus('synced');
           setCloudDbError(null);
@@ -307,10 +328,17 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             setCloudDbStatus('saving');
             void saveSchoolToCloud(schoolId, {
               profile: cur.profile,
+              adminPin: cur.adminPin,
               teachers: cur.teachers,
               evidences: cur.evidences,
               initiatives: cur.initiatives,
               initiativeProposals: cur.initiativeProposals,
+              cloudPublic: {
+                driveFolderId: cur.cloudConfig.driveFolderId,
+                driveFolderName: cur.cloudConfig.driveFolderName,
+                driveBridgeReady: cur.cloudConfig.driveBridgeReady,
+                driveOwnerEmail: cur.cloudConfig.driveOwnerEmail,
+              },
             }).then((res) => {
               if (res.ok) {
                 setCloudDbStatus('synced');
@@ -348,10 +376,17 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setCloudDbStatus('saving');
       void saveSchoolToCloud(schoolId, {
         profile: state.profile,
+        adminPin: state.adminPin,
         teachers: state.teachers,
         evidences: state.evidences,
         initiatives: state.initiatives,
         initiativeProposals: state.initiativeProposals,
+        cloudPublic: {
+          driveFolderId: state.cloudConfig.driveFolderId,
+          driveFolderName: state.cloudConfig.driveFolderName,
+          driveBridgeReady: state.cloudConfig.driveBridgeReady,
+          driveOwnerEmail: state.cloudConfig.driveOwnerEmail,
+        },
       }).then((res) => {
         if (res.ok) {
           setCloudDbStatus('synced');
@@ -367,10 +402,15 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, [
     schoolId,
     state.profile,
+    state.adminPin,
     state.teachers,
     state.evidences,
     state.initiatives,
     state.initiativeProposals,
+    state.cloudConfig.driveFolderId,
+    state.cloudConfig.driveFolderName,
+    state.cloudConfig.driveBridgeReady,
+    state.cloudConfig.driveOwnerEmail,
   ]);
 
   const syncSchoolNow = async (): Promise<{ ok: boolean; error?: string }> => {
@@ -378,10 +418,17 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const cur = latestStateRef.current;
     const res = await saveSchoolToCloud(schoolId, {
       profile: cur.profile,
+      adminPin: cur.adminPin,
       teachers: cur.teachers,
       evidences: cur.evidences,
       initiatives: cur.initiatives,
       initiativeProposals: cur.initiativeProposals,
+      cloudPublic: {
+        driveFolderId: cur.cloudConfig.driveFolderId,
+        driveFolderName: cur.cloudConfig.driveFolderName,
+        driveBridgeReady: cur.cloudConfig.driveBridgeReady,
+        driveOwnerEmail: cur.cloudConfig.driveOwnerEmail,
+      },
     });
     if (res.ok) {
       setCloudDbStatus('synced');
@@ -391,6 +438,102 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setCloudDbError(res.error || null);
     }
     return res;
+  };
+
+  const createNewSchool = async (input: {
+    schoolName: string;
+    ministryCode?: string;
+    schoolSlug: string;
+    stageLabel: string;
+    educationDepartment?: string;
+    principalName: string;
+    adminPin: string;
+  }): Promise<{ ok: boolean; schoolId?: string; error?: string }> => {
+    const cleanName = input.schoolName.trim();
+    const cleanPin = input.adminPin.trim();
+    const cleanSlug = sanitizeSchoolId(input.schoolSlug);
+
+    if (!cleanName) return { ok: false, error: 'يرجى إدخال اسم المدرسة.' };
+    if (cleanPin.length < 4) return { ok: false, error: 'يجب أن يكون رمز دخول المدير 4 خانات على الأقل.' };
+
+    try {
+      const exists = await checkSchoolExistsInCloud(cleanSlug);
+      if (exists) {
+        return {
+          ok: false,
+          error: `معرّف الرابط «${cleanSlug}» مستخدم بالفعل لمدرسة أخرى — اختر معرّفاً مختلفاً.`,
+        };
+      }
+    } catch {
+      // Proceed if check fails due to temporary network issue; save will report actual error
+    }
+
+    const newProfile: SchoolProfile = {
+      ...INITIAL_PORTAL_STATE.profile,
+      schoolName: cleanName,
+      ministryCode: input.ministryCode?.trim() || undefined,
+      stageLabel: input.stageLabel.trim() || INITIAL_PORTAL_STATE.profile.stageLabel,
+      educationDepartment:
+        input.educationDepartment?.trim() || INITIAL_PORTAL_STATE.profile.educationDepartment,
+      principalName: input.principalName.trim() || 'مدير المدرسة',
+    };
+
+    const newState: PortalState = {
+      ...INITIAL_PORTAL_STATE,
+      profile: newProfile,
+      adminPin: cleanPin,
+      teachers: [],
+      evidences: [],
+      initiativeProposals: [],
+      cloudConfig: {
+        ...INITIAL_PORTAL_STATE.cloudConfig,
+        driveFolderName: `شواهد ${cleanName}`,
+        driveBridgeReady: false,
+      },
+    };
+
+    const saveRes = await saveSchoolToCloud(cleanSlug, {
+      profile: newState.profile,
+      adminPin: newState.adminPin,
+      teachers: [],
+      evidences: [],
+      initiatives: newState.initiatives,
+      initiativeProposals: [],
+      cloudPublic: {
+        driveFolderName: `شواهد ${cleanName}`,
+        driveBridgeReady: false,
+      },
+    });
+
+    if (!saveRes.ok) {
+      return { ok: false, error: saveRes.error || 'تعذر إنشاء بوابة المدرسة في السحابة.' };
+    }
+
+    try {
+      localStorage.setItem(`${STORAGE_KEY}_${cleanSlug}`, JSON.stringify(newState));
+      localStorage.setItem(SCHOOL_ID_KEY, cleanSlug);
+      const url = new URL(window.location.href);
+      url.searchParams.set('school', cleanSlug);
+      window.history.replaceState({}, '', url.toString());
+    } catch {
+      // ignore
+    }
+
+    skipNextCloudSaveRef.current = true;
+    hasLoadedRemoteRef.current = true;
+    setLoggedInTeacherId(null);
+    setState(newState);
+    setSchoolIdState(cleanSlug);
+    setIsAdmin(true);
+    setCloudDbStatus('synced');
+    setCloudDbError(null);
+    return { ok: true, schoolId: cleanSlug };
+  };
+
+  const updateAdminPin = (newPin: string) => {
+    const clean = newPin.trim();
+    if (clean.length < 4) return;
+    setState((prev) => ({ ...prev, adminPin: clean }));
   };
 
   const activateAccountCloudConfig = (rawEmail?: string | null) => {
@@ -678,6 +821,14 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, [state, indicatorsWithMeta, teacherStatsList]);
 
   const loginAsAdmin = (pin?: string) => {
+    const expectedPin = state.adminPin?.trim();
+    if (expectedPin) {
+      if (pin && pin.trim() === expectedPin) {
+        setIsAdmin(true);
+        return true;
+      }
+      return false;
+    }
     if (!pin || pin.trim() === '1447' || pin.trim() === '2026' || pin.trim() === 'admin') {
       setIsAdmin(true);
       return true;
@@ -1069,6 +1220,8 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         state,
         schoolId,
         setActiveSchoolId,
+        createNewSchool,
+        updateAdminPin,
         cloudDbStatus,
         cloudDbError,
         syncSchoolNow,

@@ -14,6 +14,7 @@ import { TeacherPortfolioView } from './components/TeacherPortfolioView';
 import { AdminDashboardView } from './components/AdminDashboardView';
 import { AdminLoginModal } from './components/AdminLoginModal';
 import { CommandPaletteModal } from './components/CommandPaletteModal';
+import { CreateSchoolView } from './components/CreateSchoolView';
 
 function parseHashRoute(hash: string): PortalRoute {
   const clean = hash.replace(/^#\/?/, '').trim();
@@ -33,6 +34,7 @@ function parseHashRoute(hash: string): PortalRoute {
   if (parts[0] === 'teacher-portfolio' && parts[1]) {
     return { view: 'teacher-portfolio', teacherId: decodeURIComponent(parts[1]) };
   }
+  if (parts[0] === 'create-school') return { view: 'create-school' };
   if (parts[0] === 'admin') return { view: 'admin' };
   return { view: 'home' };
 }
@@ -57,6 +59,8 @@ function serializeHashRoute(route: PortalRoute): string {
         : '#/teacher';
     case 'teacher-portfolio':
       return `#/teacher-portfolio/${encodeURIComponent(route.teacherId)}`;
+    case 'create-school':
+      return '#/create-school';
     case 'admin':
       return '#/admin';
   }
@@ -194,6 +198,7 @@ const PortalShell: React.FC = () => {
         {route.view === 'teacher-portfolio' && (
           <TeacherPortfolioView teacherId={route.teacherId} onNavigate={navigate} />
         )}
+        {route.view === 'create-school' && <CreateSchoolView onNavigate={navigate} />}
         {route.view === 'admin' &&
           (isAdmin ? (
             <AdminDashboardView onNavigate={navigate} />

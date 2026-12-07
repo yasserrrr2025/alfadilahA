@@ -15,6 +15,8 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({ open, onClose,
 
   if (!open) return null;
 
+  const hasCustomPin = Boolean(state.adminPin && state.adminPin.trim() !== '1447');
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (loginAsAdmin(pin)) {
@@ -22,7 +24,11 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({ open, onClose,
       setPin('');
       onSuccess();
     } else {
-      setError('رمز الدخول غير صحيح. استخدم الرمز التجريبي 1447 أو زر الدخول السريع أدناه.');
+      setError(
+        hasCustomPin
+          ? 'الرمز السري غير صحيح لمدير هذه المدرسة.'
+          : 'رمز الدخول غير صحيح. استخدم الرمز التجريبي 1447 أو زر الدخول السريع أدناه.'
+      );
     }
   };
 
@@ -80,7 +86,13 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({ open, onClose,
                 htmlFor="admin-pin-input"
                 className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]"
               >
-                الرمز السري لصفحة المدير (الرمز التجريبي: <span className="font-mono">1447</span>)
+                {hasCustomPin ? (
+                  <>الرمز السري الخاص بمدير {state.profile.schoolName}</>
+                ) : (
+                  <>
+                    الرمز السري لصفحة المدير (الرمز التجريبي: <span className="font-mono">1447</span>)
+                  </>
+                )}
               </label>
               <input
                 id="admin-pin-input"
@@ -90,7 +102,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({ open, onClose,
                   setPin(e.target.value);
                   setError('');
                 }}
-                placeholder="أدخل الرمز السري (1447)"
+                placeholder={hasCustomPin ? 'أدخل الرمز السري الخاص بالمدرسة' : 'أدخل الرمز السري (1447)'}
                 className="glass-input w-full px-4 py-2.5 text-sm font-mono rounded-xl text-[#101A17] dark:text-[#EDF4F1]"
               />
             </div>
@@ -104,13 +116,15 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({ open, onClose,
               >
                 دخول بالرمز السري
               </button>
-              <button
-                type="button"
-                onClick={handleQuickLogin}
-                className="btn-glass-secondary w-full py-2.5 px-4 text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1] rounded-xl cursor-pointer"
-              >
-                دخول تجريبي سريع كمدير المدرسة
-              </button>
+              {!hasCustomPin && (
+                <button
+                  type="button"
+                  onClick={handleQuickLogin}
+                  className="btn-glass-secondary w-full py-2.5 px-4 text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1] rounded-xl cursor-pointer"
+                >
+                  دخول تجريبي سريع كمدير المدرسة
+                </button>
+              )}
             </div>
           </form>
         </div>

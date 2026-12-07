@@ -148,6 +148,33 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
     setSchoolSlugDraft(schoolId);
   }, [schoolId]);
 
+  useEffect(() => {
+    try {
+      const url = new URL(window.location.href);
+      const bridge = url.searchParams.get('driveBridge');
+      if (!bridge) return;
+      url.searchParams.delete('driveBridge');
+      window.history.replaceState({}, '', url.toString());
+      setTab('cloud');
+      if (bridge === 'ok') {
+        showNotice(
+          'تم تفعيل الرفع التلقائي بنجاح! أي شاهد يرفعه معلمو مدرستك الآن سيُحفظ مباشرة في مجلد Google Drive الخاص بإيميل المدرسة دون حاجة لتسجيل دخول المعلم.'
+        );
+      } else if (bridge === 'missing_env') {
+        showNotice(
+          'لتفعيل الرفع التلقائي للمعلمين، أضف متغيري GOOGLE_OAUTH_CLIENT_ID و GOOGLE_OAUTH_CLIENT_SECRET في إعدادات Vercel ثم أعد النشر.',
+          'err'
+        );
+      } else if (bridge === 'cancelled') {
+        showNotice('تم إلغاء ربط الرفع التلقائي لحساب Google Drive.', 'err');
+      } else {
+        showNotice('تعذر إكمال تفعيل الرفع التلقائي — تأكد من إضافة رابط Callback في Google Cloud.', 'err');
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
   // Teacher manual form
   const [teacherName, setTeacherName] = useState('');
   const [teacherCivilId, setTeacherCivilId] = useState('');
@@ -1842,17 +1869,53 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                 )}
               </div>
 
-              <button
-                type="button"
-                disabled={!googleConnected || cloudBusy}
-                onClick={handleInitDriveFolder}
-                className="w-full py-3 px-4 text-xs font-semibold btn-glass-primary rounded-xl inline-flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${cloudBusy ? 'animate-spin' : ''}`} />
-                {state.cloudConfig.driveFolderId
-                  ? 'التحقق من مجلد Google Drive وتحديثه'
-                  : 'إنشاء وتهيئة مجلد الشواهد في Google Drive'}
-              </button>
+              <div className="space-y-2.5">
+                <button
+                  type="button"
+                  disabled={!googleConnected || cloudBusy}
+                  onClick={handleInitDriveFolder}
+                  className="w-full py-3 px-4 text-xs font-semibold btn-glass-primary rounded-xl inline-flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${cloudBusy ? 'animate-spin' : ''}`} />
+                  {state.cloudConfig.driveFolderId
+                    ? 'التحقق من مجلد Google Drive وتحديثه'
+                    : 'إنشاء وتهيئة مجلد الشواهد في Google Drive'}
+                </button>
+
+                <div className="p-4 rounded-2xl glass-subtle space-y-2.5 border border-[#B58732]/25">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-bold text-[#101A17] dark:text-[#EDF4F1]">
+                      الرفع المباشر للمعلمين بدون تسجيل دخول Google
+                    </p>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                        state.cloudConfig.driveBridgeReady
+                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                          : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                      }`}
+                    >
+                      {state.cloudConfig.driveBridgeReady ? 'مفعّل للمعلمين' : 'غير مفعّل'}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-[#4B5D57] dark:text-[#9CB0A9] leading-relaxed">
+                    عند التفعيل بإيميل المدرسة، يرفع المعلم الملف مباشرة من جواله ويُحفظ تلقائياً داخل
+                    مجلد «{state.cloudConfig.driveFolderName}» المربوط بإيميل مدرستك
+                    {state.cloudConfig.driveOwnerEmail
+                      ? ` (${state.cloudConfig.driveOwnerEmail})`
+                      : ''}
+                    .
+                  </p>
+                  <a
+                    href={`/api/google-oauth-connect?schoolId=${encodeURIComponent(schoolId)}&schoolName=${encodeURIComponent(state.profile.schoolName)}`}
+                    className="btn-glass-gold w-full py-2.5 px-4 text-xs font-semibold rounded-xl inline-flex items-center justify-center gap-2"
+                  >
+                    <UploadCloud className="w-4 h-4" />
+                    {state.cloudConfig.driveBridgeReady
+                      ? 'تجديد ربط الرفع التلقائي بإيميل المدرسة'
+                      : 'تفعيل الرفع التلقائي للمعلمين بإيميل المدرسة'}
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
         </div>

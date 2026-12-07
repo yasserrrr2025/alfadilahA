@@ -34,7 +34,7 @@ import {
 } from '../types/portal';
 import { cleanCivilId } from '../services/smartExcel';
 import { uploadFileToGoogleDrive } from '../services/googleWorkspace';
-import { buildSchoolUrl } from '../services/schoolCloudSync';
+import { buildSchoolUrl, uploadFileViaSchoolBridge } from '../services/schoolCloudSync';
 import { GoogleSignInButton } from './GoogleSignInButton';
 import { EvidencePreviewModal } from './EvidencePreviewModal';
 import { ConfirmActionModal } from './ConfirmActionModal';
@@ -251,7 +251,19 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
       let finalExternalUrl = externalUrl.trim() || undefined;
       let driveFileId: string | undefined;
 
-      if (uploadToDrive && selectedFile && googleConnected) {
+      const useSchoolBridge = Boolean(selectedFile && state.cloudConfig.driveBridgeReady);
+
+      if (useSchoolBridge && selectedFile) {
+        const uploaded = await uploadFileViaSchoolBridge({
+          schoolId,
+          teacherCivilId: loggedInTeacher.civilId,
+          file: selectedFile,
+        });
+        finalFileName = uploaded.name;
+        finalFileSize = uploaded.size;
+        finalExternalUrl = uploaded.webViewLink;
+        driveFileId = uploaded.id;
+      } else if (uploadToDrive && selectedFile && googleConnected) {
         const uploaded = await uploadFileToGoogleDrive(
           selectedFile,
           state.cloudConfig.driveFolderId || undefined
@@ -261,7 +273,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
         finalExternalUrl = uploaded.webViewLink;
         driveFileId = uploaded.id;
         if (!state.cloudConfig.driveFolderName) {
-          updateCloudConfig({ driveFolderName: 'شواهد ثانوية الفضيلة الأولى' });
+          updateCloudConfig({ driveFolderName: `شواهد ${state.profile.schoolName}` });
         }
       }
 
@@ -346,6 +358,10 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
       return;
     }
 
+    if (selectedFile && state.cloudConfig.driveBridgeReady) {
+      void commitEvidence(true);
+      return;
+    }
     if (selectedFile && googleConnected) {
       setConfirmDriveUpload(true);
       return;

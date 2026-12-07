@@ -1,4 +1,5 @@
 import {
+  get,
   getDatabase,
   onValue,
   ref,
@@ -19,13 +20,22 @@ const env = import.meta.env as Record<string, string | undefined>;
 const databaseURL = (env.VITE_FIREBASE_DATABASE_URL || DEFAULT_RTDB_URL).trim();
 const rtdb = getDatabase(firebaseApp, databaseURL);
 
+export interface CloudPublicInfo {
+  driveFolderId?: string;
+  driveFolderName?: string;
+  driveBridgeReady?: boolean;
+  driveOwnerEmail?: string;
+}
+
 export interface RemoteSchoolPayload {
   schoolId: string;
   profile: SchoolProfile;
+  adminPin?: string;
   teachers: Teacher[];
   evidences: EvidenceItem[];
   initiatives: Initiative[];
   initiativeProposals: InitiativeProposal[];
+  cloudPublic?: CloudPublicInfo;
   updatedAt: string;
 }
 
@@ -90,6 +100,12 @@ export function formatCloudDbError(err: unknown): string {
   return msg || 'تعذر المزامنة مع قاعدة البيانات السحابية.';
 }
 
+export async function checkSchoolExistsInCloud(schoolId: string): Promise<boolean> {
+  const cleanId = sanitizeSchoolId(schoolId);
+  const snap = await get(ref(rtdb, `schools/${cleanId}/schoolId`));
+  return snap.exists();
+}
+
 export function subscribeToSchoolCloud(
   schoolId: string,
   onData: (data: RemoteSchoolPayload | null) => void,
@@ -108,10 +124,12 @@ export function subscribeToSchoolCloud(
       onData({
         schoolId: cleanId,
         profile: raw.profile as SchoolProfile,
+        adminPin: typeof raw.adminPin === 'string' ? raw.adminPin : undefined,
         teachers: normalizeArray<Teacher>(raw.teachers),
         evidences: normalizeArray<EvidenceItem>(raw.evidences),
         initiatives: normalizeArray<Initiative>(raw.initiatives),
         initiativeProposals: normalizeArray<InitiativeProposal>(raw.initiativeProposals),
+        cloudPublic: raw.cloudPublic,
         updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : new Date().toISOString(),
       });
     },
@@ -141,4 +159,41 @@ export async function saveSchoolToCloud(
   } catch (err) {
     return { ok: false, error: formatCloudDbError(err) };
   }
+}
+
+export async function uploadFileViaSchoolBridge(params: {
+  schoolId: string;
+  teacherCivilId: string;
+  file: File;
+}): Promise<{ id: string; name: string; webViewLink: string; size: string }> {
+  const res = await fetch('/api/upload-drive', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/octet-stream',
+      'x-school-id': sanitizeSchoolId(params.schoolId),
+      'x-teacher-civil-id': params.teacherCivilId.trim(),
+      'x-file-name': encodeURIComponent(params.file.name),
+      'x-mime-type': params.file.type || 'application/octet-stream',
+    },
+    body: params.file,
+  });
+
+  const data = (await res.json().catch(() => ({}))) as {
+    id?: string;
+    name?: string;
+    webViewLink?: string;
+    size?: string;
+    error?: string;
+  };
+
+  if (!res.ok || !data.id) {
+    throw new Error(data.error || `تعذر رفع الملف إلى مجلد المدرسة (${res.status}).`);
+  }
+
+  return {
+    id: data.id,
+    name: data.name || params.file.name,
+    webViewLink: data.webViewLink || `https://drive.google.com/file/d/${data.id}/view`,
+    size: data.size || `${Math.max(1, Math.round(params.file.size / 1024))} KB`,
+  };
 }
