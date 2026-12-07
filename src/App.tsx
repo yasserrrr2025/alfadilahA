@@ -15,6 +15,7 @@ import { AdminDashboardView } from './components/AdminDashboardView';
 import { AdminLoginModal } from './components/AdminLoginModal';
 import { CommandPaletteModal } from './components/CommandPaletteModal';
 import { CreateSchoolView } from './components/CreateSchoolView';
+import { PlatformLandingView } from './components/PlatformLandingView';
 
 function parseHashRoute(hash: string): PortalRoute {
   const clean = hash.replace(/^#\/?/, '').trim();
@@ -107,7 +108,7 @@ const AmbientGlassBackdrop: React.FC = () => (
 );
 
 const PortalShell: React.FC = () => {
-  const { isAdmin } = usePortal();
+  const { isAdmin, hasActiveSchool } = usePortal();
   const [route, setRoute] = useState<PortalRoute>(() => parseHashRoute(window.location.hash));
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [pendingAdminNav, setPendingAdminNav] = useState(false);
@@ -169,7 +170,12 @@ const PortalShell: React.FC = () => {
       />
 
       <main key={routeKey} className="flex-1 route-enter pb-16 md:pb-0">
-        {route.view === 'home' && <HomeView onNavigate={navigate} />}
+        {route.view === 'home' &&
+          (hasActiveSchool ? (
+            <HomeView onNavigate={navigate} />
+          ) : (
+            <PlatformLandingView onNavigate={navigate} onOpenAdmin={handleOpenAdmin} />
+          ))}
         {route.view === 'domains' && (
           <DomainsView selectedDomainId={route.domainId} onNavigate={navigate} />
         )}

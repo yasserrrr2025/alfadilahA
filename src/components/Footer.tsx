@@ -8,21 +8,21 @@ interface FooterProps {
 }
 
 export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAdmin }) => {
-  const { state } = usePortal();
+  const { state, hasActiveSchool } = usePortal();
 
   return (
     <footer className="mt-8 border-t border-white/60 dark:border-white/10 bg-white/55 dark:bg-[#091512]/65 backdrop-blur-xl no-print">
       <div className="max-w-[1380px] mx-auto px-5 md:px-10 py-12 grid grid-cols-1 md:grid-cols-12 gap-10">
         <div className="md:col-span-5 space-y-3">
           <p className="font-editorial text-2xl font-bold text-[#101A17] dark:text-[#EDF4F1]">
-            {state.profile.schoolName}
+            {hasActiveSchool ? state.profile.schoolName : 'منصة بصمة إنجاز'}
           </p>
           <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9] leading-relaxed max-w-sm">
             بوابة «بصمة إنجاز» للتميز والاعتماد المدرسي — منظومة توثيقية لمجالات التقويم المدرسي،
             بوابة المعلمين، وصفحات الإنجاز الشخصي وفق معايير هيئة تقويم التعليم والتدريب.
           </p>
           <p className="text-xs font-medium text-[#0B5D44] dark:text-[#34D399]">
-            {state.profile.stageLabel}
+            {hasActiveSchool ? state.profile.stageLabel : 'منصة متعددة المدارس — بوابة معزولة لكل مدرسة'}
           </p>
         </div>
 
@@ -99,7 +99,8 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAdmin }) => {
       <div className="border-t border-black/5 dark:border-white/8">
         <div className="max-w-[1380px] mx-auto px-5 md:px-10 py-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#4B5D57] dark:text-[#9CB0A9]">
           <span>
-            جميع الحقوق محفوظة © {state.profile.academicYear} · {state.profile.schoolName}
+            جميع الحقوق محفوظة © {state.profile.academicYear} ·{' '}
+            {hasActiveSchool ? state.profile.schoolName : 'منصة بصمة إنجاز'}
           </span>
           <span>منظومة التميز المدرسي — بنين</span>
         </div>

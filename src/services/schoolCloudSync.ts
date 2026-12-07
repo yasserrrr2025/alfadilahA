@@ -106,6 +106,33 @@ export async function checkSchoolExistsInCloud(schoolId: string): Promise<boolea
   return snap.exists();
 }
 
+export async function fetchSchoolFromCloud(schoolId: string): Promise<RemoteSchoolPayload | null> {
+  const cleanId = sanitizeSchoolId(schoolId);
+  const snap = await get(ref(rtdb, `schools/${cleanId}`));
+  if (!snap.exists()) return null;
+  const raw = snap.val() as Partial<RemoteSchoolPayload>;
+  return {
+    schoolId: cleanId,
+    profile: raw.profile as SchoolProfile,
+    adminPin: typeof raw.adminPin === 'string' ? raw.adminPin : undefined,
+    teachers: normalizeArray<Teacher>(raw.teachers),
+    evidences: normalizeArray<EvidenceItem>(raw.evidences).map((ev) => ({
+      ...ev,
+      highlights: normalizeArray<string>(ev.highlights),
+    })),
+    initiatives: normalizeArray<Initiative>(raw.initiatives).map((init) => ({
+      ...init,
+      objectives: normalizeArray<string>(init.objectives),
+    })),
+    initiativeProposals: normalizeArray<InitiativeProposal>(raw.initiativeProposals).map((p) => ({
+      ...p,
+      objectives: normalizeArray<string>(p.objectives),
+    })),
+    cloudPublic: raw.cloudPublic,
+    updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : new Date().toISOString(),
+  };
+}
+
 export function subscribeToSchoolCloud(
   schoolId: string,
   onData: (data: RemoteSchoolPayload | null) => void,
@@ -126,9 +153,18 @@ export function subscribeToSchoolCloud(
         profile: raw.profile as SchoolProfile,
         adminPin: typeof raw.adminPin === 'string' ? raw.adminPin : undefined,
         teachers: normalizeArray<Teacher>(raw.teachers),
-        evidences: normalizeArray<EvidenceItem>(raw.evidences),
-        initiatives: normalizeArray<Initiative>(raw.initiatives),
-        initiativeProposals: normalizeArray<InitiativeProposal>(raw.initiativeProposals),
+        evidences: normalizeArray<EvidenceItem>(raw.evidences).map((ev) => ({
+          ...ev,
+          highlights: normalizeArray<string>(ev.highlights),
+        })),
+        initiatives: normalizeArray<Initiative>(raw.initiatives).map((init) => ({
+          ...init,
+          objectives: normalizeArray<string>(init.objectives),
+        })),
+        initiativeProposals: normalizeArray<InitiativeProposal>(raw.initiativeProposals).map((p) => ({
+          ...p,
+          objectives: normalizeArray<string>(p.objectives),
+        })),
         cloudPublic: raw.cloudPublic,
         updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : new Date().toISOString(),
       });

@@ -24,6 +24,7 @@ import { cleanCivilId } from '../services/smartExcel';
 import {
   checkSchoolExistsInCloud,
   CloudDbStatus,
+  fetchSchoolFromCloud,
   getSchoolIdFromUrl,
   sanitizeSchoolId,
   saveSchoolToCloud,
@@ -143,7 +144,12 @@ export interface StageSummaryMetrics {
 interface PortalContextValue {
   state: PortalState;
   schoolId: string;
+  hasActiveSchool: boolean;
   setActiveSchoolId: (nextSchoolId: string) => string;
+  loginAdminWithMinistryCode: (
+    ministryCode: string,
+    pin: string
+  ) => Promise<{ ok: boolean; error?: string }>;
   createNewSchool: (input: {
     schoolName: string;
     ministryCode?: string;
@@ -209,6 +215,7 @@ interface PortalContextValue {
 const PortalContext = createContext<PortalContextValue | null>(null);
 
 export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [hasActiveSchool, setHasActiveSchool] = useState<boolean>(() => Boolean(getSchoolIdFromUrl()));
   const [schoolId, setSchoolIdState] = useState<string>(() => {
     const fromUrl = getSchoolIdFromUrl();
     if (fromUrl) return fromUrl;
@@ -254,6 +261,7 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     } catch {
       // ignore
     }
+    setHasActiveSchool(true);
     if (cleanId !== schoolId) {
       hasLoadedRemoteRef.current = false;
       setLoggedInTeacherId(null);
@@ -524,10 +532,107 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setLoggedInTeacherId(null);
     setState(newState);
     setSchoolIdState(cleanSlug);
+    setHasActiveSchool(true);
     setIsAdmin(true);
     setCloudDbStatus('synced');
     setCloudDbError(null);
     return { ok: true, schoolId: cleanSlug };
+  };
+
+  const loginAdminWithMinistryCode = async (
+    rawCode: string,
+    rawPin: string
+  ): Promise<{ ok: boolean; error?: string }> => {
+    const digitsOnly = cleanCivilId(rawCode);
+    const cleanCode = sanitizeSchoolId(digitsOnly || rawCode);
+    const pin = rawPin.trim();
+
+    if (!rawCode.trim()) {
+      return { ok: false, error: 'يرجى إدخال الرقم الوزاري للمدرسة.' };
+    }
+    if (!pin) {
+      return { ok: false, error: 'يرجى إدخال الرمز السري لمدير المدرسة.' };
+    }
+
+    try {
+      const remote = await fetchSchoolFromCloud(cleanCode);
+      if (remote) {
+        const expectedPin = remote.adminPin?.trim();
+        const isMatch = expectedPin
+          ? pin === expectedPin
+          : pin === '1447' || pin === '2026' || pin === 'admin';
+        if (!isMatch) {
+          return {
+            ok: false,
+            error: 'الرمز السري غير صحيح للرقم الوزاري المُدخل.',
+          };
+        }
+
+        const nextState: PortalState = {
+          ...INITIAL_PORTAL_STATE,
+          profile: remote.profile
+            ? { ...INITIAL_PORTAL_STATE.profile, ...remote.profile }
+            : INITIAL_PORTAL_STATE.profile,
+          adminPin: remote.adminPin,
+          teachers: remote.teachers,
+          evidences: remote.evidences,
+          initiatives:
+            remote.initiatives && remote.initiatives.length > 0
+              ? remote.initiatives
+              : INITIAL_PORTAL_STATE.initiatives,
+          initiativeProposals: remote.initiativeProposals || [],
+          cloudConfig: remote.cloudPublic
+            ? {
+                ...INITIAL_PORTAL_STATE.cloudConfig,
+                driveFolderId: remote.cloudPublic.driveFolderId || '',
+                driveFolderName:
+                  remote.cloudPublic.driveFolderName ||
+                  `شواهد ${remote.profile?.schoolName || 'المدرسة'}`,
+                driveBridgeReady: Boolean(remote.cloudPublic.driveBridgeReady),
+                driveOwnerEmail: remote.cloudPublic.driveOwnerEmail,
+              }
+            : INITIAL_PORTAL_STATE.cloudConfig,
+        };
+
+        try {
+          localStorage.setItem(`${STORAGE_KEY}_${cleanCode}`, JSON.stringify(nextState));
+          localStorage.setItem(SCHOOL_ID_KEY, cleanCode);
+          const url = new URL(window.location.href);
+          url.searchParams.set('school', cleanCode);
+          window.history.replaceState({}, '', url.toString());
+        } catch {
+          // ignore
+        }
+
+        skipNextCloudSaveRef.current = true;
+        hasLoadedRemoteRef.current = true;
+        setLoggedInTeacherId(null);
+        setState(nextState);
+        setSchoolIdState(cleanCode);
+        setHasActiveSchool(true);
+        setIsAdmin(true);
+        setCloudDbStatus('synced');
+        setCloudDbError(null);
+        return { ok: true };
+      }
+
+      // Fallback for default legacy school if not yet synced
+      if (cleanCode === 'alfadilah-1' && (pin === '1447' || pin === '2026' || pin === 'admin')) {
+        setActiveSchoolId('alfadilah-1');
+        setIsAdmin(true);
+        return { ok: true };
+      }
+
+      return {
+        ok: false,
+        error: `لا توجد بوابة مدرسة مسجلة بالرقم الوزاري «${rawCode.trim()}» — يمكنك إنشاء بوابة جديدة لمدرستك أولاً.`,
+      };
+    } catch {
+      return {
+        ok: false,
+        error: 'تعذر التحقق من بيانات المدرسة حالياً — تأكد من الاتصال بالإنترنت وحاول مجدداً.',
+      };
+    }
   };
 
   const updateAdminPin = (newPin: string) => {
@@ -1219,7 +1324,9 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       value={{
         state,
         schoolId,
+        hasActiveSchool,
         setActiveSchoolId,
+        loginAdminWithMinistryCode,
         createNewSchool,
         updateAdminPin,
         cloudDbStatus,

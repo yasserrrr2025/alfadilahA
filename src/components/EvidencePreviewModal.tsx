@@ -1,12 +1,18 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   AlertCircle,
+  Calendar,
   CheckCircle2,
   Clock,
   Download,
   ExternalLink,
+  Eye,
   FileText,
+  Maximize2,
+  Minimize2,
+  Paperclip,
   Printer,
+  User,
   X,
 } from 'lucide-react';
 import { EvidenceItem } from '../types/portal';
@@ -25,6 +31,32 @@ interface EvidencePreviewModalProps {
   onClose: () => void;
 }
 
+function extractDriveFileId(driveFileId?: string, externalUrl?: string): string | null {
+  if (driveFileId && driveFileId.trim()) return driveFileId.trim();
+  if (!externalUrl) return null;
+  const trimmed = externalUrl.trim();
+  const patterns = [
+    /drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/,
+    /drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/,
+    /drive\.google\.com\/uc\?.*id=([a-zA-Z0-9_-]+)/,
+    /docs\.google\.com\/(?:document|spreadsheets|presentation)\/d\/([a-zA-Z0-9_-]+)/,
+  ];
+  for (const re of patterns) {
+    const match = trimmed.match(re);
+    if (match?.[1]) return match[1];
+  }
+  return null;
+}
+
+function isDirectImageUrl(url?: string, fileType?: EvidenceItem['fileType']): boolean {
+  if (!url) return false;
+  if (/\.(png|jpe?g|webp|gif|svg)(\?.*)?$/i.test(url)) return true;
+  if (fileType === 'IMG' && !url.includes('drive.google.com') && !url.includes('docs.google.com')) {
+    return true;
+  }
+  return false;
+}
+
 export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
   evidence,
   indicator,
@@ -32,15 +64,41 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
   onClose,
 }) => {
   const { state } = usePortal();
+  const [expandedViewer, setExpandedViewer] = useState(false);
+
+  const highlights = useMemo(
+    () => (Array.isArray(evidence?.highlights) ? evidence.highlights.filter(Boolean) : []),
+    [evidence]
+  );
+
+  const driveId = useMemo(
+    () => extractDriveFileId(evidence?.driveFileId, evidence?.externalUrl),
+    [evidence?.driveFileId, evidence?.externalUrl]
+  );
 
   if (!evidence) return null;
 
   const isInit = isInitiativeEvidence(evidence);
   const reviewStatus = getEvidenceReviewStatus(evidence);
 
+  const previewIframeUrl = driveId
+    ? `https://drive.google.com/file/d/${driveId}/preview`
+    : evidence.externalUrl && !isDirectImageUrl(evidence.externalUrl, evidence.fileType)
+      ? evidence.externalUrl
+      : null;
+
+  const directImageUrl =
+    !driveId && isDirectImageUrl(evidence.externalUrl, evidence.fileType)
+      ? evidence.externalUrl || null
+      : null;
+
+  const openExternalHref =
+    evidence.externalUrl || (driveId ? `https://drive.google.com/file/d/${driveId}/view` : '');
+
   const handleDownloadSummary = () => {
     const content = [
       `بوابة بصمة إنجاز — ${state.profile.schoolName}`,
+      state.profile.ministryCode ? `الرقم الوزاري: ${state.profile.ministryCode}` : '',
       `=================================================`,
       `مسار الشاهد: ${isInit ? 'مبادرة مدرسية نوعية' : 'مؤشر تقويم مدرسي'}`,
       `عنوان الشاهد: ${evidence.title}`,
@@ -54,15 +112,15 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
       `حالة النشر: ${evidence.publishStatus}`,
       `حالة الاعتماد الإداري: ${reviewStatus}`,
       evidence.reviewNote ? `ملاحظة مدير المدرسة: ${evidence.reviewNote}` : '',
-      `الملف المرفق: ${evidence.fileName} (${evidence.fileType} · ${evidence.fileSize})`,
-      evidence.externalUrl ? `رابط Google Drive: ${evidence.externalUrl}` : '',
+      `الملف المرفق: ${evidence.fileName || 'غير مرفق'} (${evidence.fileType} · ${evidence.fileSize})`,
+      openExternalHref ? `رابط الملف: ${openExternalHref}` : '',
       indicator ? `المؤشر المرتبط: [${indicator.code}] ${indicator.officialText}` : '',
       ``,
       `الملخص التوثيقي:`,
       evidence.summary,
       ``,
-      `أبرز النقاط الموثقة:`,
-      ...evidence.highlights.map((h, i) => `${i + 1}. ${h}`),
+      highlights.length > 0 ? `أبرز النقاط الموثقة:` : '',
+      ...highlights.map((h, i) => `${i + 1}. ${h}`),
     ]
       .filter(Boolean)
       .join('\n');
@@ -71,112 +129,180 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${evidence.fileName.replace(/\.[^.]+$/, '')}-توثيق.txt`;
+    a.download = `${(evidence.fileName || evidence.title || 'evidence').replace(/\.[^.]+$/, '')}-تقرير.txt`;
     a.click();
     URL.revokeObjectURL(url);
   };
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#050E0B]/65 backdrop-blur-md flex items-center justify-center p-4 md:p-6 overflow-y-auto"
+      className="fixed inset-0 z-50 bg-[#050E0B]/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="evidence-modal-title"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-3xl glass-modal rounded-3xl overflow-hidden my-auto"
+        className={`w-full ${
+          expandedViewer ? 'max-w-6xl' : 'max-w-4xl'
+        } glass-modal rounded-3xl overflow-hidden my-auto transition-all duration-200`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-6 py-4 bg-white/40 dark:bg-white/[0.03] border-b border-black/8 dark:border-white/10 flex items-center justify-between gap-4">
+        {/* Top Modal Bar */}
+        <div className="px-5 sm:px-6 py-4 bg-white/50 dark:bg-white/[0.03] border-b border-black/8 dark:border-white/10 flex items-center justify-between gap-4 no-print">
           <div className="flex items-center gap-2.5 min-w-0">
-            <FileText className="w-4 h-4 text-[#0B5D44] dark:text-[#34D399] shrink-0" />
-            <span className="text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9] truncate">
-              معاينة وثيقة الشاهد · {evidence.fileName}
+            <span className="w-8 h-8 rounded-xl bg-[#0B5D44]/10 dark:bg-[#34D399]/15 text-[#0B5D44] dark:text-[#34D399] flex items-center justify-center shrink-0">
+              <FileText className="w-4 h-4" />
             </span>
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-[#101A17] dark:text-[#EDF4F1] truncate">
+                تقرير ومعاينة الشاهد التوثيقي
+              </p>
+              <p className="text-[11px] font-mono text-[#4B5D57] dark:text-[#9CB0A9] truncate">
+                {evidence.fileName || 'بدون ملف مرفق'}
+              </p>
+            </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="إغلاق المعاينة"
-            className="p-1.5 text-[#4B5D57] dark:text-[#9CB0A9] hover:text-[#101A17] dark:hover:text-white rounded-xl cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {(previewIframeUrl || directImageUrl) && (
+              <button
+                type="button"
+                onClick={() => setExpandedViewer((prev) => !prev)}
+                title={expandedViewer ? 'تصغير النافذة' : 'توسيع المعاينة'}
+                className="p-2 text-[#4B5D57] dark:text-[#9CB0A9] hover:text-[#101A17] dark:hover:text-white rounded-xl hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+              >
+                {expandedViewer ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="إغلاق المعاينة"
+              className="p-2 text-[#4B5D57] dark:text-[#9CB0A9] hover:text-[#101A17] dark:hover:text-white rounded-xl hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
-        <div className="p-6 md:p-10 space-y-8 max-h-[75vh] overflow-y-auto">
-          <div className="pb-6 border-b border-black/8 dark:border-white/10 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+        {/* Scrollable Formatted Executive Report + Interactive File Viewer */}
+        <div className="p-5 sm:p-8 space-y-6 max-h-[78vh] overflow-y-auto">
+          {/* Official School Report Header Banner */}
+          <div className="rounded-2xl bg-gradient-to-l from-[#0B5D44] to-[#063426] text-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">
-              <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
+              <p className="text-[11px] text-[#E5C17A] font-semibold">
                 {state.profile.educationDepartment}
+                {state.profile.ministryCode ? ` · الرقم الوزاري: ${state.profile.ministryCode}` : ''}
               </p>
-              <p className="text-sm font-bold text-[#101A17] dark:text-[#EDF4F1]">
-                {state.profile.schoolName} — {state.profile.stageLabel}
+              <p className="font-editorial text-lg sm:text-xl font-bold">
+                {state.profile.schoolName}
               </p>
-              <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
-                العام الدراسي {state.profile.academicYear}
+              <p className="text-xs text-white/80">
+                {state.profile.stageLabel} · العام الدراسي {state.profile.academicYear}
               </p>
             </div>
-            <div className="text-right sm:text-left space-y-1 shrink-0">
-              <p className="text-xs text-[#B58732] dark:text-[#E5C17A] font-bold">
-                {isInit ? 'بطاقة توثيق شاهد مبادرة' : 'بطاقة توثيق شاهد مؤشر'}
-              </p>
+            <div className="flex flex-col items-start sm:items-end gap-1.5 shrink-0">
+              <span className="px-3 py-1 rounded-full bg-white/15 text-[11px] font-bold text-[#E5C17A]">
+                {isInit ? 'تقرير توثيق مبادرة مدرسية' : 'تقرير توثيق مؤشر تقويم'}
+              </span>
               {indicator && (
-                <p className="text-xs font-mono tabular-nums text-[#4B5D57] dark:text-[#9CB0A9]">
-                  المؤشر {indicator.code}
-                </p>
+                <span className="font-mono text-xs font-semibold text-white/95 tabular-nums">
+                  رمز المؤشر: {indicator.code}
+                </span>
               )}
               {isInit && (
-                <p className="text-xs font-semibold text-[#0B5D44] dark:text-[#34D399]">
+                <span className="text-xs font-semibold text-white/95">
                   {initiative?.title || evidence.programName}
-                </p>
+                </span>
               )}
-              <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9] tabular-nums">
-                تاريخ التنفيذ: {evidence.executionDate}
-              </p>
             </div>
           </div>
 
+          {/* Evidence Title & Status Badges */}
           <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
-              <span className="font-semibold text-[#0B5D44] dark:text-[#34D399]">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="px-2.5 py-1 rounded-full bg-[#0B5D44]/10 dark:bg-[#34D399]/15 text-[#0B5D44] dark:text-[#34D399] font-bold">
                 {evidence.type}
               </span>
-              <span aria-hidden="true">·</span>
-              <span>{evidence.programName}</span>
-              <span aria-hidden="true">·</span>
               {reviewStatus === 'معتمد' ? (
-                <span className="inline-flex items-center gap-1 font-semibold text-[#0B5D44] dark:text-[#34D399]">
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 font-bold">
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  معتمد من المدير
+                  معتمد من مدير المدرسة
                 </span>
               ) : reviewStatus === 'يحتاج تحسين' ? (
-                <span className="inline-flex items-center gap-1 font-semibold text-amber-700 dark:text-amber-400">
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold">
                   <AlertCircle className="w-3.5 h-3.5" />
-                  ملاحظة تحسين
+                  يحتاج تحسين
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1">
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/5 dark:bg-white/10 text-[#4B5D57] dark:text-[#9CB0A9] font-semibold">
                   <Clock className="w-3.5 h-3.5" />
                   قيد المراجعة
                 </span>
               )}
             </div>
+
             <h3
               id="evidence-modal-title"
-              className="font-editorial text-2xl md:text-3xl font-bold text-[#101A17] dark:text-[#EDF4F1] leading-snug"
+              className="font-editorial text-2xl sm:text-3xl font-extrabold text-[#101A17] dark:text-[#EDF4F1] leading-snug"
             >
               {evidence.title}
             </h3>
-            <p className="text-[15px] leading-relaxed text-[#4B5D57] dark:text-[#9CB0A9] max-w-2xl">
-              {evidence.summary}
-            </p>
+
+            {evidence.summary && (
+              <p className="text-sm sm:text-[15px] leading-relaxed text-[#4B5D57] dark:text-[#9CB0A9]">
+                {evidence.summary}
+              </p>
+            )}
           </div>
 
+          {/* Structured Metadata Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="p-3.5 rounded-2xl glass-subtle space-y-1">
+              <p className="text-[11px] font-semibold text-[#4B5D57] dark:text-[#9CB0A9] flex items-center gap-1.5">
+                <User className="w-3.5 h-3.5 text-[#0B5D44] dark:text-[#34D399]" />
+                المعلم المنفذ
+              </p>
+              <p className="text-xs sm:text-sm font-bold text-[#101A17] dark:text-[#EDF4F1]">
+                {evidence.teacherName}
+              </p>
+            </div>
+            <div className="p-3.5 rounded-2xl glass-subtle space-y-1">
+              <p className="text-[11px] font-semibold text-[#4B5D57] dark:text-[#9CB0A9] flex items-center gap-1.5">
+                <Calendar className="w-3.5 h-3.5 text-[#B58732] dark:text-[#E5C17A]" />
+                تاريخ التنفيذ
+              </p>
+              <p className="text-xs sm:text-sm font-mono font-bold text-[#101A17] dark:text-[#EDF4F1] tabular-nums">
+                {evidence.executionDate}
+              </p>
+            </div>
+            <div className="p-3.5 rounded-2xl glass-subtle space-y-1">
+              <p className="text-[11px] font-semibold text-[#4B5D57] dark:text-[#9CB0A9] flex items-center gap-1.5">
+                <Paperclip className="w-3.5 h-3.5 text-[#0B5D44] dark:text-[#34D399]" />
+                البرنامج / الجهة
+              </p>
+              <p className="text-xs sm:text-sm font-bold text-[#101A17] dark:text-[#EDF4F1] truncate">
+                {evidence.programName || evidence.executingEntity}
+              </p>
+            </div>
+          </div>
+
+          {/* Official Indicator Text Box (if indicator evidence) */}
+          {indicator && (
+            <div className="p-4 rounded-2xl glass-subtle border border-[#0B5D44]/20 space-y-1">
+              <p className="text-[11px] font-bold text-[#0B5D44] dark:text-[#34D399]">
+                المجال: {indicator.domainName} · المعيار: {indicator.standardName}
+              </p>
+              <p className="text-xs sm:text-sm font-semibold text-[#101A17] dark:text-[#EDF4F1] leading-relaxed">
+                [{indicator.code}] {indicator.officialText}
+              </p>
+            </div>
+          )}
+
+          {/* Principal Review Note */}
           {evidence.reviewNote && (
-            <div className="p-4 rounded-2xl glass-subtle space-y-1 text-xs">
-              <p className="font-bold text-[#B58732] dark:text-[#E5C17A]">
+            <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/25 space-y-1 text-xs">
+              <p className="font-bold text-amber-800 dark:text-amber-300">
                 ملاحظة مدير المدرسة {evidence.reviewedAt ? `· ${evidence.reviewedAt}` : ''}
               </p>
               <p className="text-[#101A17] dark:text-[#EDF4F1] leading-relaxed">
@@ -185,15 +311,16 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
             </div>
           )}
 
-          {evidence.highlights.length > 0 && (
-            <div className="space-y-3">
-              <h4 className="text-sm font-bold text-[#101A17] dark:text-[#EDF4F1]">
+          {/* Highlights */}
+          {highlights.length > 0 && (
+            <div className="p-5 rounded-2xl glass-subtle space-y-3">
+              <h4 className="text-xs sm:text-sm font-bold text-[#101A17] dark:text-[#EDF4F1]">
                 أبرز المخرجات والنقاط الموثقة
               </h4>
-              <ul className="space-y-2.5 text-sm text-[#101A17]/90 dark:text-[#E2ECE8]">
-                {evidence.highlights.map((item, idx) => (
-                  <li key={idx} className="flex items-start gap-3">
-                    <span className="font-mono text-xs text-[#B58732] dark:text-[#E5C17A] tabular-nums mt-0.5 shrink-0">
+              <ul className="space-y-2 text-xs sm:text-sm text-[#101A17]/90 dark:text-[#E2ECE8]">
+                {highlights.map((item, idx) => (
+                  <li key={idx} className="flex items-start gap-2.5">
+                    <span className="font-mono text-xs font-bold text-[#B58732] dark:text-[#E5C17A] tabular-nums mt-0.5 shrink-0">
                       0{idx + 1}.
                     </span>
                     <span className="leading-relaxed">{item}</span>
@@ -203,71 +330,92 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
             </div>
           )}
 
-          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 pt-6 border-t border-black/8 dark:border-white/10 text-sm">
-            <div>
-              <dt className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">المعلم المنفذ</dt>
-              <dd className="font-semibold text-[#101A17] dark:text-[#EDF4F1] mt-0.5">
-                {evidence.teacherName}
-              </dd>
+          {/* Interactive Attached File Browser / Viewer */}
+          <div className="rounded-2xl border border-black/10 dark:border-white/12 overflow-hidden bg-white/70 dark:bg-[#0B1714]/70">
+            <div className="px-4 py-3 bg-black/[0.03] dark:bg-white/[0.03] border-b border-black/8 dark:border-white/10 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <Eye className="w-4 h-4 text-[#0B5D44] dark:text-[#34D399] shrink-0" />
+                <span className="text-xs font-bold text-[#101A17] dark:text-[#EDF4F1] truncate">
+                  تصفح الملف المرفق: {evidence.fileName || 'غير مرفق'}
+                </span>
+                <span className="px-2 py-0.5 rounded-md bg-black/5 dark:bg-white/10 font-mono text-[10px] font-semibold text-[#4B5D57] dark:text-[#9CB0A9] shrink-0">
+                  {evidence.fileType} · {evidence.fileSize}
+                </span>
+              </div>
+              {openExternalHref && (
+                <a
+                  href={openExternalHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B5D44] dark:text-[#34D399] hover:underline shrink-0"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  فتح في نافذة مستقلة
+                </a>
+              )}
             </div>
-            <div>
-              <dt className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">الجهة المنفذة</dt>
-              <dd className="font-semibold text-[#101A17] dark:text-[#EDF4F1] mt-0.5">
-                {evidence.executingEntity}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">الملف المرفق</dt>
-              <dd className="font-mono text-xs text-[#101A17] dark:text-[#EDF4F1] mt-1">
-                {evidence.fileName} ({evidence.fileType} · {evidence.fileSize})
-              </dd>
-            </div>
-            {indicator && (
-              <div>
-                <dt className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">المجال والمعيار المرتبط</dt>
-                <dd className="font-semibold text-[#101A17] dark:text-[#EDF4F1] mt-0.5">
-                  {indicator.domainName} / {indicator.standardName}
-                </dd>
+
+            {directImageUrl ? (
+              <div className="p-4 flex items-center justify-center bg-black/[0.02] dark:bg-black/25">
+                <img
+                  src={directImageUrl}
+                  alt={evidence.title}
+                  className="max-h-[540px] w-auto rounded-xl object-contain shadow-sm"
+                />
+              </div>
+            ) : previewIframeUrl ? (
+              <div className="relative w-full bg-white dark:bg-[#081310]">
+                <iframe
+                  src={previewIframeUrl}
+                  title={`معاينة الملف: ${evidence.fileName}`}
+                  className={`w-full ${expandedViewer ? 'h-[620px]' : 'h-[480px]'} border-0`}
+                  allow="autoplay"
+                  sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+                />
+              </div>
+            ) : (
+              <div className="p-8 text-center space-y-2">
+                <FileText className="w-8 h-8 mx-auto text-[#4B5D57]/50 dark:text-[#9CB0A9]/50" />
+                <p className="text-xs font-bold text-[#101A17] dark:text-[#EDF4F1]">
+                  هذا الشاهد موثق بالبيانات فقط ولا يحتوي على رابط ملف مرفوع في Google Drive بعد
+                </p>
+                <p className="text-[11px] text-[#4B5D57] dark:text-[#9CB0A9] max-w-md mx-auto leading-relaxed">
+                  عند تفعيل «الرفع التلقائي للمعلمين بإيميل المدرسة» من تبويب الربط السحابي، سيُرفع كل
+                  ملف PDF أو صورة تلقائياً ويظهر هنا للتصفح المباشر.
+                </p>
               </div>
             )}
-            {initiative && (
-              <div>
-                <dt className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">المبادرة والمجال المرتبط</dt>
-                <dd className="font-semibold text-[#101A17] dark:text-[#EDF4F1] mt-0.5">
-                  {initiative.title} ({initiative.domainName})
-                </dd>
-              </div>
-            )}
-          </dl>
+          </div>
         </div>
 
-        <div className="px-6 py-4 bg-white/35 dark:bg-white/[0.02] border-t border-black/8 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+        {/* Bottom Actions Bar */}
+        <div className="px-5 sm:px-6 py-4 bg-white/40 dark:bg-white/[0.02] border-t border-black/8 dark:border-white/10 flex flex-wrap items-center justify-between gap-3 no-print">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={handleDownloadSummary}
-              className="btn-glass-primary inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap cursor-pointer"
+              className="btn-glass-primary inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-xl whitespace-nowrap cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
-              تنزيل بطاقة الشاهد
+              تنزيل التقرير النصي
             </button>
             <button
               type="button"
               onClick={() => window.print()}
-              className="btn-glass-secondary inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1] rounded-xl whitespace-nowrap cursor-pointer"
+              className="btn-glass-secondary inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1] rounded-xl whitespace-nowrap cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5" />
-              طباعة
+              طباعة التقرير المنسق
             </button>
-            {evidence.externalUrl && (
+            {openExternalHref && (
               <a
-                href={evidence.externalUrl}
+                href={openExternalHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#0B5D44] dark:text-[#34D399] hover:underline whitespace-nowrap"
+                className="btn-glass-secondary inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-[#0B5D44] dark:text-[#34D399] rounded-xl whitespace-nowrap"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
-                فتح في Google Drive
+                فتح الملف في Google Drive
               </a>
             )}
           </div>
