@@ -65,6 +65,7 @@ export function formatGoogleAuthError(err: unknown): string {
 }
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+export const firebaseApp = app;
 const auth = getAuth(app);
 
 const provider = new GoogleAuthProvider();

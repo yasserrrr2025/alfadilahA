@@ -38,6 +38,7 @@ import { GoogleSignInButton } from './GoogleSignInButton';
 import { EvidencePreviewModal } from './EvidencePreviewModal';
 import { ConfirmActionModal } from './ConfirmActionModal';
 import { TeacherCertificateModal } from './TeacherCertificateModal';
+import { FloatingToast } from './FloatingToast';
 
 interface TeacherPortalViewProps {
   preselectInitiativeId?: string;
@@ -1010,18 +1011,11 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
           </div>
 
           <form onSubmit={handleSubmitEvidence} className="p-6 space-y-5">
-            {feedback && (
-              <div
-                className={`p-4 rounded-xl text-xs leading-relaxed flex items-start gap-2.5 ${
-                  feedback.kind === 'success'
-                    ? 'bg-[#0B5D44]/10 dark:bg-[#34D399]/10 border border-[#0B5D44]/25 text-[#0B5D44] dark:text-[#34D399]'
-                    : 'bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-300'
-                }`}
-              >
-                <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>{feedback.text}</span>
-              </div>
-            )}
+            <FloatingToast
+              message={feedback?.text ?? null}
+              type={feedback?.kind === 'error' ? 'err' : 'ok'}
+              onClose={() => setFeedback(null)}
+            />
 
             {targetKind === 'indicator' ? (
               <>

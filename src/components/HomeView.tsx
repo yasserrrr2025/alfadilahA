@@ -1,5 +1,14 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, Moon, Search, Sun, UserCheck } from 'lucide-react';
+import {
+  ArrowLeft,
+  Award,
+  FileCheck2,
+  Lightbulb,
+  Search,
+  Sparkles,
+  UserCheck,
+  Users,
+} from 'lucide-react';
 import { PORTAL_IMAGES } from '../data/seedData';
 import { usePortal } from '../context/PortalContext';
 import { PortalRoute } from '../types/portal';
@@ -9,7 +18,7 @@ interface HomeViewProps {
 }
 
 export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
-  const { state, summary, indicatorsWithMeta, darkMode, toggleDarkMode } = usePortal();
+  const { state, summary, indicatorsWithMeta } = usePortal();
   const [query, setQuery] = useState('');
   const [heroImgError, setHeroImgError] = useState(false);
 
@@ -61,6 +70,11 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
           </div>
 
           <div className="flex items-center gap-3">
+            <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0B5D44]/10 dark:bg-[#34D399]/15 text-[11px] font-bold text-[#0B5D44] dark:text-[#34D399] tabular-nums">
+              <Sparkles className="w-3 h-3" />
+              اكتمال التوثيق {summary.completionRate}%
+            </span>
+            <span aria-hidden="true" className="hidden sm:inline h-3.5 w-px bg-black/10 dark:bg-white/15" />
             <button
               type="button"
               onClick={() => onNavigate({ view: 'teacher' })}
@@ -68,20 +82,6 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
             >
               <UserCheck className="w-3.5 h-3.5" />
               دخول المعلم بالسجل المدني
-            </button>
-            <span aria-hidden="true" className="h-3.5 w-px bg-black/10 dark:bg-white/15" />
-            <button
-              type="button"
-              onClick={toggleDarkMode}
-              aria-label={darkMode ? 'التبديل إلى الوضع النهاري' : 'التبديل إلى الوضع الليلي'}
-              className="btn-glass-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl text-[#101A17] dark:text-[#EDF4F1] cursor-pointer"
-            >
-              {darkMode ? (
-                <Sun className="w-3.5 h-3.5 text-[#E5C17A]" />
-              ) : (
-                <Moon className="w-3.5 h-3.5 text-[#0B5D44]" />
-              )}
-              <span>{darkMode ? 'نهاري' : 'ليلي'}</span>
             </button>
           </div>
         </div>
@@ -276,11 +276,16 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
         </div>
 
         {/* Full-Width 4-Column Frosted Glass Executive KPI Strip */}
-        <div className="mt-10 grid grid-cols-2 lg:grid-cols-4 glass-panel rounded-2xl divide-y lg:divide-y-0 lg:divide-x lg:divide-x-reverse divide-black/8 dark:divide-white/10">
-          <div className="p-6 space-y-1.5">
-            <p className="text-xs font-medium text-[#4B5D57] dark:text-[#9CB0A9]">
-              اكتمال توثيق المؤشرات
-            </p>
+        <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="glass-panel glass-panel-hover rounded-2xl p-6 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+                اكتمال توثيق المؤشرات
+              </p>
+              <span className="w-8 h-8 rounded-xl bg-[#0B5D44]/10 dark:bg-[#34D399]/15 text-[#0B5D44] dark:text-[#34D399] flex items-center justify-center">
+                <Award className="w-4 h-4" />
+              </span>
+            </div>
             <p className="font-mono text-3xl font-bold text-[#0B5D44] dark:text-[#34D399] tabular-nums">
               {summary.completionRate}%
             </p>
@@ -288,10 +293,15 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
               {summary.completedIndicators} مؤشر مكتمل من أصل {summary.indicatorsCount}
             </p>
           </div>
-          <div className="p-6 space-y-1.5">
-            <p className="text-xs font-medium text-[#4B5D57] dark:text-[#9CB0A9]">
-              الشواهد المرفوعة والموثقة
-            </p>
+          <div className="glass-panel glass-panel-hover rounded-2xl p-6 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+                الشواهد المرفوعة والموثقة
+              </p>
+              <span className="w-8 h-8 rounded-xl bg-[#0B5D44]/10 dark:bg-[#34D399]/15 text-[#0B5D44] dark:text-[#34D399] flex items-center justify-center">
+                <FileCheck2 className="w-4 h-4" />
+              </span>
+            </div>
             <p className="font-mono text-3xl font-bold text-[#101A17] dark:text-[#EDF4F1] tabular-nums">
               {summary.publishedEvidencesCount}
             </p>
@@ -301,10 +311,15 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
                 : 'وثيقة وشاهد ميداني منشور'}
             </p>
           </div>
-          <div className="p-6 space-y-1.5">
-            <p className="text-xs font-medium text-[#4B5D57] dark:text-[#9CB0A9]">
-              المعلمون المسجلون بالمنصة
-            </p>
+          <div className="glass-panel glass-panel-hover rounded-2xl p-6 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+                المعلمون المسجلون بالمنصة
+              </p>
+              <span className="w-8 h-8 rounded-xl bg-[#0B5D44]/10 dark:bg-[#34D399]/15 text-[#0B5D44] dark:text-[#34D399] flex items-center justify-center">
+                <Users className="w-4 h-4" />
+              </span>
+            </div>
             <p className="font-mono text-3xl font-bold text-[#101A17] dark:text-[#EDF4F1] tabular-nums">
               {summary.teachersCount}
             </p>
@@ -313,10 +328,15 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
               مشارك)
             </p>
           </div>
-          <div className="p-6 space-y-1.5">
-            <p className="text-xs font-medium text-[#4B5D57] dark:text-[#9CB0A9]">
-              المبادرات المدرسية النوعية
-            </p>
+          <div className="glass-panel glass-panel-hover rounded-2xl p-6 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+                المبادرات المدرسية النوعية
+              </p>
+              <span className="w-8 h-8 rounded-xl bg-[#B58732]/12 dark:bg-[#E5C17A]/15 text-[#B58732] dark:text-[#E5C17A] flex items-center justify-center">
+                <Lightbulb className="w-4 h-4" />
+              </span>
+            </div>
             <p className="font-mono text-3xl font-bold text-[#B58732] dark:text-[#E5C17A] tabular-nums">
               {summary.initiativesCount}
             </p>

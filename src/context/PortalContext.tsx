@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { User } from 'firebase/auth';
 import { INITIAL_PORTAL_STATE } from '../data/seedData';
 import {
@@ -21,9 +21,47 @@ import {
   signOutGoogleWorkspace,
 } from '../services/googleWorkspace';
 import { cleanCivilId } from '../services/smartExcel';
+import {
+  CloudDbStatus,
+  getSchoolIdFromUrl,
+  sanitizeSchoolId,
+  saveSchoolToCloud,
+  subscribeToSchoolCloud,
+} from '../services/schoolCloudSync';
 
 const STORAGE_KEY = 'alfadilah_first_high_portal_v3';
+const SCHOOL_ID_KEY = 'alfadilah_active_school_id';
 const THEME_KEY = 'alfadilah_theme_mode';
+
+function loadLocalStateForSchool(schoolId: string): PortalState {
+  try {
+    const perSchoolKey = `${STORAGE_KEY}_${schoolId}`;
+    const saved =
+      localStorage.getItem(perSchoolKey) ||
+      (schoolId === 'alfadilah-1' ? localStorage.getItem(STORAGE_KEY) : null);
+    if (saved) {
+      const parsed = JSON.parse(saved) as PortalState;
+      if (parsed && parsed.profile && Array.isArray(parsed.domains) && Array.isArray(parsed.indicators)) {
+        return {
+          ...INITIAL_PORTAL_STATE,
+          ...parsed,
+          teachers: Array.isArray(parsed.teachers) ? parsed.teachers : [],
+          evidences: Array.isArray(parsed.evidences) ? parsed.evidences : [],
+          initiativeProposals: Array.isArray(parsed.initiativeProposals)
+            ? parsed.initiativeProposals
+            : [],
+          cloudConfig: {
+            ...INITIAL_PORTAL_STATE.cloudConfig,
+            ...(parsed.cloudConfig || {}),
+          },
+        };
+      }
+    }
+  } catch {
+    // Fallback cleanly to initial state
+  }
+  return INITIAL_PORTAL_STATE;
+}
 
 export function isInitiativeEvidence(ev: EvidenceItem): boolean {
   return ev.targetKind === 'initiative' || (!ev.indicatorId && Boolean(ev.initiativeId));
@@ -103,6 +141,11 @@ export interface StageSummaryMetrics {
 
 interface PortalContextValue {
   state: PortalState;
+  schoolId: string;
+  setActiveSchoolId: (nextSchoolId: string) => string;
+  cloudDbStatus: CloudDbStatus;
+  cloudDbError: string | null;
+  syncSchoolNow: () => Promise<{ ok: boolean; error?: string }>;
   isAdmin: boolean;
   darkMode: boolean;
   toggleDarkMode: () => void;
@@ -155,32 +198,26 @@ interface PortalContextValue {
 const PortalContext = createContext<PortalContextValue | null>(null);
 
 export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [state, setState] = useState<PortalState>(() => {
+  const [schoolId, setSchoolIdState] = useState<string>(() => {
+    const fromUrl = getSchoolIdFromUrl();
+    if (fromUrl) return fromUrl;
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved) as PortalState;
-        if (parsed && parsed.profile && Array.isArray(parsed.domains) && Array.isArray(parsed.indicators)) {
-          return {
-            ...INITIAL_PORTAL_STATE,
-            ...parsed,
-            teachers: Array.isArray(parsed.teachers) ? parsed.teachers : [],
-            evidences: Array.isArray(parsed.evidences) ? parsed.evidences : [],
-            initiativeProposals: Array.isArray(parsed.initiativeProposals)
-              ? parsed.initiativeProposals
-              : [],
-            cloudConfig: {
-              ...INITIAL_PORTAL_STATE.cloudConfig,
-              ...(parsed.cloudConfig || {}),
-            },
-          };
-        }
-      }
+      const saved = localStorage.getItem(SCHOOL_ID_KEY);
+      if (saved && saved.trim()) return sanitizeSchoolId(saved);
     } catch {
-      // Fallback cleanly to initial state
+      // ignore
     }
-    return INITIAL_PORTAL_STATE;
+    return 'alfadilah-1';
   });
+
+  const [state, setState] = useState<PortalState>(() => loadLocalStateForSchool(schoolId));
+  const [cloudDbStatus, setCloudDbStatus] = useState<CloudDbStatus>('loading');
+  const [cloudDbError, setCloudDbError] = useState<string | null>(null);
+
+  const skipNextCloudSaveRef = useRef(false);
+  const hasLoadedRemoteRef = useRef(false);
+  const latestStateRef = useRef(state);
+  latestStateRef.current = state;
 
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     try {
@@ -196,6 +233,25 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [googleConnected, setGoogleConnected] = useState<boolean>(false);
   const [googleAuthLoading, setGoogleAuthLoading] = useState<boolean>(false);
 
+  const setActiveSchoolId = (nextSchoolId: string): string => {
+    const cleanId = sanitizeSchoolId(nextSchoolId);
+    try {
+      localStorage.setItem(SCHOOL_ID_KEY, cleanId);
+      const url = new URL(window.location.href);
+      url.searchParams.set('school', cleanId);
+      window.history.replaceState({}, '', url.toString());
+    } catch {
+      // ignore
+    }
+    if (cleanId !== schoolId) {
+      hasLoadedRemoteRef.current = false;
+      setLoggedInTeacherId(null);
+      setState(loadLocalStateForSchool(cleanId));
+      setSchoolIdState(cleanId);
+    }
+    return cleanId;
+  };
+
   useEffect(() => {
     const root = document.documentElement;
     if (darkMode) root.classList.add('dark');
@@ -209,11 +265,133 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(`${STORAGE_KEY}_${schoolId}`, JSON.stringify(state));
+      localStorage.setItem(SCHOOL_ID_KEY, schoolId);
+      if (schoolId === 'alfadilah-1') {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
     } catch {
       // ignore quota error
     }
-  }, [state]);
+  }, [state, schoolId]);
+
+  // Real-time Cloud Firestore subscription per schoolId
+  useEffect(() => {
+    hasLoadedRemoteRef.current = false;
+    setCloudDbStatus('loading');
+    setCloudDbError(null);
+
+    const unsub = subscribeToSchoolCloud(
+      schoolId,
+      (remote) => {
+        hasLoadedRemoteRef.current = true;
+        if (remote) {
+          skipNextCloudSaveRef.current = true;
+          setState((prev) => ({
+            ...prev,
+            profile: remote.profile ? { ...prev.profile, ...remote.profile } : prev.profile,
+            teachers: remote.teachers,
+            evidences: remote.evidences,
+            initiatives:
+              remote.initiatives && remote.initiatives.length > 0
+                ? remote.initiatives
+                : prev.initiatives,
+            initiativeProposals: remote.initiativeProposals || [],
+          }));
+          setCloudDbStatus('synced');
+          setCloudDbError(null);
+        } else {
+          // No remote doc yet — if local cache already has teachers/evidences, push them automatically
+          const cur = latestStateRef.current;
+          if (cur.teachers.length > 0 || cur.evidences.length > 0) {
+            setCloudDbStatus('saving');
+            void saveSchoolToCloud(schoolId, {
+              profile: cur.profile,
+              teachers: cur.teachers,
+              evidences: cur.evidences,
+              initiatives: cur.initiatives,
+              initiativeProposals: cur.initiativeProposals,
+            }).then((res) => {
+              if (res.ok) {
+                setCloudDbStatus('synced');
+                setCloudDbError(null);
+              } else {
+                setCloudDbStatus('error');
+                setCloudDbError(res.error || null);
+              }
+            });
+          } else {
+            setCloudDbStatus('synced');
+            setCloudDbError(null);
+          }
+        }
+      },
+      (errMessage) => {
+        hasLoadedRemoteRef.current = true;
+        setCloudDbStatus('error');
+        setCloudDbError(errMessage);
+      }
+    );
+
+    return () => unsub();
+  }, [schoolId]);
+
+  // Debounced auto-save to Firestore whenever school data changes locally
+  useEffect(() => {
+    if (!hasLoadedRemoteRef.current) return;
+    if (skipNextCloudSaveRef.current) {
+      skipNextCloudSaveRef.current = false;
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      setCloudDbStatus('saving');
+      void saveSchoolToCloud(schoolId, {
+        profile: state.profile,
+        teachers: state.teachers,
+        evidences: state.evidences,
+        initiatives: state.initiatives,
+        initiativeProposals: state.initiativeProposals,
+      }).then((res) => {
+        if (res.ok) {
+          setCloudDbStatus('synced');
+          setCloudDbError(null);
+        } else {
+          setCloudDbStatus('error');
+          setCloudDbError(res.error || null);
+        }
+      });
+    }, 550);
+
+    return () => window.clearTimeout(timer);
+  }, [
+    schoolId,
+    state.profile,
+    state.teachers,
+    state.evidences,
+    state.initiatives,
+    state.initiativeProposals,
+  ]);
+
+  const syncSchoolNow = async (): Promise<{ ok: boolean; error?: string }> => {
+    setCloudDbStatus('saving');
+    const cur = latestStateRef.current;
+    const res = await saveSchoolToCloud(schoolId, {
+      profile: cur.profile,
+      teachers: cur.teachers,
+      evidences: cur.evidences,
+      initiatives: cur.initiatives,
+      initiativeProposals: cur.initiativeProposals,
+    });
+    if (res.ok) {
+      setCloudDbStatus('synced');
+      setCloudDbError(null);
+    } else {
+      setCloudDbStatus('error');
+      setCloudDbError(res.error || null);
+    }
+    return res;
+  };
 
   const activateAccountCloudConfig = (rawEmail?: string | null) => {
     const email = rawEmail?.trim().toLowerCase();
@@ -889,6 +1067,11 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     <PortalContext.Provider
       value={{
         state,
+        schoolId,
+        setActiveSchoolId,
+        cloudDbStatus,
+        cloudDbError,
+        syncSchoolNow,
         isAdmin,
         darkMode,
         toggleDarkMode,

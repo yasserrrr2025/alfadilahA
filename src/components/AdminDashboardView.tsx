@@ -11,6 +11,7 @@ import {
 import {
   AlertCircle,
   Award,
+  BarChart3,
   Check,
   CheckCircle2,
   Clock,
@@ -20,6 +21,7 @@ import {
   ExternalLink,
   Eye,
   EyeOff,
+  FileCheck2,
   FilePlus2,
   FileSpreadsheet,
   FolderPlus,
@@ -32,10 +34,13 @@ import {
   RotateCcw,
   Save,
   Search,
+  Settings,
+  Sparkles,
   Trash2,
   Upload,
   UploadCloud,
   UserPlus,
+  Users,
   XCircle,
 } from 'lucide-react';
 import {
@@ -68,10 +73,12 @@ import {
   syncPortalDataToGoogleSheet,
   uploadFileToGoogleDrive,
 } from '../services/googleWorkspace';
+import { buildSchoolUrl } from '../services/schoolCloudSync';
 import { GoogleSignInButton } from './GoogleSignInButton';
 import { ConfirmActionModal } from './ConfirmActionModal';
 import { EvidencePreviewModal } from './EvidencePreviewModal';
 import { TeacherCertificateModal } from './TeacherCertificateModal';
+import { FloatingToast } from './FloatingToast';
 
 interface AdminDashboardViewProps {
   onNavigate: (route: PortalRoute) => void;
@@ -97,6 +104,11 @@ const EVIDENCE_TYPES: EvidenceType[] = [
 export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNavigate }) => {
   const {
     state,
+    schoolId,
+    setActiveSchoolId,
+    cloudDbStatus,
+    cloudDbError,
+    syncSchoolNow,
     summary,
     indicatorsWithMeta,
     initiativesWithMeta,
@@ -129,6 +141,12 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
   const [tab, setTab] = useState<AdminTab>('teachers');
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [schoolSlugDraft, setSchoolSlugDraft] = useState(schoolId);
+  const [editingSchoolSlug, setEditingSchoolSlug] = useState(false);
+
+  useEffect(() => {
+    setSchoolSlugDraft(schoolId);
+  }, [schoolId]);
 
   // Teacher manual form
   const [teacherName, setTeacherName] = useState('');
@@ -223,7 +241,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
   const jsonInputRef = useRef<HTMLInputElement | null>(null);
   const excelInputRef = useRef<HTMLInputElement | null>(null);
 
-  const teacherPortalUrl = `${window.location.origin}${window.location.pathname}#/teacher`;
+  const teacherPortalUrl = buildSchoolUrl(schoolId, '#/teacher');
 
   const showNotice = (text: string, type: 'ok' | 'err' = 'ok') => {
     setFeedback({ type, text });
@@ -627,25 +645,26 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
     showFullIds ? id : `${id.slice(0, 3)}••••${id.slice(-3)}`;
 
   return (
-    <div className="max-w-[1380px] mx-auto px-5 md:px-10 py-10 space-y-8 pb-20">
+    <div className="max-w-[1380px] mx-auto px-4 md:px-10 py-8 md:py-10 space-y-7 pb-20">
       {/* Admin Masthead */}
-      <div className="pb-6 border-b border-[#E3E1D8] dark:border-[#1E2B27] flex flex-col lg:flex-row lg:items-end justify-between gap-6 no-print">
+      <div className="pb-6 border-b border-black/8 dark:border-white/10 flex flex-col lg:flex-row lg:items-end justify-between gap-5 no-print">
         <div className="space-y-2">
-          <p className="text-xs font-semibold text-[#A67C2E]">
-            إدارة بوابة التميز المدرسي · {state.profile.schoolName}
-          </p>
-          <h1 className="font-editorial text-3xl md:text-4xl font-bold text-[#141716] dark:text-[#F1F5F3]">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-subtle text-[11px] font-semibold text-[#B58732] dark:text-[#E5C17A]">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>إدارة بوابة التميز المدرسي · {state.profile.schoolName}</span>
+          </div>
+          <h1 className="font-editorial text-3xl md:text-4xl font-extrabold text-[#101A17] dark:text-[#EDF4F1]">
             صفحة مدير المدرسة ولوحة التحكم
           </h1>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
             onClick={() => onNavigate({ view: 'teacher' })}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium bg-white dark:bg-[#121A18] border border-[#E3E1D8] dark:border-[#1E2B27] text-[#141716] dark:text-[#F1F5F3] rounded-md hover:border-[#0A4A36] dark:hover:border-[#34D399] cursor-pointer"
+            className="btn-glass-secondary inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1] rounded-xl cursor-pointer"
           >
-            <ExternalLink className="w-3.5 h-3.5" />
+            <ExternalLink className="w-3.5 h-3.5 text-[#0B5D44] dark:text-[#34D399]" />
             معاينة بوابة المعلم
           </button>
           <button
@@ -654,7 +673,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
               logoutAdmin();
               onNavigate({ view: 'home' });
             }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium bg-white dark:bg-[#121A18] border border-[#E3E1D8] dark:border-[#1E2B27] text-[#141716] dark:text-[#F1F5F3] rounded-md hover:bg-red-50 dark:hover:bg-red-950/30 hover:text-red-700 hover:border-red-200 transition-colors cursor-pointer"
+            className="btn-glass-secondary inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1] rounded-xl hover:bg-red-50/90 dark:hover:bg-red-950/40 hover:text-red-700 dark:hover:text-red-400 hover:border-red-300/60 transition-colors cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
             تسجيل الخروج
@@ -662,98 +681,350 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
         </div>
       </div>
 
-      {/* Prominent Teacher Portal Direct Link Strip */}
-      <section className="glass-panel rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 no-print">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#0A4A36] dark:text-[#34D399]">
-            <Link2 className="w-4 h-4" />
-            رابط دخول المعلمين لرفع الشواهد الخاصة بكل مؤشر
+      {/* Executive Live KPI Overview Strip */}
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 no-print">
+        <button
+          type="button"
+          onClick={() => setTab('teachers')}
+          className="text-right glass-panel glass-panel-hover rounded-2xl p-5 space-y-3 cursor-pointer"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+              المعلمون المسجلون
+            </span>
+            <span className="w-9 h-9 rounded-xl bg-[#0B5D44]/10 dark:bg-[#34D399]/15 text-[#0B5D44] dark:text-[#34D399] flex items-center justify-center">
+              <Users className="w-4 h-4" />
+            </span>
           </div>
-          <p className="text-xs text-[#525856] dark:text-[#9CA8A3]">
-            انسخ هذا الرابط وأرسله لمعلمي ثانوية الفضيلة الأولى للدخول برقم السجل المدني ورفع شواهدهم وتكوين صفحات الإنجاز تلقائياً:
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <input
-            type="text"
-            readOnly
-            value={teacherPortalUrl}
-            dir="ltr"
-            aria-label="رابط بوابة دخول المعلم"
-            className="px-3 py-2 text-xs font-mono glass-input rounded-xl text-[#141716] dark:text-[#F1F5F3] w-full sm:w-72"
-          />
-          <button
-            type="button"
-            onClick={handleCopyTeacherLink}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium btn-glass-primary rounded-xl whitespace-nowrap cursor-pointer"
-          >
-            {copiedLink ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-            {copiedLink ? 'تم نسخ الرابط' : 'نسخ رابط المعلم'}
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate({ view: 'teacher' })}
-            className="px-3.5 py-2 text-xs font-medium bg-[#F8F8F5] dark:bg-[#17211E] border border-[#E3E1D8] dark:border-[#24332E] text-[#141716] dark:text-[#F1F5F3] rounded-md whitespace-nowrap cursor-pointer"
-          >
-            فتح البوابة
-          </button>
-        </div>
+          <div className="flex items-baseline justify-between gap-2">
+            <p className="font-mono text-3xl font-bold text-[#101A17] dark:text-[#EDF4F1] tabular-nums">
+              {summary.teachersCount}
+            </p>
+            <span className="text-[11px] font-semibold text-[#0B5D44] dark:text-[#34D399] tabular-nums">
+              مشاركة {summary.teacherParticipationRate}%
+            </span>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setTab('evidences')}
+          className="text-right glass-panel glass-panel-hover rounded-2xl p-5 space-y-3 cursor-pointer"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+              الشواهد والاعتماد
+            </span>
+            <span className="w-9 h-9 rounded-xl bg-[#B58732]/12 dark:bg-[#E5C17A]/15 text-[#B58732] dark:text-[#E5C17A] flex items-center justify-center">
+              <FileCheck2 className="w-4 h-4" />
+            </span>
+          </div>
+          <div className="flex items-baseline justify-between gap-2">
+            <p className="font-mono text-3xl font-bold text-[#101A17] dark:text-[#EDF4F1] tabular-nums">
+              {summary.totalEvidencesCount}
+            </p>
+            {summary.pendingReviewEvidencesCount > 0 ? (
+              <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 tabular-nums">
+                {summary.pendingReviewEvidencesCount} بانتظار الاعتماد
+              </span>
+            ) : (
+              <span className="text-[11px] font-medium text-[#4B5D57] dark:text-[#9CB0A9]">
+                محدّث بالكامل
+              </span>
+            )}
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setTab('teacher-report')}
+          className="text-right glass-panel glass-panel-hover rounded-2xl p-5 space-y-3 cursor-pointer"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+              اكتمال مؤشرات التقويم
+            </span>
+            <span className="w-9 h-9 rounded-xl bg-[#0B5D44]/10 dark:bg-[#34D399]/15 text-[#0B5D44] dark:text-[#34D399] flex items-center justify-center">
+              <BarChart3 className="w-4 h-4" />
+            </span>
+          </div>
+          <div className="space-y-2">
+            <div className="flex items-baseline justify-between gap-2">
+              <p className="font-mono text-3xl font-bold text-[#0B5D44] dark:text-[#34D399] tabular-nums">
+                {summary.completionRate}%
+              </p>
+              <span className="text-[11px] font-mono text-[#4B5D57] dark:text-[#9CB0A9] tabular-nums">
+                {summary.completedIndicators}/{summary.indicatorsCount}
+              </span>
+            </div>
+            <div className="w-full h-1.5 bg-black/6 dark:bg-white/10 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-gradient-to-l from-[#0B5D44] to-[#2BB686] dark:from-[#34D399] dark:to-[#10B981] rounded-full transition-all duration-500"
+                style={{ width: `${summary.completionRate}%` }}
+              />
+            </div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setTab('cloud')}
+          className="text-right glass-panel glass-panel-hover rounded-2xl p-5 space-y-3 cursor-pointer"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+              الربط السحابي (Google)
+            </span>
+            <span
+              className={`w-9 h-9 rounded-xl flex items-center justify-center ${
+                googleConnected
+                  ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400'
+                  : 'bg-amber-500/12 text-amber-600 dark:text-amber-400'
+              }`}
+            >
+              <Cloud className="w-4 h-4" />
+            </span>
+          </div>
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <span
+                className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                  googleConnected ? 'bg-emerald-500 live-dot' : 'bg-amber-500'
+                }`}
+              />
+              <span className="text-sm font-bold text-[#101A17] dark:text-[#EDF4F1]">
+                {googleConnected ? 'متصل ونشط' : 'بانتظار الربط'}
+              </span>
+            </div>
+            <p className="text-[11px] text-[#4B5D57] dark:text-[#9CB0A9] truncate">
+              {googleConnected
+                ? state.cloudConfig.driveFolderId
+                  ? `Drive مفعّل · ${state.cloudConfig.spreadsheetId ? 'Sheets مرتبط' : 'جاهز لـ Sheets'}`
+                  : googleUser?.email || 'حساب Google متصل'
+                : 'اضغط لربط Google Drive و Sheets'}
+            </p>
+          </div>
+        </button>
       </section>
 
-      {feedback && (
-        <div
-          className={`px-5 py-3.5 text-sm rounded-md flex items-center justify-between gap-4 no-print ${
-            feedback.type === 'ok'
-              ? 'bg-[#0A4A36] text-white'
-              : 'bg-red-700 text-white'
-          }`}
-        >
-          <span>{feedback.text}</span>
-          <button
-            type="button"
-            onClick={() => setFeedback(null)}
-            className="text-xs underline cursor-pointer shrink-0"
-          >
-            إغلاق
-          </button>
-        </div>
-      )}
+      {/* Prominent Dedicated School Teacher Portal Link Strip */}
+      <section className="glass-panel rounded-2xl p-5 space-y-4 no-print">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex items-start gap-3.5">
+            <span className="w-10 h-10 rounded-xl bg-[#0B5D44]/10 dark:bg-[#34D399]/15 text-[#0B5D44] dark:text-[#34D399] flex items-center justify-center shrink-0">
+              <Link2 className="w-5 h-5" />
+            </span>
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-xs sm:text-sm font-bold text-[#101A17] dark:text-[#EDF4F1]">
+                  الرابط المخصص لدخول معلمي «{state.profile.schoolName}»
+                </h2>
+                <span
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                    cloudDbStatus === 'synced'
+                      ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                      : cloudDbStatus === 'saving' || cloudDbStatus === 'loading'
+                        ? 'bg-sky-500/12 text-sky-700 dark:text-sky-300'
+                        : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                  }`}
+                >
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      cloudDbStatus === 'synced'
+                        ? 'bg-emerald-500 live-dot'
+                        : cloudDbStatus === 'saving' || cloudDbStatus === 'loading'
+                          ? 'bg-sky-500 animate-pulse'
+                          : 'bg-amber-500'
+                    }`}
+                  />
+                  {cloudDbStatus === 'synced'
+                    ? 'متزامن سحابياً — يعمل من أي جهاز'
+                    : cloudDbStatus === 'saving'
+                      ? 'جاري الحفظ السحابي...'
+                      : cloudDbStatus === 'loading'
+                        ? 'جاري تحميل بيانات المدرسة...'
+                        : 'يتطلب تفعيل Firestore للمزامنة'}
+                </span>
+              </div>
+              <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
+                هذا الرابط مخصص لمدرستك فقط (معرّف المدرسة:{' '}
+                <span className="font-mono font-bold text-[#0B5D44] dark:text-[#34D399]">{schoolId}</span>
+                ). عند إرساله للمعلمين يدخلون مباشرة بقائمة معلمي مدرستك من أي جوال أو جهاز.
+              </p>
+            </div>
+          </div>
 
-      {/* Workspace Tabs */}
-      <div className="flex flex-wrap items-center gap-1.5 p-1.5 glass-subtle rounded-2xl w-fit max-w-full no-print">
-        {[
-          { id: 'teachers', label: `إعداد وإضافة المعلمين (${state.teachers.length})` },
-          { id: 'teacher-report', label: 'تقرير المعلمين والإحصائيات' },
-          { id: 'cloud', label: 'الربط مع Drive و Google Sheets' },
-          {
-            id: 'evidences',
-            label:
-              summary.pendingReviewEvidencesCount > 0
-                ? `مراجعة واعتماد الشواهد (${state.evidences.length} · ${summary.pendingReviewEvidencesCount} للمراجعة)`
-                : `مراجعة واعتماد الشواهد (${state.evidences.length})`,
-          },
-          {
-            id: 'initiatives',
-            label:
-              summary.pendingProposalsCount > 0
-                ? `المبادرات والمقترحات (${state.initiatives.length} · ${summary.pendingProposalsCount} مقترح)`
-                : `المبادرات والمقترحات (${state.initiatives.length})`,
-          },
-          { id: 'profile', label: 'الإعدادات والنسخ الاحتياطي' },
-        ].map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => setTab(item.id as AdminTab)}
-            className={`px-3.5 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-              tab === item.id
-                ? 'bg-white dark:bg-[#1C2824] text-[#0A4A36] dark:text-[#34D399] shadow-xs'
-                : 'text-[#525856] dark:text-[#9CA8A3] hover:text-[#141716] dark:hover:text-white'
-            }`}
-          >
-            {item.label}
-          </button>
-        ))}
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <input
+              type="text"
+              readOnly
+              value={teacherPortalUrl}
+              dir="ltr"
+              aria-label="الرابط المخصص لبوابة دخول معلمي المدرسة"
+              className="px-3.5 py-2.5 text-xs font-mono glass-input rounded-xl text-[#101A17] dark:text-[#EDF4F1] w-full sm:w-72"
+            />
+            <button
+              type="button"
+              onClick={handleCopyTeacherLink}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold btn-glass-primary rounded-xl whitespace-nowrap cursor-pointer"
+            >
+              {copiedLink ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+              {copiedLink ? 'تم نسخ الرابط' : 'نسخ رابط المدرسة'}
+            </button>
+            <button
+              type="button"
+              onClick={async () => {
+                const res = await syncSchoolNow();
+                if (res.ok) {
+                  showNotice(
+                    `تمت مزامنة قائمة المعلمين (${state.teachers.length}) وبيانات المدرسة سحابياً بنجاح. يمكن للمعلمين الدخول الآن عبر الرابط المخصص.`
+                  );
+                } else {
+                  showNotice(res.error || 'تعذر المزامنة السحابية.', 'err');
+                }
+              }}
+              className="btn-glass-secondary inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1] rounded-xl whitespace-nowrap cursor-pointer"
+            >
+              <RefreshCw
+                className={`w-3.5 h-3.5 text-[#0B5D44] dark:text-[#34D399] ${
+                  cloudDbStatus === 'saving' ? 'animate-spin' : ''
+                }`}
+              />
+              مزامنة الآن
+            </button>
+            <button
+              type="button"
+              onClick={() => setEditingSchoolSlug((prev) => !prev)}
+              className="btn-glass-secondary px-3.5 py-2.5 text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9] rounded-xl whitespace-nowrap cursor-pointer"
+            >
+              تخصيص المعرّف
+            </button>
+          </div>
+        </div>
+
+        {editingSchoolSlug && (
+          <div className="pt-3 border-t border-black/8 dark:border-white/10 flex flex-col sm:flex-row sm:items-center gap-2.5">
+            <label className="text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9] shrink-0">
+              معرّف المدرسة في الرابط (أحرف إنجليزية وأرقام فقط):
+            </label>
+            <input
+              type="text"
+              dir="ltr"
+              value={schoolSlugDraft}
+              onChange={(e) => setSchoolSlugDraft(e.target.value)}
+              placeholder="مثال: alfadilah-1 أو school-2026"
+              className="px-3.5 py-2 text-xs font-mono glass-input rounded-xl flex-1 sm:max-w-xs"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                const applied = setActiveSchoolId(schoolSlugDraft);
+                setEditingSchoolSlug(false);
+                showNotice(`تم تعيين معرّف الرابط المخصص للمدرسة إلى: ${applied}`);
+              }}
+              className="btn-glass-primary px-4 py-2 text-xs font-semibold rounded-xl cursor-pointer whitespace-nowrap"
+            >
+              حفظ المعرّف
+            </button>
+          </div>
+        )}
+
+        {cloudDbError && (
+          <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-800 dark:text-amber-200 flex items-start gap-2.5">
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+            <span>{cloudDbError}</span>
+          </div>
+        )}
+      </section>
+
+      <FloatingToast
+        message={feedback?.text ?? null}
+        type={feedback?.type}
+        onClose={() => setFeedback(null)}
+      />
+
+      {/* Modern Segmented Workspace Tabs */}
+      <div className="overflow-x-auto no-scrollbar pb-1 no-print">
+        <div className="inline-flex items-center gap-1.5 p-1.5 glass-subtle rounded-2xl min-w-max">
+          {[
+            {
+              id: 'teachers',
+              label: 'المعلمون',
+              badge: String(state.teachers.length),
+              icon: Users,
+            },
+            {
+              id: 'teacher-report',
+              label: 'التقارير والإحصائيات',
+              icon: BarChart3,
+            },
+            {
+              id: 'cloud',
+              label: 'الربط مع Drive و Sheets',
+              dot: googleConnected,
+              icon: Cloud,
+            },
+            {
+              id: 'evidences',
+              label: 'مراجعة الشواهد',
+              badge:
+                summary.pendingReviewEvidencesCount > 0
+                  ? `${summary.pendingReviewEvidencesCount} جديد`
+                  : String(state.evidences.length),
+              badgeAlert: summary.pendingReviewEvidencesCount > 0,
+              icon: FileCheck2,
+            },
+            {
+              id: 'initiatives',
+              label: 'المبادرات والمقترحات',
+              badge:
+                summary.pendingProposalsCount > 0
+                  ? `${summary.pendingProposalsCount} مقترح`
+                  : String(state.initiatives.length),
+              badgeAlert: summary.pendingProposalsCount > 0,
+              icon: Lightbulb,
+            },
+            {
+              id: 'profile',
+              label: 'الإعدادات والنسخ الاحتياطي',
+              icon: Settings,
+            },
+          ].map((item) => {
+            const Icon = item.icon;
+            const isActive = tab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setTab(item.id as AdminTab)}
+                className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
+                  isActive
+                    ? 'bg-white dark:bg-[#142620] text-[#0B5D44] dark:text-[#34D399] shadow-sm'
+                    : 'text-[#4B5D57] dark:text-[#9CB0A9] hover:text-[#101A17] dark:hover:text-white hover:bg-white/45 dark:hover:bg-white/5'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5 shrink-0" />
+                <span>{item.label}</span>
+                {item.dot && (
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" aria-hidden="true" />
+                )}
+                {item.badge && (
+                  <span
+                    className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold tabular-nums ${
+                      item.badgeAlert
+                        ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                        : isActive
+                          ? 'bg-[#0B5D44]/10 dark:bg-[#34D399]/15 text-[#0B5D44] dark:text-[#34D399]'
+                          : 'bg-black/6 dark:bg-white/10 text-[#4B5D57] dark:text-[#9CB0A9]'
+                    }`}
+                  >
+                    {item.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* TAB 1: TEACHERS SETUP (MANUAL + SMART EXCEL + GOOGLE SHEETS + DELETE) */}
@@ -1295,22 +1566,55 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
 
       {/* TAB 3: GOOGLE DRIVE & GOOGLE SHEETS CLOUD INTEGRATION */}
       {tab === 'cloud' && (
-        <div className="space-y-8">
-          <div className="glass-panel rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="space-y-1.5">
-              <h2 className="font-editorial text-2xl font-bold text-[#141716] dark:text-[#F1F5F3]">
-                الربط السحابي مع Google Drive و Google Sheets
-              </h2>
-              <p className="text-xs text-[#525856] dark:text-[#9CA8A3] max-w-2xl leading-relaxed">
-                سجّل الدخول بحساب Google المدرسي لحفظ ملفات الشواهد المرفوعة تلقائياً في مجلد خاص على
-                Google Drive، واستيراد أو مزامنة جدول أسماء المعلمين والسجل المدني عبر Google Sheets.
-              </p>
-              {googleConnected && googleUser && (
-                <p className="text-xs font-medium text-[#0E6B4B] dark:text-[#34D399] pt-1">
-                  <CheckCircle2 className="w-3.5 h-3.5 inline ml-1" />
-                  متصل بحساب: {googleUser.displayName || googleUser.email} ({googleUser.email})
+        <div className="space-y-6">
+          {/* Cloud Connection Status Hero Card */}
+          <div className="glass-panel rounded-3xl p-6 md:p-7 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="flex items-start gap-4">
+              <div
+                className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${
+                  googleConnected
+                    ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
+                    : 'bg-[#0B5D44]/10 dark:bg-[#34D399]/15 text-[#0B5D44] dark:text-[#34D399]'
+                }`}
+              >
+                <Cloud className="w-6 h-6" />
+              </div>
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <h2 className="font-editorial text-xl md:text-2xl font-bold text-[#101A17] dark:text-[#EDF4F1]">
+                    الربط السحابي مع Google Drive و Google Sheets
+                  </h2>
+                  <span
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                      googleConnected
+                        ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                        : 'bg-amber-500/12 text-amber-700 dark:text-amber-300'
+                    }`}
+                  >
+                    <span
+                      className={`w-2 h-2 rounded-full ${
+                        googleConnected ? 'bg-emerald-500 live-dot' : 'bg-amber-500'
+                      }`}
+                    />
+                    {googleConnected ? 'متصل' : 'غير متصل'}
+                  </span>
+                </div>
+                <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9] max-w-2xl leading-relaxed">
+                  سجّل الدخول بحساب Google المدرسي لحفظ ملفات الشواهد المرفوعة تلقائياً في مجلد خاص على
+                  Google Drive، واستيراد أو مزامنة جدول أسماء المعلمين والسجل المدني عبر Google Sheets.
                 </p>
-              )}
+                {googleConnected && googleUser && (
+                  <div className="inline-flex items-center gap-2 mt-2 px-3 py-1.5 rounded-xl glass-subtle text-xs font-semibold text-[#0B5D44] dark:text-[#34D399]">
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                    <span>
+                      {googleUser.displayName || googleUser.email}{' '}
+                      <span className="font-mono text-[11px] text-[#4B5D57] dark:text-[#9CB0A9]">
+                        ({googleUser.email})
+                      </span>
+                    </span>
+                  </div>
+                )}
+              </div>
             </div>
 
             <div className="shrink-0">
@@ -1318,7 +1622,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                 <button
                   type="button"
                   onClick={disconnectGoogleWorkspace}
-                  className="px-4 py-2 text-xs font-medium bg-[#F8F8F5] dark:bg-[#17211E] border border-[#E3E1D8] dark:border-[#24332E] text-[#141716] dark:text-[#F1F5F3] rounded-md hover:border-red-400 cursor-pointer"
+                  className="btn-glass-secondary px-4 py-2.5 text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1] rounded-xl hover:border-red-400/70 hover:text-red-600 dark:hover:text-red-400 transition-colors cursor-pointer"
                 >
                   قطع الاتصال بحساب Google
                 </button>
@@ -1352,155 +1656,199 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Google Sheets Card */}
-            <div className="glass-panel rounded-2xl p-6 space-y-5">
-              <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#E3E1D8] dark:border-[#1E2B27]">
-                <div className="flex items-center gap-2">
-                  <FileSpreadsheet className="w-5 h-5 text-[#0A4A36] dark:text-[#34D399]" />
-                  <h3 className="text-base font-semibold text-[#141716] dark:text-[#F1F5F3]">
-                    Google Sheets — قاعدة بيانات المعلمين والشواهد
-                  </h3>
+            <div className="glass-panel rounded-3xl p-6 space-y-5 flex flex-col justify-between">
+              <div className="space-y-5">
+                <div className="flex items-center justify-between gap-3 pb-4 border-b border-black/8 dark:border-white/10">
+                  <div className="flex items-center gap-3">
+                    <span className="w-10 h-10 rounded-xl bg-[#0B5D44]/10 dark:bg-[#34D399]/15 text-[#0B5D44] dark:text-[#34D399] flex items-center justify-center shrink-0">
+                      <FileSpreadsheet className="w-5 h-5" />
+                    </span>
+                    <div>
+                      <h3 className="text-sm sm:text-base font-bold text-[#101A17] dark:text-[#EDF4F1]">
+                        Google Sheets — قاعدة البيانات
+                      </h3>
+                      <p className="text-[11px] text-[#4B5D57] dark:text-[#9CB0A9]">
+                        مزامنة المعلمين والشواهد والإحصائيات
+                      </p>
+                    </div>
+                  </div>
+                  <span
+                    className={`px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 ${
+                      state.cloudConfig.spreadsheetId
+                        ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                        : 'bg-black/5 dark:bg-white/10 text-[#4B5D57] dark:text-[#9CB0A9]'
+                    }`}
+                  >
+                    {state.cloudConfig.spreadsheetId ? 'مرتبط' : 'غير مرتبط'}
+                  </span>
+                </div>
+
+                <div className="space-y-3.5">
+                  <button
+                    type="button"
+                    disabled={!googleConnected || cloudBusy}
+                    onClick={handleCreateSchoolSheet}
+                    className="w-full py-3 px-4 text-xs font-semibold btn-glass-primary rounded-xl disabled:opacity-50 cursor-pointer"
+                  >
+                    {cloudBusy
+                      ? 'جاري التنفيذ...'
+                      : `إنشاء جدول Google Sheets رسمي جديد لـ ${state.profile.schoolName}`}
+                  </button>
+
+                  <div className="space-y-1.5 pt-1">
+                    <label className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+                      أو اربط جدول Google Sheets موجود (الصق الرابط أو معرف الجدول)
+                    </label>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={sheetInput}
+                        onChange={(e) => setSheetInput(e.target.value)}
+                        dir="ltr"
+                        placeholder="https://docs.google.com/spreadsheets/d/..."
+                        className="flex-1 px-3.5 py-2.5 text-xs font-mono glass-input rounded-xl"
+                      />
+                      <button
+                        type="button"
+                        disabled={!googleConnected || cloudBusy}
+                        onClick={handleInspectGoogleSheet}
+                        className="btn-glass-secondary px-4 py-2.5 text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1] rounded-xl disabled:opacity-50 cursor-pointer whitespace-nowrap"
+                      >
+                        قراءة الأوراق
+                      </button>
+                    </div>
+                  </div>
+
+                  {availableSheetTabs.length > 0 && (
+                    <div className="space-y-1.5">
+                      <label className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+                        اختر ورقة العمل التي تحتوي على أسماء المعلمين
+                      </label>
+                      <select
+                        value={selectedSheetTab}
+                        onChange={(e) => setSelectedSheetTab(e.target.value)}
+                        className="w-full px-3.5 py-2.5 text-xs glass-input rounded-xl"
+                      >
+                        {availableSheetTabs.map((t) => (
+                          <option key={t} value={t}>
+                            {t}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
+                  {state.cloudConfig.spreadsheetId && (
+                    <div className="p-4 glass-subtle rounded-2xl text-xs space-y-1.5">
+                      <p className="font-bold text-[#101A17] dark:text-[#EDF4F1]">
+                        الجدول المرتبط: {state.cloudConfig.spreadsheetTitle || state.cloudConfig.spreadsheetId}
+                      </p>
+                      {state.cloudConfig.lastSyncedAt && (
+                        <p className="text-[#4B5D57] dark:text-[#9CB0A9]">
+                          آخر مزامنة: {state.cloudConfig.lastSyncedAt}
+                        </p>
+                      )}
+                      {state.cloudConfig.spreadsheetUrl && (
+                        <a
+                          href={state.cloudConfig.spreadsheetUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 font-semibold text-[#0B5D44] dark:text-[#34D399] hover:underline pt-1"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5" />
+                          فتح الجدول في Google Sheets
+                        </a>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
 
-              <div className="space-y-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
                 <button
                   type="button"
                   disabled={!googleConnected || cloudBusy}
-                  onClick={handleCreateSchoolSheet}
-                  className="w-full py-2.5 px-4 text-xs font-medium btn-glass-primary rounded-xl disabled:opacity-50 cursor-pointer"
+                  onClick={handleImportTeachersFromGoogleSheet}
+                  className="btn-glass-secondary inline-flex items-center justify-center gap-1.5 py-2.5 px-3 text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1] rounded-xl disabled:opacity-50 cursor-pointer"
                 >
-                  إنشاء جدول Google Sheets رسمي جديد لثانوية الفضيلة الأولى
+                  <Download className="w-3.5 h-3.5 text-[#0B5D44] dark:text-[#34D399]" />
+                  سحب أسماء المعلمين
                 </button>
-
-                <div className="space-y-1.5 pt-2">
-                  <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
-                    أو اربط جدول Google Sheets موجود (الصق الرابط أو معرف الجدول)
-                  </label>
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      value={sheetInput}
-                      onChange={(e) => setSheetInput(e.target.value)}
-                      dir="ltr"
-                      placeholder="https://docs.google.com/spreadsheets/d/..."
-                      className="flex-1 px-3 py-2 text-xs font-mono glass-input rounded-xl"
-                    />
-                    <button
-                      type="button"
-                      disabled={!googleConnected || cloudBusy}
-                      onClick={handleInspectGoogleSheet}
-                      className="px-3.5 py-2 text-xs font-medium bg-[#F0EFEA] dark:bg-[#17211E] border border-[#E3E1D8] dark:border-[#24332E] rounded-md disabled:opacity-50 cursor-pointer whitespace-nowrap"
-                    >
-                      قراءة الأوراق
-                    </button>
-                  </div>
-                </div>
-
-                {availableSheetTabs.length > 0 && (
-                  <div className="space-y-1.5">
-                    <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
-                      اختر ورقة العمل التي تحتوي على أسماء المعلمين
-                    </label>
-                    <select
-                      value={selectedSheetTab}
-                      onChange={(e) => setSelectedSheetTab(e.target.value)}
-                      className="w-full px-3 py-2 text-xs glass-input rounded-xl"
-                    >
-                      {availableSheetTabs.map((t) => (
-                        <option key={t} value={t}>
-                          {t}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
-
-                {state.cloudConfig.spreadsheetId && (
-                  <div className="p-3.5 glass-input rounded-xl text-xs space-y-1">
-                    <p className="font-semibold text-[#141716] dark:text-[#F1F5F3]">
-                      الجدول المرتبط: {state.cloudConfig.spreadsheetTitle || state.cloudConfig.spreadsheetId}
-                    </p>
-                    {state.cloudConfig.lastSyncedAt && (
-                      <p className="text-[#525856] dark:text-[#9CA8A3]">
-                        آخر مزامنة: {state.cloudConfig.lastSyncedAt}
-                      </p>
-                    )}
-                    {state.cloudConfig.spreadsheetUrl && (
-                      <a
-                        href={state.cloudConfig.spreadsheetUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-[#0A4A36] dark:text-[#34D399] hover:underline pt-1"
-                      >
-                        <ExternalLink className="w-3.5 h-3.5" />
-                        فتح الجدول في Google Sheets
-                      </a>
-                    )}
-                  </div>
-                )}
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
-                  <button
-                    type="button"
-                    disabled={!googleConnected || cloudBusy}
-                    onClick={handleImportTeachersFromGoogleSheet}
-                    className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 text-xs font-medium bg-[#F8F8F5] dark:bg-[#17211E] border border-[#E3E1D8] dark:border-[#24332E] rounded-md hover:border-[#0A4A36] dark:hover:border-[#34D399] disabled:opacity-50 cursor-pointer"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    سحب أسماء المعلمين
-                  </button>
-                  <button
-                    type="button"
-                    disabled={!googleConnected || cloudBusy}
-                    onClick={requestSyncToGoogleSheet}
-                    className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 text-xs font-medium bg-[#A67C2E] text-white rounded-md hover:bg-[#8E6824] disabled:opacity-50 cursor-pointer"
-                  >
-                    <RefreshCw className="w-3.5 h-3.5" />
-                    حفظ ومزامنة الكل إلى Sheets
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  disabled={!googleConnected || cloudBusy}
+                  onClick={requestSyncToGoogleSheet}
+                  className="btn-glass-gold inline-flex items-center justify-center gap-1.5 py-2.5 px-3 text-xs font-semibold rounded-xl disabled:opacity-50 cursor-pointer"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${cloudBusy ? 'animate-spin' : ''}`} />
+                  حفظ ومزامنة الكل إلى Sheets
+                </button>
               </div>
             </div>
 
             {/* Google Drive Folder Card */}
-            <div className="glass-panel rounded-2xl p-6 space-y-5">
-              <div className="flex items-center gap-2 pb-3 border-b border-[#E3E1D8] dark:border-[#1E2B27]">
-                <FolderPlus className="w-5 h-5 text-[#0A4A36] dark:text-[#34D399]" />
-                <h3 className="text-base font-semibold text-[#141716] dark:text-[#F1F5F3]">
-                  Google Drive — خزنة حفظ ملفات الشواهد
-                </h3>
-              </div>
-
-              <p className="text-xs text-[#525856] dark:text-[#9CA8A3] leading-relaxed">
-                عند تهيئة مجلد المدرسة في Google Drive، يتم حفظ كل ملف شاهد يرفعه المدير أو المعلم
-                تلقائياً داخل مجلد «{state.cloudConfig.driveFolderName}» مع ربطه برابط معاينة مباشر.
-              </p>
-
-              {state.cloudConfig.driveFolderId && (
-                <div className="p-3.5 glass-input rounded-xl text-xs space-y-1">
-                  <p className="font-semibold text-[#141716] dark:text-[#F1F5F3]">
-                    المجلد النشط: {state.cloudConfig.driveFolderName}
-                  </p>
-                  <a
-                    href={`https://drive.google.com/drive/folders/${state.cloudConfig.driveFolderId}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[#0A4A36] dark:text-[#34D399] hover:underline"
+            <div className="glass-panel rounded-3xl p-6 space-y-5 flex flex-col justify-between">
+              <div className="space-y-5">
+                <div className="flex items-center justify-between gap-3 pb-4 border-b border-black/8 dark:border-white/10">
+                  <div className="flex items-center gap-3">
+                    <span className="w-10 h-10 rounded-xl bg-[#0B5D44]/10 dark:bg-[#34D399]/15 text-[#0B5D44] dark:text-[#34D399] flex items-center justify-center shrink-0">
+                      <FolderPlus className="w-5 h-5" />
+                    </span>
+                    <div>
+                      <h3 className="text-sm sm:text-base font-bold text-[#101A17] dark:text-[#EDF4F1]">
+                        Google Drive — خزنة الشواهد
+                      </h3>
+                      <p className="text-[11px] text-[#4B5D57] dark:text-[#9CB0A9]">
+                        أرشفة وحفظ الملفات تلقائياً برابط معاينة مباشر
+                      </p>
+                    </div>
+                  </div>
+                  <span
+                    className={`px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 ${
+                      state.cloudConfig.driveFolderId
+                        ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                        : 'bg-black/5 dark:bg-white/10 text-[#4B5D57] dark:text-[#9CB0A9]'
+                    }`}
                   >
-                    <ExternalLink className="w-3.5 h-3.5" />
-                    فتح مجلد الشواهد في Google Drive
-                  </a>
+                    {state.cloudConfig.driveFolderId ? 'مجلد نشط' : 'بانتظار التهيئة'}
+                  </span>
                 </div>
-              )}
+
+                <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9] leading-relaxed">
+                  عند تهيئة مجلد المدرسة في Google Drive، يتم حفظ كل ملف شاهد يرفعه المدير أو المعلم
+                  تلقائياً داخل مجلد «{state.cloudConfig.driveFolderName}» مع ربطه برابط معاينة مباشر.
+                </p>
+
+                {state.cloudConfig.driveFolderId && (
+                  <div className="p-4 glass-subtle rounded-2xl text-xs space-y-2">
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                      <p className="font-bold text-[#101A17] dark:text-[#EDF4F1]">
+                        المجلد النشط: {state.cloudConfig.driveFolderName}
+                      </p>
+                    </div>
+                    <a
+                      href={`https://drive.google.com/drive/folders/${state.cloudConfig.driveFolderId}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 font-semibold text-[#0B5D44] dark:text-[#34D399] hover:underline"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      فتح مجلد الشواهد في Google Drive
+                    </a>
+                  </div>
+                )}
+              </div>
 
               <button
                 type="button"
                 disabled={!googleConnected || cloudBusy}
                 onClick={handleInitDriveFolder}
-                className="w-full py-2.5 px-4 text-xs font-medium btn-glass-primary rounded-xl disabled:opacity-50 cursor-pointer"
+                className="w-full py-3 px-4 text-xs font-semibold btn-glass-primary rounded-xl inline-flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
               >
+                <RefreshCw className={`w-3.5 h-3.5 ${cloudBusy ? 'animate-spin' : ''}`} />
                 {state.cloudConfig.driveFolderId
                   ? 'التحقق من مجلد Google Drive وتحديثه'
                   : 'إنشاء وتهيئة مجلد الشواهد في Google Drive'}

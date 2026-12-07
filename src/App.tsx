@@ -13,6 +13,7 @@ import { TeacherPortalView } from './components/TeacherPortalView';
 import { TeacherPortfolioView } from './components/TeacherPortfolioView';
 import { AdminDashboardView } from './components/AdminDashboardView';
 import { AdminLoginModal } from './components/AdminLoginModal';
+import { CommandPaletteModal } from './components/CommandPaletteModal';
 
 function parseHashRoute(hash: string): PortalRoute {
   const clean = hash.replace(/^#\/?/, '').trim();
@@ -106,13 +107,24 @@ const PortalShell: React.FC = () => {
   const [route, setRoute] = useState<PortalRoute>(() => parseHashRoute(window.location.hash));
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [pendingAdminNav, setPendingAdminNav] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
 
   useEffect(() => {
     const onHashChange = () => {
       setRoute(parseHashRoute(window.location.hash));
     };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCommandOpen((prev) => !prev);
+      }
+    };
     window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('hashchange', onHashChange);
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, []);
 
   const navigate = (next: PortalRoute) => {
@@ -149,9 +161,10 @@ const PortalShell: React.FC = () => {
         isAdmin={isAdmin}
         onNavigate={navigate}
         onOpenAdmin={handleOpenAdmin}
+        onOpenCommandSearch={() => setCommandOpen(true)}
       />
 
-      <main key={routeKey} className="flex-1 route-enter">
+      <main key={routeKey} className="flex-1 route-enter pb-16 md:pb-0">
         {route.view === 'home' && <HomeView onNavigate={navigate} />}
         {route.view === 'domains' && (
           <DomainsView selectedDomainId={route.domainId} onNavigate={navigate} />
@@ -206,6 +219,13 @@ const PortalShell: React.FC = () => {
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }
         }}
+      />
+
+      <CommandPaletteModal
+        open={commandOpen}
+        onClose={() => setCommandOpen(false)}
+        onNavigate={navigate}
+        onOpenAdmin={handleOpenAdmin}
       />
     </div>
   );
