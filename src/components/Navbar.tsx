@@ -38,8 +38,10 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenAdmin,
   onOpenCommandSearch,
 }) => {
-  const { darkMode, toggleDarkMode } = usePortal();
+  const { darkMode, toggleDarkMode, hasActiveSchool } = usePortal();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const showSchoolTabs = hasActiveSchool && route.view !== 'create-school';
 
   const handleNavClick = (view: PortalRoute['view']) => {
     setMobileOpen(false);
@@ -97,48 +99,52 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
           </button>
 
-          {/* Zone 2: Floating Pill Segmented Nav */}
-          <nav
-            aria-label="التنقل الرئيسي"
-            className="hidden md:flex items-center gap-1 p-1 rounded-2xl glass-subtle"
-          >
-            {NAV_ITEMS.map((item) => {
-              const isActive =
-                route.view === item.key ||
-                (item.key === 'domains' && route.view === 'indicator') ||
-                (item.key === 'teacher' && route.view === 'teacher-portfolio');
-              return (
-                <button
-                  key={item.key}
-                  type="button"
-                  onClick={() => handleNavClick(item.key)}
-                  className={`relative px-4 py-2 text-xs lg:text-[13px] font-semibold rounded-xl whitespace-nowrap shrink-0 transition-all cursor-pointer ${
-                    isActive
-                      ? 'bg-white dark:bg-[#142620] text-[#0B5D44] dark:text-[#34D399] shadow-xs'
-                      : 'text-[#4B5D57] dark:text-[#9CB0A9] hover:text-[#101A17] dark:hover:text-white hover:bg-white/40 dark:hover:bg-white/5'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </nav>
+          {/* Zone 2: Floating Pill Segmented Nav (ONLY when inside a school portal) */}
+          {showSchoolTabs && (
+            <nav
+              aria-label="التنقل الرئيسي"
+              className="hidden md:flex items-center gap-1 p-1 rounded-2xl glass-subtle"
+            >
+              {NAV_ITEMS.map((item) => {
+                const isActive =
+                  route.view === item.key ||
+                  (item.key === 'domains' && route.view === 'indicator') ||
+                  (item.key === 'teacher' && route.view === 'teacher-portfolio');
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onClick={() => handleNavClick(item.key)}
+                    className={`relative px-4 py-2 text-xs lg:text-[13px] font-semibold rounded-xl whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                      isActive
+                        ? 'bg-white dark:bg-[#142620] text-[#0B5D44] dark:text-[#34D399] shadow-xs'
+                        : 'text-[#4B5D57] dark:text-[#9CB0A9] hover:text-[#101A17] dark:hover:text-white hover:bg-white/40 dark:hover:bg-white/5'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </nav>
+          )}
 
           {/* Zone 3: Quick Search + Theme Toggle + Admin CTA */}
           <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={onOpenCommandSearch}
-              aria-label="البحث السريع (Ctrl+K)"
-              title="البحث السريع (Ctrl+K)"
-              className="btn-glass-secondary inline-flex items-center gap-2 px-3 py-2 text-xs font-medium rounded-xl text-[#4B5D57] dark:text-[#9CB0A9] hover:text-[#101A17] dark:hover:text-white cursor-pointer"
-            >
-              <Search className="w-3.5 h-3.5 text-[#0B5D44] dark:text-[#34D399]" />
-              <span className="hidden lg:inline">بحث سريع...</span>
-              <kbd className="hidden xl:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono rounded-md bg-black/5 dark:bg-white/10 text-[#4B5D57] dark:text-[#9CB0A9]">
-                Ctrl K
-              </kbd>
-            </button>
+            {showSchoolTabs && (
+              <button
+                type="button"
+                onClick={onOpenCommandSearch}
+                aria-label="البحث السريع (Ctrl+K)"
+                title="البحث السريع (Ctrl+K)"
+                className="btn-glass-secondary inline-flex items-center gap-2 px-3 py-2 text-xs font-medium rounded-xl text-[#4B5D57] dark:text-[#9CB0A9] hover:text-[#101A17] dark:hover:text-white cursor-pointer"
+              >
+                <Search className="w-3.5 h-3.5 text-[#0B5D44] dark:text-[#34D399]" />
+                <span className="hidden lg:inline">بحث سريع...</span>
+                <kbd className="hidden xl:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono rounded-md bg-black/5 dark:bg-white/10 text-[#4B5D57] dark:text-[#9CB0A9]">
+                  Ctrl K
+                </kbd>
+              </button>
+            )}
 
             <button
               type="button"
@@ -166,19 +172,21 @@ export const Navbar: React.FC<NavbarProps> = ({
               {isAdmin ? 'صفحة المدير' : 'دخول المدير'}
             </button>
 
-            <button
-              type="button"
-              aria-label={mobileOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
-              onClick={() => setMobileOpen((prev) => !prev)}
-              className="md:hidden p-2.5 text-[#101A17] dark:text-[#EDF4F1] glass-subtle rounded-xl cursor-pointer"
-            >
-              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
+            {showSchoolTabs && (
+              <button
+                type="button"
+                aria-label={mobileOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
+                onClick={() => setMobileOpen((prev) => !prev)}
+                className="md:hidden p-2.5 text-[#101A17] dark:text-[#EDF4F1] glass-subtle rounded-xl cursor-pointer"
+              >
+                {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              </button>
+            )}
           </div>
         </div>
 
         {/* Mobile Glass Drawer */}
-        {mobileOpen && (
+        {showSchoolTabs && mobileOpen && (
           <div className="md:hidden border-t border-white/40 dark:border-white/10 bg-white/90 dark:bg-[#0B1714]/95 backdrop-blur-2xl px-5 py-4 space-y-1.5">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
@@ -216,34 +224,36 @@ export const Navbar: React.FC<NavbarProps> = ({
         )}
       </header>
 
-      {/* Mobile Floating Bottom Quick-Nav Bar */}
-      <nav
-        aria-label="شريط التنقل السريع للجوال"
-        className="md:hidden fixed bottom-3 inset-x-3 z-40 glass-modal rounded-2xl px-2 py-1.5 flex items-center justify-around no-print"
-      >
-        {NAV_ITEMS.slice(0, 4).map((item) => {
-          const Icon = item.icon;
-          const isActive =
-            route.view === item.key ||
-            (item.key === 'domains' && route.view === 'indicator') ||
-            (item.key === 'teacher' && route.view === 'teacher-portfolio');
-          return (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => handleNavClick(item.key)}
-              className={`flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 rounded-xl text-[10px] font-semibold transition-all cursor-pointer ${
-                isActive
-                  ? 'bg-[#0B5D44]/12 dark:bg-[#34D399]/15 text-[#0B5D44] dark:text-[#34D399]'
-                  : 'text-[#4B5D57] dark:text-[#9CB0A9]'
-              }`}
-            >
-              <Icon className="w-4 h-4" />
-              <span>{item.label}</span>
-            </button>
-          );
-        })}
-      </nav>
+      {/* Mobile Floating Bottom Quick-Nav Bar (ONLY inside a school portal) */}
+      {showSchoolTabs && (
+        <nav
+          aria-label="شريط التنقل السريع للجوال"
+          className="md:hidden fixed bottom-3 inset-x-3 z-40 glass-modal rounded-2xl px-2 py-1.5 flex items-center justify-around no-print"
+        >
+          {NAV_ITEMS.slice(0, 4).map((item) => {
+            const Icon = item.icon;
+            const isActive =
+              route.view === item.key ||
+              (item.key === 'domains' && route.view === 'indicator') ||
+              (item.key === 'teacher' && route.view === 'teacher-portfolio');
+            return (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => handleNavClick(item.key)}
+                className={`flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 rounded-xl text-[10px] font-semibold transition-all cursor-pointer ${
+                  isActive
+                    ? 'bg-[#0B5D44]/12 dark:bg-[#34D399]/15 text-[#0B5D44] dark:text-[#34D399]'
+                    : 'text-[#4B5D57] dark:text-[#9CB0A9]'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+      )}
     </>
   );
 };

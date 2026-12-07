@@ -26,74 +26,95 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAdmin }) => {
           </p>
         </div>
 
-        <div className="md:col-span-4 space-y-3">
-          <h3 className="text-xs font-bold text-[#101A17] dark:text-[#EDF4F1]">أقسام البوابة</h3>
-          <ul className="grid grid-cols-2 gap-y-2.5 text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
-            <li>
-              <button
-                type="button"
-                onClick={() => onNavigate({ view: 'home' })}
-                className="hover:text-[#0B5D44] dark:hover:text-[#34D399] transition-colors cursor-pointer"
-              >
-                الرئيسية
-              </button>
-            </li>
-            <li>
-              <button
-                type="button"
-                onClick={() => onNavigate({ view: 'domains' })}
-                className="hover:text-[#0B5D44] dark:hover:text-[#34D399] transition-colors cursor-pointer"
-              >
-                مجالات التقويم
-              </button>
-            </li>
-            <li>
-              <button
-                type="button"
-                onClick={() => onNavigate({ view: 'evidence' })}
-                className="hover:text-[#0B5D44] dark:hover:text-[#34D399] transition-colors cursor-pointer"
-              >
-                مكتبة الشواهد
-              </button>
-            </li>
-            <li>
-              <button
-                type="button"
-                onClick={() => onNavigate({ view: 'teacher' })}
-                className="hover:text-[#0B5D44] dark:hover:text-[#34D399] transition-colors cursor-pointer"
-              >
-                بوابة المعلم (السجل المدني)
-              </button>
-            </li>
-            <li>
-              <button
-                type="button"
-                onClick={() => onNavigate({ view: 'initiatives' })}
-                className="hover:text-[#0B5D44] dark:hover:text-[#34D399] transition-colors cursor-pointer"
-              >
-                المبادرات المدرسية
-              </button>
-            </li>
-            <li>
-              <button
-                type="button"
-                onClick={onOpenAdmin}
-                className="hover:text-[#0B5D44] dark:hover:text-[#34D399] transition-colors cursor-pointer"
-              >
-                صفحة مدير المدرسة
-              </button>
-            </li>
-          </ul>
-        </div>
+        {hasActiveSchool ? (
+          <>
+            <div className="md:col-span-4 space-y-3">
+              <h3 className="text-xs font-bold text-[#101A17] dark:text-[#EDF4F1]">أقسام البوابة</h3>
+              <ul className="grid grid-cols-2 gap-y-2.5 text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate({ view: 'home' })}
+                    className="hover:text-[#0B5D44] dark:hover:text-[#34D399] transition-colors cursor-pointer"
+                  >
+                    الرئيسية
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate({ view: 'domains' })}
+                    className="hover:text-[#0B5D44] dark:hover:text-[#34D399] transition-colors cursor-pointer"
+                  >
+                    مجالات التقويم
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate({ view: 'evidence' })}
+                    className="hover:text-[#0B5D44] dark:hover:text-[#34D399] transition-colors cursor-pointer"
+                  >
+                    مكتبة الشواهد
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate({ view: 'teacher' })}
+                    className="hover:text-[#0B5D44] dark:hover:text-[#34D399] transition-colors cursor-pointer"
+                  >
+                    بوابة المعلم (السجل المدني)
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate({ view: 'initiatives' })}
+                    className="hover:text-[#0B5D44] dark:hover:text-[#34D399] transition-colors cursor-pointer"
+                  >
+                    المبادرات المدرسية
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={onOpenAdmin}
+                    className="hover:text-[#0B5D44] dark:hover:text-[#34D399] transition-colors cursor-pointer"
+                  >
+                    صفحة مدير المدرسة
+                  </button>
+                </li>
+              </ul>
+            </div>
 
-        <div className="md:col-span-3 space-y-3">
-          <h3 className="text-xs font-bold text-[#101A17] dark:text-[#EDF4F1]">التواصل المؤسسي</h3>
-          <div className="space-y-1.5 text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
-            <p>{state.profile.educationDepartment}</p>
-            <p>{state.profile.location}</p>
-            <p className="font-mono">{state.profile.contactEmail}</p>
+            <div className="md:col-span-3 space-y-3">
+              <h3 className="text-xs font-bold text-[#101A17] dark:text-[#EDF4F1]">التواصل المؤسسي</h3>
+              <div className="space-y-1.5 text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
+                <p>{state.profile.educationDepartment}</p>
+                <p>{state.profile.location}</p>
+                <p className="font-mono">{state.profile.contactEmail}</p>
+              </div>
+            </div>
+          </>
+        ) : (
+          <div className="md:col-span-7 flex flex-col sm:flex-row sm:items-center sm:justify-end gap-3">
+            <button
+              type="button"
+              onClick={() => onNavigate({ view: 'create-school' })}
+              className="btn-glass-primary px-5 py-2.5 text-xs font-semibold rounded-xl cursor-pointer"
+            >
+              إنشاء بوابة مدرستك الجديدة
+            </button>
+            <button
+              type="button"
+              onClick={onOpenAdmin}
+              className="btn-glass-secondary px-5 py-2.5 text-xs font-semibold rounded-xl cursor-pointer"
+            >
+              دخول مدير المدرسة بالرقم الوزاري
+            </button>
           </div>
-        </div>
+        )}
       </div>
 
       <div className="border-t border-black/5 dark:border-white/8">

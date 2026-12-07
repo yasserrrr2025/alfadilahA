@@ -170,47 +170,49 @@ const PortalShell: React.FC = () => {
       />
 
       <main key={routeKey} className="flex-1 route-enter pb-16 md:pb-0">
-        {route.view === 'home' &&
-          (hasActiveSchool ? (
-            <HomeView onNavigate={navigate} />
-          ) : (
-            <PlatformLandingView onNavigate={navigate} onOpenAdmin={handleOpenAdmin} />
-          ))}
-        {route.view === 'domains' && (
-          <DomainsView selectedDomainId={route.domainId} onNavigate={navigate} />
+        {route.view === 'create-school' ? (
+          <CreateSchoolView onNavigate={navigate} />
+        ) : !hasActiveSchool ? (
+          <PlatformLandingView onNavigate={navigate} onOpenAdmin={handleOpenAdmin} />
+        ) : (
+          <>
+            {route.view === 'home' && <HomeView onNavigate={navigate} />}
+            {route.view === 'domains' && (
+              <DomainsView selectedDomainId={route.domainId} onNavigate={navigate} />
+            )}
+            {route.view === 'indicator' && (
+              <IndicatorDetailView
+                indicatorId={route.indicatorId}
+                onNavigate={navigate}
+                onRequestAdminLogin={() => {
+                  setPendingAdminNav(false);
+                  setLoginModalOpen(true);
+                }}
+              />
+            )}
+            {route.view === 'evidence' && <EvidenceLibraryView onNavigate={navigate} />}
+            {route.view === 'initiatives' && (
+              <InitiativesView selectedInitiativeId={route.initiativeId} onNavigate={navigate} />
+            )}
+            {route.view === 'reports' && <ReportsView onNavigate={navigate} />}
+            {route.view === 'teacher' && (
+              <TeacherPortalView
+                preselectInitiativeId={route.preselectInitiativeId}
+                onNavigate={navigate}
+                onOpenAdmin={handleOpenAdmin}
+              />
+            )}
+            {route.view === 'teacher-portfolio' && (
+              <TeacherPortfolioView teacherId={route.teacherId} onNavigate={navigate} />
+            )}
+            {route.view === 'admin' &&
+              (isAdmin ? (
+                <AdminDashboardView onNavigate={navigate} />
+              ) : (
+                <HomeView onNavigate={navigate} />
+              ))}
+          </>
         )}
-        {route.view === 'indicator' && (
-          <IndicatorDetailView
-            indicatorId={route.indicatorId}
-            onNavigate={navigate}
-            onRequestAdminLogin={() => {
-              setPendingAdminNav(false);
-              setLoginModalOpen(true);
-            }}
-          />
-        )}
-        {route.view === 'evidence' && <EvidenceLibraryView onNavigate={navigate} />}
-        {route.view === 'initiatives' && (
-          <InitiativesView selectedInitiativeId={route.initiativeId} onNavigate={navigate} />
-        )}
-        {route.view === 'reports' && <ReportsView onNavigate={navigate} />}
-        {route.view === 'teacher' && (
-          <TeacherPortalView
-            preselectInitiativeId={route.preselectInitiativeId}
-            onNavigate={navigate}
-            onOpenAdmin={handleOpenAdmin}
-          />
-        )}
-        {route.view === 'teacher-portfolio' && (
-          <TeacherPortfolioView teacherId={route.teacherId} onNavigate={navigate} />
-        )}
-        {route.view === 'create-school' && <CreateSchoolView onNavigate={navigate} />}
-        {route.view === 'admin' &&
-          (isAdmin ? (
-            <AdminDashboardView onNavigate={navigate} />
-          ) : (
-            <HomeView onNavigate={navigate} />
-          ))}
       </main>
 
       <Footer onNavigate={navigate} onOpenAdmin={handleOpenAdmin} />
