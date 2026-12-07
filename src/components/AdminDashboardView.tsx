@@ -735,6 +735,24 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           </button>
           <button
             type="button"
+            onClick={async () => {
+              const reviewerUrl = buildSchoolUrl(schoolId, '#/reviewer');
+              try {
+                await navigator.clipboard.writeText(reviewerUrl);
+                showNotice(
+                  'تم نسخ رابط فريق التقويم الخارجي (للعرض فقط — يعرض الشواهد المعتمدة فقط دون السجلات المدنية أو المسودات).'
+                );
+              } catch {
+                showNotice(`رابط فريق التقويم الخارجي: ${reviewerUrl}`);
+              }
+            }}
+            className="btn-glass-secondary inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-[#0D9488] dark:text-[#2DD4BF] rounded-xl cursor-pointer"
+          >
+            <Eye className="w-3.5 h-3.5" />
+            نسخ رابط فريق التقويم الخارجي
+          </button>
+          <button
+            type="button"
             onClick={() => onNavigate({ view: 'teacher' })}
             className="btn-glass-secondary inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] rounded-xl cursor-pointer"
           >
@@ -2312,7 +2330,13 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                             ) : (
                               <span className="inline-flex items-center gap-1">
                                 <Clock className="w-3.5 h-3.5" />
-                                قيد المراجعة
+                                {ev.revisionCount && ev.revisionCount > 0 ? (
+                                  <span className="px-2 py-0.5 rounded-full bg-[#1D4ED8]/12 dark:bg-[#38BDF8]/15 text-[#1D4ED8] dark:text-[#38BDF8] font-bold">
+                                    تم التعديل (#{ev.revisionCount}) — بانتظار المراجعة
+                                  </span>
+                                ) : (
+                                  'قيد المراجعة'
+                                )}
                               </span>
                             )}
                           </div>
@@ -2325,6 +2349,11 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                           {ev.reviewNote && (
                             <p className="text-xs text-amber-800 dark:text-amber-300 pt-1">
                               ملاحظتك المسجلة: {ev.reviewNote}
+                            </p>
+                          )}
+                          {ev.teacherRevisionNote && (
+                            <p className="text-xs font-semibold text-[#1D4ED8] dark:text-[#38BDF8] pt-1">
+                              رد المعلم بعد التعديل ({ev.revisedAt || 'حديثاً'}): {ev.teacherRevisionNote}
                             </p>
                           )}
                         </div>

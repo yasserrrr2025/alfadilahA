@@ -16,6 +16,7 @@ import { AdminLoginModal } from './components/AdminLoginModal';
 import { CommandPaletteModal } from './components/CommandPaletteModal';
 import { CreateSchoolView } from './components/CreateSchoolView';
 import { PlatformLandingView } from './components/PlatformLandingView';
+import { ReviewerPortalView } from './components/ReviewerPortalView';
 
 function parseHashRoute(hash: string): PortalRoute {
   const clean = hash.replace(/^#\/?/, '').trim();
@@ -36,6 +37,7 @@ function parseHashRoute(hash: string): PortalRoute {
     return { view: 'teacher-portfolio', teacherId: decodeURIComponent(parts[1]) };
   }
   if (parts[0] === 'create-school') return { view: 'create-school' };
+  if (parts[0] === 'reviewer') return { view: 'reviewer' };
   if (parts[0] === 'admin') return { view: 'admin' };
   return { view: 'home' };
 }
@@ -62,6 +64,8 @@ function serializeHashRoute(route: PortalRoute): string {
       return `#/teacher-portfolio/${encodeURIComponent(route.teacherId)}`;
     case 'create-school':
       return '#/create-school';
+    case 'reviewer':
+      return '#/reviewer';
     case 'admin':
       return '#/admin';
   }
@@ -130,7 +134,14 @@ const PortalShell: React.FC = () => {
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        if (!hasActiveSchool || isTeacherMode || route.view === 'create-school') return;
+        if (
+          !hasActiveSchool ||
+          isTeacherMode ||
+          route.view === 'create-school' ||
+          route.view === 'reviewer'
+        ) {
+          return;
+        }
         e.preventDefault();
         setCommandOpen((prev) => !prev);
       }
@@ -236,6 +247,7 @@ const PortalShell: React.FC = () => {
             {route.view === 'teacher-portfolio' && (
               <TeacherPortfolioView teacherId={route.teacherId} onNavigate={navigate} />
             )}
+            {route.view === 'reviewer' && <ReviewerPortalView />}
             {route.view === 'admin' &&
               (isAdmin ? (
                 <AdminDashboardView onNavigate={navigate} />

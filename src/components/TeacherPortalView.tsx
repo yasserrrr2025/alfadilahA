@@ -40,6 +40,7 @@ import { EvidencePreviewModal } from './EvidencePreviewModal';
 import { ConfirmActionModal } from './ConfirmActionModal';
 import { TeacherCertificateModal } from './TeacherCertificateModal';
 import { FloatingToast } from './FloatingToast';
+import { EvidenceRevisionModal } from './EvidenceRevisionModal';
 
 interface TeacherPortalViewProps {
   preselectInitiativeId?: string;
@@ -159,6 +160,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
 
   // Modals
   const [previewEvidence, setPreviewEvidence] = useState<EvidenceItem | null>(null);
+  const [revisionEvidence, setRevisionEvidence] = useState<EvidenceItem | null>(null);
   const [confirmDriveUpload, setConfirmDriveUpload] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<EvidenceItem | null>(null);
   const [showCertificate, setShowCertificate] = useState(false);
@@ -1473,13 +1475,25 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                     </p>
 
                     {ev.reviewNote && (
-                      <div className="p-3 rounded-xl glass-subtle text-xs space-y-0.5">
-                        <p className="font-bold text-[#0D9488] dark:text-[#2DD4BF]">
-                          ملاحظة مدير المدرسة {ev.reviewedAt ? `(${ev.reviewedAt})` : ''}:
-                        </p>
-                        <p className="text-[#0F172A] dark:text-[#F1F5F9] leading-relaxed">
-                          {ev.reviewNote}
-                        </p>
+                      <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs space-y-2">
+                        <div className="space-y-0.5">
+                          <p className="font-bold text-amber-800 dark:text-amber-300">
+                            ملاحظة مدير المدرسة {ev.reviewedAt ? `(${ev.reviewedAt})` : ''}:
+                          </p>
+                          <p className="text-[#0F172A] dark:text-[#F1F5F9] leading-relaxed">
+                            {ev.reviewNote}
+                          </p>
+                        </div>
+                        {getEvidenceReviewStatus(ev) === 'يحتاج تحسين' && (
+                          <button
+                            type="button"
+                            onClick={() => setRevisionEvidence(ev)}
+                            className="btn-glass-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-[11px] font-semibold rounded-xl cursor-pointer"
+                          >
+                            <Upload className="w-3.5 h-3.5" />
+                            تعديل الشاهد وإعادة إرساله للاعتماد
+                          </button>
+                        )}
                       </div>
                     )}
 
@@ -1576,6 +1590,12 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
           setDeleteTarget(null);
         }}
         onCancel={() => setDeleteTarget(null)}
+      />
+
+      <EvidenceRevisionModal
+        evidence={revisionEvidence}
+        onClose={() => setRevisionEvidence(null)}
+        onSuccess={(msg) => setFeedback({ kind: 'success', text: msg })}
       />
     </div>
   );

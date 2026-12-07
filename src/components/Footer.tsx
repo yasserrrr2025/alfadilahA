@@ -10,9 +10,14 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ routeView, onNavigate, onOpenAdmin }) => {
   const { state, hasActiveSchool, isAdmin, loggedInTeacher } = usePortal();
+  const isReviewerMode = hasActiveSchool && routeView === 'reviewer';
   const isTeacherMode =
-    !isAdmin && hasActiveSchool && (routeView === 'teacher' || Boolean(loggedInTeacher));
-  const showSchoolDirectory = hasActiveSchool && routeView !== 'create-school' && !isTeacherMode;
+    !isAdmin &&
+    !isReviewerMode &&
+    hasActiveSchool &&
+    (routeView === 'teacher' || Boolean(loggedInTeacher));
+  const showSchoolDirectory =
+    hasActiveSchool && routeView !== 'create-school' && !isTeacherMode && !isReviewerMode;
 
   return (
     <footer className="mt-8 border-t border-white/60 dark:border-white/10 bg-white/55 dark:bg-[#081020]/65 backdrop-blur-xl no-print">
@@ -105,6 +110,10 @@ export const Footer: React.FC<FooterProps> = ({ routeView, onNavigate, onOpenAdm
               </div>
             </div>
           </>
+        ) : isReviewerMode ? (
+          <div className="md:col-span-7 flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2 text-xs text-[#475569] dark:text-[#94A3B8]">
+            <span>بوابة فريق التقويم الخارجي (للعرض فقط) — {state.profile.schoolName}</span>
+          </div>
         ) : isTeacherMode ? (
           <div className="md:col-span-7 flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2 text-xs text-[#475569] dark:text-[#94A3B8]">
             <span>بوابة المعلم الخاصة — {state.profile.schoolName}</span>

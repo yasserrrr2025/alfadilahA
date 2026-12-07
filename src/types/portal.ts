@@ -42,6 +42,9 @@ export interface EvidenceItem {
   reviewStatus?: ReviewStatus;
   reviewNote?: string;
   reviewedAt?: string;
+  revisionCount?: number;
+  revisedAt?: string;
+  teacherRevisionNote?: string;
   fileName: string;
   fileType: 'PDF' | 'DOCX' | 'XLSX' | 'PPTX' | 'IMG';
   fileSize: string;
@@ -194,4 +197,5 @@ export type PortalRoute =
   | { view: 'teacher'; preselectInitiativeId?: string }
   | { view: 'teacher-portfolio'; teacherId: string }
   | { view: 'create-school' }
+  | { view: 'reviewer' }
   | { view: 'admin' };

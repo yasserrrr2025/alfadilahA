@@ -51,13 +51,15 @@ export const Navbar: React.FC<NavbarProps> = ({
   } = usePortal();
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const isReviewerMode = hasActiveSchool && route.view === 'reviewer';
   const isTeacherMode =
     !isAdmin &&
+    !isReviewerMode &&
     hasActiveSchool &&
     (route.view === 'teacher' || Boolean(loggedInTeacher));
 
   const showSchoolTabs =
-    hasActiveSchool && route.view !== 'create-school' && !isTeacherMode;
+    hasActiveSchool && route.view !== 'create-school' && !isTeacherMode && !isReviewerMode;
 
   const handleNavClick = (view: PortalRoute['view']) => {
     setMobileOpen(false);
@@ -206,7 +208,12 @@ export const Navbar: React.FC<NavbarProps> = ({
               )}
             </button>
 
-            {isTeacherMode ? (
+            {isReviewerMode ? (
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl glass-subtle text-xs font-bold text-[#1D4ED8] dark:text-[#38BDF8]">
+                <ShieldCheck className="w-3.5 h-3.5" />
+                وضع فريق التقويم (للعرض فقط)
+              </span>
+            ) : isTeacherMode ? (
               loggedInTeacher ? (
                 <div className="flex items-center gap-2">
                   <button
