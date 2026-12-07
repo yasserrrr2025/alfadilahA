@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import QRCode from 'qrcode';
 import { Award, Check, Copy, Printer, X } from 'lucide-react';
 import { TeacherStats, usePortal } from '../context/PortalContext';
+import { buildSchoolUrl } from '../services/schoolCloudSync';
 
 interface TeacherCertificateModalProps {
   stats: TeacherStats | null;
@@ -12,12 +14,12 @@ export const TeacherCertificateModal: React.FC<TeacherCertificateModalProps> = (
   stats,
   onClose,
 }) => {
-  const { state, initiativesWithMeta } = usePortal();
+  const { state, schoolId, initiativesWithMeta } = usePortal();
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [copied, setCopied] = useState(false);
 
   const portfolioUrl = stats
-    ? `${window.location.origin}${window.location.pathname}#/teacher-portfolio/${encodeURIComponent(stats.teacher.id)}`
+    ? buildSchoolUrl(schoolId, `#/teacher-portfolio/${encodeURIComponent(stats.teacher.id)}`)
     : '';
 
   useEffect(() => {
@@ -92,7 +94,7 @@ export const TeacherCertificateModal: React.FC<TeacherCertificateModalProps> = (
     }
   };
 
-  return (
+  return createPortal(
     <div
       className="certificate-modal-root fixed inset-0 z-50 bg-[#050A18]/70 backdrop-blur-md flex items-center justify-center p-4 md:p-6 overflow-y-auto"
       role="dialog"
@@ -166,6 +168,7 @@ export const TeacherCertificateModal: React.FC<TeacherCertificateModalProps> = (
                 <div className="text-center sm:text-right space-y-1">
                   <p className="text-xs font-semibold text-[#475569]">
                     المملكة العربية السعودية · {state.profile.educationDepartment}
+                    {state.profile.ministryCode ? ` · الرقم الوزاري: ${state.profile.ministryCode}` : ''}
                   </p>
                   <p className="font-editorial text-lg font-bold text-[#1D4ED8]">
                     {state.profile.schoolName}
@@ -174,9 +177,19 @@ export const TeacherCertificateModal: React.FC<TeacherCertificateModalProps> = (
                 </div>
 
                 <div className="flex flex-col items-center">
-                  <div className="w-12 h-12 rounded-2xl bg-[#1D4ED8]/10 border border-[#1D4ED8]/25 flex items-center justify-center text-[#1D4ED8]">
-                    <Award className="w-6 h-6" />
-                  </div>
+                  {state.profile.logoDataUrl ? (
+                    <div className="w-16 h-16 rounded-2xl bg-white border border-[#1D4ED8]/20 p-1.5 flex items-center justify-center shadow-xs">
+                      <img
+                        src={state.profile.logoDataUrl}
+                        alt={`شعار ${state.profile.schoolName}`}
+                        className="w-full h-full object-contain"
+                      />
+                    </div>
+                  ) : (
+                    <div className="w-12 h-12 rounded-2xl bg-[#1D4ED8]/10 border border-[#1D4ED8]/25 flex items-center justify-center text-[#1D4ED8]">
+                      <Award className="w-6 h-6" />
+                    </div>
+                  )}
                   <span className="text-[11px] font-semibold text-[#0D9488] mt-1.5">
                     بوابة بصمة إنجاز
                   </span>
@@ -301,6 +314,7 @@ export const TeacherCertificateModal: React.FC<TeacherCertificateModalProps> = (
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

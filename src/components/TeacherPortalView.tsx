@@ -579,7 +579,36 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
 
   return (
     <div className="pb-20 space-y-10">
-      {/* Header Banner */}
+      {/* Auto-Unlocked Appreciation Certificate Celebration Banner */}
+      {(teacherStats?.approvedEvidencesCount || 0) >= 1 && (
+        <section className="max-w-7xl mx-auto px-5 sm:px-8 -mt-4">
+          <div className="rounded-2xl bg-gradient-to-l from-[#1D4ED8] via-[#1E40AF] to-[#0D9488] text-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg">
+            <div className="flex items-start gap-3.5">
+              <span className="w-11 h-11 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">
+                <Award className="w-6 h-6 text-[#5EEAD4]" />
+              </span>
+              <div className="space-y-1">
+                <p className="font-editorial text-base sm:text-lg font-bold">
+                  تهانينا أ. {loggedInTeacher.name}! شهادة الشكر والتقدير جاهزة الآن
+                </p>
+                <p className="text-xs text-white/85 leading-relaxed">
+                  تم اعتماد ({teacherStats?.approvedEvidencesCount}) شاهد لك من قِبل مدير{' '}
+                  {state.profile.schoolName}. يمكنك استعراض وطباعة شهادة الشكر الرسمية المزوّدة
+                  بباركود التحقق الرقمي.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowCertificate(true)}
+              className="px-5 py-2.5 text-xs font-bold bg-white text-[#1D4ED8] hover:bg-white/95 rounded-xl inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer shadow-sm"
+            >
+              <Award className="w-4 h-4" />
+              عرض وطباعة الشهادة الآن
+            </button>
+          </div>
+        </section>
+      )}
       <section className="max-w-7xl mx-auto px-5 sm:px-8 pt-8">
         <div className="glass-panel rounded-3xl p-7 md:p-8 space-y-6">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
@@ -615,14 +644,24 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                 <Award className="w-4 h-4" />
                 صفحة إنجازي
               </button>
-              <button
-                type="button"
-                onClick={() => setShowCertificate(true)}
-                className="btn-glass-secondary inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-[#0D9488] dark:text-[#2DD4BF] rounded-xl cursor-pointer whitespace-nowrap"
-              >
-                <Award className="w-4 h-4" />
-                شهادة الشكر (PDF)
-              </button>
+              {(teacherStats?.approvedEvidencesCount || 0) >= 1 ? (
+                <button
+                  type="button"
+                  onClick={() => setShowCertificate(true)}
+                  className="btn-glass-gold inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-xl cursor-pointer whitespace-nowrap"
+                >
+                  <Award className="w-4 h-4" />
+                  شهادة الشكر المعتمدة (PDF)
+                </button>
+              ) : (
+                <span
+                  title="تُفتح شهادة الشكر تلقائياً فور اعتماد أول شاهد لك من مدير المدرسة"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-[11px] font-medium rounded-xl glass-subtle text-[#475569] dark:text-[#94A3B8] whitespace-nowrap"
+                >
+                  <Award className="w-3.5 h-3.5 opacity-60" />
+                  الشهادة تُفتح بعد اعتماد أول شاهد
+                </span>
+              )}
               <button
                 type="button"
                 onClick={handleCopyPortfolioLink}

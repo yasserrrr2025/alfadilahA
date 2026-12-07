@@ -25,11 +25,13 @@ import {
   FilePlus2,
   FileSpreadsheet,
   FolderPlus,
+  ImagePlus,
   Lightbulb,
   Link2,
   LogOut,
   MessageSquare,
   Printer,
+  QrCode,
   RefreshCw,
   RotateCcw,
   Save,
@@ -79,6 +81,8 @@ import { ConfirmActionModal } from './ConfirmActionModal';
 import { EvidencePreviewModal } from './EvidencePreviewModal';
 import { TeacherCertificateModal } from './TeacherCertificateModal';
 import { FloatingToast } from './FloatingToast';
+import { SchoolQrShareModal } from './SchoolQrShareModal';
+import { SchoolAccreditationDossierModal } from './SchoolAccreditationDossierModal';
 
 interface AdminDashboardViewProps {
   onNavigate: (route: PortalRoute) => void;
@@ -144,6 +148,40 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
   const [copiedLink, setCopiedLink] = useState(false);
   const [schoolSlugDraft, setSchoolSlugDraft] = useState(schoolId);
   const [editingSchoolSlug, setEditingSchoolSlug] = useState(false);
+  const [qrShareOpen, setQrShareOpen] = useState(false);
+  const [dossierOpen, setDossierOpen] = useState(false);
+  const logoInputRef = useRef<HTMLInputElement | null>(null);
+
+  const handleUploadSchoolLogo = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      showNotice('يرجى اختيار ملف صورة صالح (PNG / JPG / WebP).', 'err');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 220;
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL('image/png', 0.9);
+        updateSchoolProfile({ logoDataUrl: dataUrl });
+        showNotice('تم تحديث شعار المدرسة بنجاح! سيظهر الآن في رأس البوابة والتقارير والشهادات.');
+      };
+      img.src = String(reader.result || '');
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
 
   useEffect(() => {
     setSchoolSlugDraft(schoolId);
@@ -689,6 +727,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
+            onClick={() => setDossierOpen(true)}
+            className="btn-glass-primary inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold rounded-xl cursor-pointer"
+          >
+            <Printer className="w-3.5 h-3.5" />
+            ملف الاعتماد الشامل (A4)
+          </button>
+          <button
+            type="button"
             onClick={() => onNavigate({ view: 'teacher' })}
             className="btn-glass-secondary inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] rounded-xl cursor-pointer"
           >
@@ -899,6 +945,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
             >
               {copiedLink ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
               {copiedLink ? 'تم نسخ الرابط' : 'نسخ رابط المدرسة'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setQrShareOpen(true)}
+              className="btn-glass-gold inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold rounded-xl whitespace-nowrap cursor-pointer"
+            >
+              <QrCode className="w-3.5 h-3.5" />
+              بطاقة QR وواتساب
             </button>
             <button
               type="button"
@@ -2629,8 +2683,62 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
             className="lg:col-span-7 glass-panel rounded-2xl p-6 space-y-5"
           >
             <h2 className="text-base font-semibold text-[#0F172A] dark:text-[#F1F5F9] pb-3 border-b border-[#DCE6F4] dark:border-[#1E293B]">
-              تحديث بيانات المدرسة وكلمة المدير
+              تحديث بيانات المدرسة والشعار وكلمة المدير
             </h2>
+
+            {/* Custom School Logo Upload */}
+            <div className="p-4 rounded-2xl glass-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-center gap-3.5">
+                <div className="w-16 h-16 rounded-2xl bg-white dark:bg-[#0F172A] border border-black/10 dark:border-white/15 flex items-center justify-center overflow-hidden shrink-0">
+                  {state.profile.logoDataUrl ? (
+                    <img
+                      src={state.profile.logoDataUrl}
+                      alt={`شعار ${state.profile.schoolName}`}
+                      className="w-full h-full object-contain p-1"
+                    />
+                  ) : (
+                    <ImagePlus className="w-6 h-6 text-[#475569]/60" />
+                  )}
+                </div>
+                <div className="space-y-1">
+                  <p className="text-xs font-bold text-[#0F172A] dark:text-[#F1F5F9]">
+                    شعار المدرسة الرسمي (هوية المدرسة)
+                  </p>
+                  <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
+                    يظهر تلقائياً في رأس البوابة، وتقارير الشواهد المطبوعة، وملف الاعتماد، وشهادات الشكر.
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <input
+                  ref={logoInputRef}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  onChange={handleUploadSchoolLogo}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => logoInputRef.current?.click()}
+                  className="btn-glass-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl cursor-pointer whitespace-nowrap"
+                >
+                  <ImagePlus className="w-3.5 h-3.5" />
+                  {state.profile.logoDataUrl ? 'تغيير الشعار' : 'رفع شعار المدرسة'}
+                </button>
+                {state.profile.logoDataUrl && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      updateSchoolProfile({ logoDataUrl: '' });
+                      showNotice('تمت إزالة شعار المدرسة المخصص.');
+                    }}
+                    className="btn-glass-secondary px-3 py-2 text-xs font-semibold text-red-600 dark:text-red-400 rounded-xl cursor-pointer"
+                  >
+                    إزالة
+                  </button>
+                )}
+              </div>
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <label className="block text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
@@ -2796,6 +2904,13 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
       <TeacherCertificateModal
         stats={certificateTeacherStats}
         onClose={() => setCertificateTeacherStats(null)}
+      />
+
+      <SchoolQrShareModal open={qrShareOpen} onClose={() => setQrShareOpen(false)} />
+
+      <SchoolAccreditationDossierModal
+        open={dossierOpen}
+        onClose={() => setDossierOpen(false)}
       />
     </div>
   );

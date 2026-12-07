@@ -140,6 +140,7 @@ export interface AcademicBenchmarkMetric {
 export interface SchoolProfile {
   schoolName: string;
   ministryCode?: string;
+  logoDataUrl?: string;
   stageLabel: string;
   educationDepartment: string;
   sector: string;

@@ -411,7 +411,7 @@
     break-inside: avoid;
   }
 
-  body.printing-certificate main {
+  body.printing-certificate #root {
     display: none !important;
   }
   body.printing-certificate .certificate-modal-root {
@@ -465,5 +465,58 @@
   }
   body.printing-evidence .print-only-block {
     display: flex !important;
+  }
+
+  body.printing-qr-poster #root {
+    display: none !important;
+  }
+  body.printing-qr-poster .qr-poster-modal-root {
+    position: static !important;
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+    padding: 0 !important;
+    display: block !important;
+  }
+  body.printing-qr-poster .qr-poster-modal-card {
+    max-width: 560px !important;
+    margin: 0 auto !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+  }
+  body.printing-qr-poster #printable-qr-poster {
+    box-shadow: none !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body.printing-dossier #root {
+    display: none !important;
+  }
+  body.printing-dossier .dossier-modal-root {
+    position: static !important;
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+    padding: 0 !important;
+    display: block !important;
+    overflow: visible !important;
+  }
+  body.printing-dossier .dossier-modal-card {
+    max-width: none !important;
+    width: 100% !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+  }
+  body.printing-dossier #printable-dossier-sheet {
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #0F172A !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 }

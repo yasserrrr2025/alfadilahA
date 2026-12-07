@@ -98,32 +98,40 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={handleLogoClick}
             className="flex items-center gap-3 text-[#0F172A] dark:text-[#F1F5F9] whitespace-nowrap shrink-0 cursor-pointer group"
           >
-            <span className="w-9 h-9 rounded-xl glass-subtle flex items-center justify-center group-hover:scale-[1.05] group-hover:border-[#1D4ED8]/30 transition-all">
-              <svg
-                width="22"
-                height="22"
-                viewBox="0 0 32 32"
-                fill="none"
-                aria-hidden="true"
-                className="shrink-0"
-              >
-                <path
-                  d="M16 4L27 16L16 28L5 16L16 4Z"
-                  stroke="currentColor"
-                  className="text-[#1D4ED8] dark:text-[#38BDF8]"
-                  strokeWidth="2"
-                  fill="currentColor"
-                  fillOpacity="0.14"
+            <span className="w-9 h-9 rounded-xl glass-subtle flex items-center justify-center overflow-hidden group-hover:scale-[1.05] group-hover:border-[#1D4ED8]/30 transition-all">
+              {hasActiveSchool && route.view !== 'create-school' && state.profile.logoDataUrl ? (
+                <img
+                  src={state.profile.logoDataUrl}
+                  alt={`شعار ${state.profile.schoolName}`}
+                  className="w-full h-full object-contain p-0.5"
                 />
-                <path
-                  d="M16 10L21.5 16L16 22L10.5 16L16 10Z"
-                  stroke="#0D9488"
-                  strokeWidth="1.6"
-                  fill="#0D9488"
-                  fillOpacity="0.22"
-                />
-                <circle cx="16" cy="16" r="2.2" fill="#0D9488" />
-              </svg>
+              ) : (
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 32 32"
+                  fill="none"
+                  aria-hidden="true"
+                  className="shrink-0"
+                >
+                  <path
+                    d="M16 4L27 16L16 28L5 16L16 4Z"
+                    stroke="currentColor"
+                    className="text-[#1D4ED8] dark:text-[#38BDF8]"
+                    strokeWidth="2"
+                    fill="currentColor"
+                    fillOpacity="0.14"
+                  />
+                  <path
+                    d="M16 10L21.5 16L16 22L10.5 16L16 10Z"
+                    stroke="#0D9488"
+                    strokeWidth="1.6"
+                    fill="#0D9488"
+                    fillOpacity="0.22"
+                  />
+                  <circle cx="16" cy="16" r="2.2" fill="#0D9488" />
+                </svg>
+              )}
             </span>
             <div className="text-right">
               <span className="block font-editorial text-lg md:text-[21px] font-bold tracking-tight leading-tight group-hover:text-[#1D4ED8] dark:group-hover:text-[#38BDF8] transition-colors">

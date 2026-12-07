@@ -241,17 +241,28 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
         >
           {/* Official School Report Header Banner */}
           <div className="rounded-2xl bg-gradient-to-l from-[#1D4ED8] to-[#0F2A6B] text-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 print-break-inside-avoid">
-            <div className="space-y-1">
-              <p className="text-[11px] text-[#2DD4BF] font-semibold">
-                {state.profile.educationDepartment}
-                {state.profile.ministryCode ? ` · الرقم الوزاري: ${state.profile.ministryCode}` : ''}
-              </p>
-              <p className="font-editorial text-lg sm:text-xl font-bold">
-                {state.profile.schoolName}
-              </p>
-              <p className="text-xs text-white/85">
-                {state.profile.stageLabel} · العام الدراسي {state.profile.academicYear}
-              </p>
+            <div className="flex items-center gap-3.5">
+              {state.profile.logoDataUrl && (
+                <div className="w-14 h-14 rounded-2xl bg-white p-1.5 flex items-center justify-center shrink-0 shadow-sm">
+                  <img
+                    src={state.profile.logoDataUrl}
+                    alt={`شعار ${state.profile.schoolName}`}
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+              )}
+              <div className="space-y-1">
+                <p className="text-[11px] text-[#2DD4BF] font-semibold">
+                  {state.profile.educationDepartment}
+                  {state.profile.ministryCode ? ` · الرقم الوزاري: ${state.profile.ministryCode}` : ''}
+                </p>
+                <p className="font-editorial text-lg sm:text-xl font-bold">
+                  {state.profile.schoolName}
+                </p>
+                <p className="text-xs text-white/85">
+                  {state.profile.stageLabel} · العام الدراسي {state.profile.academicYear}
+                </p>
+              </div>
             </div>
             <div className="flex flex-col items-start sm:items-end gap-1.5 shrink-0">
               <span className="px-3 py-1 rounded-full bg-white/15 text-[11px] font-bold text-[#2DD4BF]">
