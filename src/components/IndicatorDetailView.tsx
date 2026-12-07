@@ -106,7 +106,7 @@ export const IndicatorDetailView: React.FC<IndicatorDetailViewProps> = ({
         <button
           type="button"
           onClick={() => onNavigate({ view: 'domains' })}
-          className="px-4 py-2 text-sm bg-[#0A4A36] text-white rounded-md cursor-pointer"
+          className="px-4 py-2 text-sm bg-[#1D4ED8] text-white rounded-md cursor-pointer"
         >
           العودة إلى مجالات التقويم
         </button>
@@ -198,11 +198,11 @@ export const IndicatorDetailView: React.FC<IndicatorDetailViewProps> = ({
   return (
     <div className="max-w-[1380px] mx-auto px-5 md:px-10 py-10 space-y-10 pb-20">
       <div className="flex flex-wrap items-center justify-between gap-4 no-print">
-        <nav aria-label="مسار التنقل" className="flex flex-wrap items-center gap-2 text-xs text-[#525856] dark:text-[#9CA8A3]">
+        <nav aria-label="مسار التنقل" className="flex flex-wrap items-center gap-2 text-xs text-[#475569] dark:text-[#94A3B8]">
           <button
             type="button"
             onClick={() => onNavigate({ view: 'home' })}
-            className="hover:text-[#0A4A36] dark:hover:text-[#34D399] cursor-pointer"
+            className="hover:text-[#1D4ED8] dark:hover:text-[#38BDF8] cursor-pointer"
           >
             الرئيسية
           </button>
@@ -210,12 +210,12 @@ export const IndicatorDetailView: React.FC<IndicatorDetailViewProps> = ({
           <button
             type="button"
             onClick={() => onNavigate({ view: 'domains', domainId: indicator.domainId })}
-            className="hover:text-[#0A4A36] dark:hover:text-[#34D399] cursor-pointer"
+            className="hover:text-[#1D4ED8] dark:hover:text-[#38BDF8] cursor-pointer"
           >
             {indicator.domainName}
           </button>
           <span aria-hidden="true">/</span>
-          <span className="text-[#141716] dark:text-[#F1F5F3] font-mono tabular-nums">
+          <span className="text-[#0F172A] dark:text-[#F1F5F9] font-mono tabular-nums">
             مؤشر {indicator.code}
           </span>
         </nav>
@@ -223,7 +223,7 @@ export const IndicatorDetailView: React.FC<IndicatorDetailViewProps> = ({
         <button
           type="button"
           onClick={() => window.print()}
-          className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium bg-white dark:bg-[#121A18] border border-[#E3E1D8] dark:border-[#1E2B27] text-[#141716] dark:text-[#F1F5F3] rounded-md hover:bg-[#F0EFEA] dark:hover:bg-[#17211E] transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium bg-white dark:bg-[#0F172A] border border-[#DCE6F4] dark:border-[#1E293B] text-[#0F172A] dark:text-[#F1F5F9] rounded-md hover:bg-[#EFF4FB] dark:hover:bg-[#1E293B] transition-colors cursor-pointer"
         >
           <Printer className="w-3.5 h-3.5" />
           طباعة ملف المؤشر
@@ -232,10 +232,10 @@ export const IndicatorDetailView: React.FC<IndicatorDetailViewProps> = ({
 
       {/* Official Indicator Card */}
       <section className="glass-panel rounded-3xl p-6 md:p-9 space-y-6">
-        <div className="flex flex-wrap items-start justify-between gap-6 pb-6 border-b border-[#E3E1D8] dark:border-[#1E2B27]">
+        <div className="flex flex-wrap items-start justify-between gap-6 pb-6 border-b border-[#DCE6F4] dark:border-[#1E293B]">
           <div className="space-y-3 max-w-3xl">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#525856] dark:text-[#9CA8A3]">
-              <span className="font-mono font-semibold text-[#A67C2E] tabular-nums">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#475569] dark:text-[#94A3B8]">
+              <span className="font-mono font-semibold text-[#0D9488] tabular-nums">
                 مؤشر رقم {indicator.code}
               </span>
               <span aria-hidden="true">·</span>
@@ -243,19 +243,19 @@ export const IndicatorDetailView: React.FC<IndicatorDetailViewProps> = ({
               <span aria-hidden="true">·</span>
               <span>معيار {indicator.standardName}</span>
             </div>
-            <h1 className="font-editorial text-2xl sm:text-3xl md:text-4xl font-bold text-[#141716] dark:text-[#F1F5F3] leading-snug">
+            <h1 className="font-editorial text-2xl sm:text-3xl md:text-4xl font-bold text-[#0F172A] dark:text-[#F1F5F9] leading-snug">
               {indicator.officialText}
             </h1>
-            <p className="text-sm text-[#525856] dark:text-[#9CA8A3] leading-relaxed">
+            <p className="text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed">
               {indicator.criteriaDescription}
             </p>
           </div>
 
           <div className="glass-subtle rounded-2xl p-5 min-w-[220px] space-y-3 shrink-0">
             <div className="flex items-center justify-between gap-4">
-              <span className="text-xs text-[#525856] dark:text-[#9CA8A3]">حالة الاستيفاء</span>
+              <span className="text-xs text-[#475569] dark:text-[#94A3B8]">حالة الاستيفاء</span>
               {indicator.isComplete ? (
-                <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#0E6B4B] dark:text-[#34D399]">
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D4ED8] dark:text-[#38BDF8]">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   مكتمل
                 </span>
@@ -267,29 +267,29 @@ export const IndicatorDetailView: React.FC<IndicatorDetailViewProps> = ({
               )}
             </div>
             <div className="flex items-center justify-between gap-4">
-              <span className="text-xs text-[#525856] dark:text-[#9CA8A3]">الشواهد المنشورة</span>
-              <span className="font-mono text-lg font-bold text-[#0A4A36] dark:text-[#34D399] tabular-nums">
+              <span className="text-xs text-[#475569] dark:text-[#94A3B8]">الشواهد المنشورة</span>
+              <span className="font-mono text-lg font-bold text-[#1D4ED8] dark:text-[#38BDF8] tabular-nums">
                 {indicator.publishedCount}
               </span>
             </div>
-            <div className="flex items-center justify-between gap-4 pt-2 border-t border-[#E3E1D8] dark:border-[#1E2B27] text-xs text-[#525856] dark:text-[#9CA8A3]">
+            <div className="flex items-center justify-between gap-4 pt-2 border-t border-[#DCE6F4] dark:border-[#1E293B] text-xs text-[#475569] dark:text-[#94A3B8]">
               <span>آخر تحديث</span>
               <span className="font-mono tabular-nums">{indicator.lastUpdated}</span>
             </div>
           </div>
         </div>
 
-        <p className="text-xs text-[#525856] dark:text-[#9CA8A3]">
+        <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
           تُحدّث حالة استيفاء المؤشر تلقائياً بمجرد رفع أول شاهد موثق من قبل المدير أو أحد المعلمين عبر بوابة المعلم.
         </p>
       </section>
 
       {/* Evidences Section */}
       <section className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#E3E1D8] dark:border-[#1E2B27]">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#DCE6F4] dark:border-[#1E293B]">
           <div className="space-y-1">
-            <p className="text-xs font-medium text-[#A67C2E]">الأدلة والوثائق التوثيقية</p>
-            <h2 className="font-editorial text-2xl md:text-3xl font-bold text-[#141716] dark:text-[#F1F5F3]">
+            <p className="text-xs font-medium text-[#0D9488]">الأدلة والوثائق التوثيقية</p>
+            <h2 className="font-editorial text-2xl md:text-3xl font-bold text-[#0F172A] dark:text-[#F1F5F9]">
               شواهد تحقق المؤشر ({visibleEvidences.length})
             </h2>
           </div>
@@ -298,7 +298,7 @@ export const IndicatorDetailView: React.FC<IndicatorDetailViewProps> = ({
             <button
               type="button"
               onClick={() => onNavigate({ view: 'teacher' })}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium bg-white dark:bg-[#121A18] border border-[#E3E1D8] dark:border-[#1E2B27] text-[#141716] dark:text-[#F1F5F3] rounded-md hover:border-[#0A4A36] dark:hover:border-[#34D399] transition-colors whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium bg-white dark:bg-[#0F172A] border border-[#DCE6F4] dark:border-[#1E293B] text-[#0F172A] dark:text-[#F1F5F9] rounded-md hover:border-[#1D4ED8] dark:hover:border-[#38BDF8] transition-colors whitespace-nowrap cursor-pointer"
             >
               رفع كمعلم (بالسجل المدني)
             </button>
@@ -320,14 +320,14 @@ export const IndicatorDetailView: React.FC<IndicatorDetailViewProps> = ({
         {isAdmin && showAddEvidence && (
           <form
             onSubmit={handleAddEvidenceSubmit}
-            className="bg-white dark:bg-[#121A18] border border-[#0A4A36]/40 dark:border-[#34D399]/40 rounded-lg p-6 space-y-5 no-print"
+            className="bg-white dark:bg-[#0F172A] border border-[#1D4ED8]/40 dark:border-[#38BDF8]/40 rounded-lg p-6 space-y-5 no-print"
           >
-            <h3 className="text-base font-semibold text-[#141716] dark:text-[#F1F5F3]">
+            <h3 className="text-base font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
               توثيق شاهد جديد للمؤشر ({indicator.code})
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="md:col-span-2 space-y-1.5">
-                <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
+                <label className="block text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                   عنوان الشاهد *
                 </label>
                 <input
@@ -340,7 +340,7 @@ export const IndicatorDetailView: React.FC<IndicatorDetailViewProps> = ({
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
+                <label className="block text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                   نوع الشاهد
                 </label>
                 <select
@@ -356,7 +356,7 @@ export const IndicatorDetailView: React.FC<IndicatorDetailViewProps> = ({
                 </select>
               </div>
               <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
+                <label className="block text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                   المعلم المنفذ
                 </label>
                 {state.teachers.length > 0 ? (
@@ -383,7 +383,7 @@ export const IndicatorDetailView: React.FC<IndicatorDetailViewProps> = ({
                 )}
               </div>
               <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
+                <label className="block text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                   البرنامج / المبادرة
                 </label>
                 <input
@@ -395,7 +395,7 @@ export const IndicatorDetailView: React.FC<IndicatorDetailViewProps> = ({
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
+                <label className="block text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                   الجهة المنفذة
                 </label>
                 <input
@@ -407,7 +407,7 @@ export const IndicatorDetailView: React.FC<IndicatorDetailViewProps> = ({
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
+                <label className="block text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                   تاريخ التنفيذ
                 </label>
                 <input
@@ -418,22 +418,22 @@ export const IndicatorDetailView: React.FC<IndicatorDetailViewProps> = ({
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
+                <label className="block text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                   إرفاق ملف (يرفع إلى Google Drive عند الربط)
                 </label>
-                <label className="flex items-center justify-center gap-2 px-3.5 py-2 text-xs font-medium bg-[#F8F8F5] dark:bg-[#0F1614] border border-dashed border-[#0A4A36]/50 dark:border-[#34D399]/50 rounded-md cursor-pointer hover:bg-[#F0EFEA] dark:hover:bg-[#17211E]">
-                  <UploadCloud className="w-4 h-4 text-[#0A4A36] dark:text-[#34D399]" />
+                <label className="flex items-center justify-center gap-2 px-3.5 py-2 text-xs font-medium bg-[#F8FAFC] dark:bg-[#0F172A] border border-dashed border-[#1D4ED8]/50 dark:border-[#38BDF8]/50 rounded-md cursor-pointer hover:bg-[#EFF4FB] dark:hover:bg-[#1E293B]">
+                  <UploadCloud className="w-4 h-4 text-[#1D4ED8] dark:text-[#38BDF8]" />
                   <span>{uploadingDrive ? 'جاري الرفع إلى Drive...' : evFileName || 'اختر ملف الشاهد (PDF / صورة / مستند)'}</span>
                   <input type="file" onChange={handleFileAttach} className="hidden" />
                 </label>
               </div>
               {uploadMsg && (
-                <p className="md:col-span-2 text-xs text-[#0A4A36] dark:text-[#34D399]">
+                <p className="md:col-span-2 text-xs text-[#1D4ED8] dark:text-[#38BDF8]">
                   {uploadMsg}
                 </p>
               )}
               <div className="md:col-span-2 space-y-1.5">
-                <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
+                <label className="block text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                   رابط Google Drive أو رابط معاينة (اختياري)
                 </label>
                 <input
@@ -445,7 +445,7 @@ export const IndicatorDetailView: React.FC<IndicatorDetailViewProps> = ({
                 />
               </div>
               <div className="md:col-span-2 space-y-1.5">
-                <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
+                <label className="block text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                   الوصف التوثيقي للشاهد
                 </label>
                 <textarea
@@ -468,7 +468,7 @@ export const IndicatorDetailView: React.FC<IndicatorDetailViewProps> = ({
               <button
                 type="button"
                 onClick={() => setShowAddEvidence(false)}
-                className="px-4 py-2 text-xs font-medium text-[#525856] dark:text-[#9CA8A3] cursor-pointer"
+                className="px-4 py-2 text-xs font-medium text-[#475569] dark:text-[#94A3B8] cursor-pointer"
               >
                 إلغاء
               </button>
@@ -479,10 +479,10 @@ export const IndicatorDetailView: React.FC<IndicatorDetailViewProps> = ({
         {/* Evidences List or Clean Empty State */}
         {visibleEvidences.length === 0 ? (
           <div className="glass-panel rounded-3xl p-10 text-center space-y-3">
-            <p className="font-editorial text-2xl font-bold text-[#141716] dark:text-[#F1F5F3]">
+            <p className="font-editorial text-2xl font-bold text-[#0F172A] dark:text-[#F1F5F9]">
               لم تُرفع شواهد لهذا المؤشر بعد
             </p>
-            <p className="text-sm text-[#525856] dark:text-[#9CA8A3] max-w-md mx-auto">
+            <p className="text-sm text-[#475569] dark:text-[#94A3B8] max-w-md mx-auto">
               يمكن للمعلمين المسجلين الدخول عبر بوابة المعلم بالسجل المدني لرفع شواهد هذا المؤشر،
               أو رفعها مباشرة من قبل مدير المدرسة.
             </p>
@@ -500,7 +500,7 @@ export const IndicatorDetailView: React.FC<IndicatorDetailViewProps> = ({
                   if (!isAdmin) onRequestAdminLogin();
                   else setShowAddEvidence(true);
                 }}
-                className="px-4 py-2 text-xs font-medium bg-[#F8F8F5] dark:bg-[#17211E] border border-[#E3E1D8] dark:border-[#24332E] text-[#141716] dark:text-[#F1F5F3] rounded-md cursor-pointer"
+                className="px-4 py-2 text-xs font-medium bg-[#F8FAFC] dark:bg-[#1E293B] border border-[#DCE6F4] dark:border-[#334155] text-[#0F172A] dark:text-[#F1F5F9] rounded-md cursor-pointer"
               >
                 إضافة عبر حساب المدير
               </button>
@@ -514,8 +514,8 @@ export const IndicatorDetailView: React.FC<IndicatorDetailViewProps> = ({
                 className="glass-panel rounded-3xl p-6 flex flex-col lg:flex-row lg:items-start justify-between gap-6"
               >
                 <div className="space-y-3 flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#525856] dark:text-[#9CA8A3]">
-                    <span className="font-semibold text-[#0A4A36] dark:text-[#34D399]">
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#475569] dark:text-[#94A3B8]">
+                    <span className="font-semibold text-[#1D4ED8] dark:text-[#38BDF8]">
                       {ev.type}
                     </span>
                     <span aria-hidden="true">·</span>
@@ -527,13 +527,13 @@ export const IndicatorDetailView: React.FC<IndicatorDetailViewProps> = ({
                       {ev.fileType} · {ev.fileSize}
                     </span>
                   </div>
-                  <h3 className="font-editorial text-2xl font-bold text-[#141716] dark:text-[#F1F5F3] leading-snug">
+                  <h3 className="font-editorial text-2xl font-bold text-[#0F172A] dark:text-[#F1F5F9] leading-snug">
                     {ev.title}
                   </h3>
-                  <p className="text-sm text-[#525856] dark:text-[#9CA8A3] leading-relaxed max-w-3xl">
+                  <p className="text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed max-w-3xl">
                     {ev.summary}
                   </p>
-                  <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-[#525856] dark:text-[#9CA8A3] pt-1">
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-[#475569] dark:text-[#94A3B8] pt-1">
                     <span>
                       المعلم:{' '}
                       {ev.teacherId ? (
@@ -542,19 +542,19 @@ export const IndicatorDetailView: React.FC<IndicatorDetailViewProps> = ({
                           onClick={() =>
                             onNavigate({ view: 'teacher-portfolio', teacherId: ev.teacherId! })
                           }
-                          className="font-semibold text-[#0A4A36] dark:text-[#34D399] hover:underline cursor-pointer"
+                          className="font-semibold text-[#1D4ED8] dark:text-[#38BDF8] hover:underline cursor-pointer"
                         >
                           {ev.teacherName}
                         </button>
                       ) : (
-                        <strong className="font-medium text-[#141716] dark:text-[#F1F5F3]">
+                        <strong className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">
                           {ev.teacherName}
                         </strong>
                       )}
                     </span>
                     <span>
                       الجهة المنفذة:{' '}
-                      <strong className="font-medium text-[#141716] dark:text-[#F1F5F3]">
+                      <strong className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">
                         {ev.executingEntity}
                       </strong>
                     </span>
@@ -587,7 +587,7 @@ export const IndicatorDetailView: React.FC<IndicatorDetailViewProps> = ({
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteId(null)}
-                          className="px-2.5 py-2 text-xs text-[#525856] dark:text-[#9CA8A3] cursor-pointer"
+                          className="px-2.5 py-2 text-xs text-[#475569] dark:text-[#94A3B8] cursor-pointer"
                         >
                           إلغاء
                         </button>
@@ -597,7 +597,7 @@ export const IndicatorDetailView: React.FC<IndicatorDetailViewProps> = ({
                         type="button"
                         onClick={() => setConfirmDeleteId(ev.id)}
                         aria-label="حذف الشاهد"
-                        className="p-2 text-[#525856] dark:text-[#9CA8A3] hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-md transition-colors cursor-pointer"
+                        className="p-2 text-[#475569] dark:text-[#94A3B8] hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-md transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -612,13 +612,13 @@ export const IndicatorDetailView: React.FC<IndicatorDetailViewProps> = ({
       {/* Private Principal Improvement Workspace */}
       {isAdmin ? (
         <section className="glass-panel rounded-3xl p-6 md:p-8 space-y-6">
-          <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-[#E3E1D8] dark:border-[#1E2B27]">
+          <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-[#DCE6F4] dark:border-[#1E293B]">
             <div className="space-y-1">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#A67C2E]">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#0D9488]">
                 <Lock className="w-3.5 h-3.5" />
                 المساحة الإدارية الخاصة بمدير المدرسة وفريق التميز
               </div>
-              <p className="text-xs text-[#525856] dark:text-[#9CA8A3]">
+              <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
                 هذه البيانات داخلية وتظهر فقط بعد تسجيل دخول المدير.
               </p>
             </div>
@@ -626,7 +626,7 @@ export const IndicatorDetailView: React.FC<IndicatorDetailViewProps> = ({
               <button
                 type="button"
                 onClick={() => setEditingNote(true)}
-                className="px-3.5 py-1.5 text-xs font-medium bg-white dark:bg-[#17211E] border border-[#E3E1D8] dark:border-[#24332E] text-[#141716] dark:text-[#F1F5F3] rounded-md cursor-pointer no-print"
+                className="px-3.5 py-1.5 text-xs font-medium bg-white dark:bg-[#1E293B] border border-[#DCE6F4] dark:border-[#334155] text-[#0F172A] dark:text-[#F1F5F9] rounded-md cursor-pointer no-print"
               >
                 تعديل الملاحظات وخطة التحسين
               </button>
@@ -636,69 +636,69 @@ export const IndicatorDetailView: React.FC<IndicatorDetailViewProps> = ({
           {editingNote ? (
             <form onSubmit={handleSaveNote} className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
+                <label className="block text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                   ما ينقص المؤشر
                 </label>
                 <textarea
                   rows={2}
                   value={noteDraft.gapDescription}
                   onChange={(e) => setNoteDraft({ ...noteDraft, gapDescription: e.target.value })}
-                  className="w-full px-3 py-2 text-sm bg-white dark:bg-[#121A18] border border-[#E3E1D8] dark:border-[#1E2B27] rounded-md"
+                  className="w-full px-3 py-2 text-sm bg-white dark:bg-[#0F172A] border border-[#DCE6F4] dark:border-[#1E293B] rounded-md"
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
+                <label className="block text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                   الشواهد المطلوب استكمالها
                 </label>
                 <textarea
                   rows={2}
                   value={noteDraft.requiredEvidences}
                   onChange={(e) => setNoteDraft({ ...noteDraft, requiredEvidences: e.target.value })}
-                  className="w-full px-3 py-2 text-sm bg-white dark:bg-[#121A18] border border-[#E3E1D8] dark:border-[#1E2B27] rounded-md"
+                  className="w-full px-3 py-2 text-sm bg-white dark:bg-[#0F172A] border border-[#DCE6F4] dark:border-[#1E293B] rounded-md"
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
+                <label className="block text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                   ملاحظات فريق التميز
                 </label>
                 <textarea
                   rows={2}
                   value={noteDraft.committeeNotes}
                   onChange={(e) => setNoteDraft({ ...noteDraft, committeeNotes: e.target.value })}
-                  className="w-full px-3 py-2 text-sm bg-white dark:bg-[#121A18] border border-[#E3E1D8] dark:border-[#1E2B27] rounded-md"
+                  className="w-full px-3 py-2 text-sm bg-white dark:bg-[#0F172A] border border-[#DCE6F4] dark:border-[#1E293B] rounded-md"
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
+                <label className="block text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                   خطة التحسين والتطوير
                 </label>
                 <textarea
                   rows={2}
                   value={noteDraft.improvementPlan}
                   onChange={(e) => setNoteDraft({ ...noteDraft, improvementPlan: e.target.value })}
-                  className="w-full px-3 py-2 text-sm bg-white dark:bg-[#121A18] border border-[#E3E1D8] dark:border-[#1E2B27] rounded-md"
+                  className="w-full px-3 py-2 text-sm bg-white dark:bg-[#0F172A] border border-[#DCE6F4] dark:border-[#1E293B] rounded-md"
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
+                <label className="block text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                   المسؤول عن المتابعة
                 </label>
                 <input
                   type="text"
                   value={noteDraft.responsibleLead}
                   onChange={(e) => setNoteDraft({ ...noteDraft, responsibleLead: e.target.value })}
-                  className="w-full px-3 py-2 text-sm bg-white dark:bg-[#121A18] border border-[#E3E1D8] dark:border-[#1E2B27] rounded-md"
+                  className="w-full px-3 py-2 text-sm bg-white dark:bg-[#0F172A] border border-[#DCE6F4] dark:border-[#1E293B] rounded-md"
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
+                <label className="block text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                   تاريخ المتابعة القادم
                 </label>
                 <input
                   type="text"
                   value={noteDraft.nextFollowUpDate}
                   onChange={(e) => setNoteDraft({ ...noteDraft, nextFollowUpDate: e.target.value })}
-                  className="w-full px-3 py-2 text-sm font-mono bg-white dark:bg-[#121A18] border border-[#E3E1D8] dark:border-[#1E2B27] rounded-md"
+                  className="w-full px-3 py-2 text-sm font-mono bg-white dark:bg-[#0F172A] border border-[#DCE6F4] dark:border-[#1E293B] rounded-md"
                 />
               </div>
               <div className="md:col-span-2 flex items-center gap-3 pt-2">
@@ -715,7 +715,7 @@ export const IndicatorDetailView: React.FC<IndicatorDetailViewProps> = ({
                     setNoteDraft(indicator.improvementNote);
                     setEditingNote(false);
                   }}
-                  className="px-4 py-2 text-xs text-[#525856] dark:text-[#9CA8A3] cursor-pointer"
+                  className="px-4 py-2 text-xs text-[#475569] dark:text-[#94A3B8] cursor-pointer"
                 >
                   إلغاء
                 </button>
@@ -724,36 +724,36 @@ export const IndicatorDetailView: React.FC<IndicatorDetailViewProps> = ({
           ) : (
             <dl className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
               <div>
-                <dt className="text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
+                <dt className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                   ما ينقص المؤشر
                 </dt>
-                <dd className="text-[#141716] dark:text-[#F1F5F3] mt-1 leading-relaxed">
+                <dd className="text-[#0F172A] dark:text-[#F1F5F9] mt-1 leading-relaxed">
                   {indicator.improvementNote.gapDescription}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
+                <dt className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                   الشواهد المطلوب استكمالها
                 </dt>
-                <dd className="text-[#141716] dark:text-[#F1F5F3] mt-1 leading-relaxed">
+                <dd className="text-[#0F172A] dark:text-[#F1F5F9] mt-1 leading-relaxed">
                   {indicator.improvementNote.requiredEvidences}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
+                <dt className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                   ملاحظات فريق التميز
                 </dt>
-                <dd className="text-[#141716] dark:text-[#F1F5F3] mt-1 leading-relaxed">
+                <dd className="text-[#0F172A] dark:text-[#F1F5F9] mt-1 leading-relaxed">
                   {indicator.improvementNote.committeeNotes}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
+                <dt className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                   خطة التحسين وموعد المتابعة
                 </dt>
-                <dd className="text-[#141716] dark:text-[#F1F5F3] mt-1 leading-relaxed">
+                <dd className="text-[#0F172A] dark:text-[#F1F5F9] mt-1 leading-relaxed">
                   {indicator.improvementNote.improvementPlan}
-                  <span className="block text-xs text-[#525856] dark:text-[#9CA8A3] mt-1 tabular-nums">
+                  <span className="block text-xs text-[#475569] dark:text-[#94A3B8] mt-1 tabular-nums">
                     المسؤول: {indicator.improvementNote.responsibleLead} · المتابعة القادمة:{' '}
                     {indicator.improvementNote.nextFollowUpDate}
                   </span>
@@ -763,15 +763,15 @@ export const IndicatorDetailView: React.FC<IndicatorDetailViewProps> = ({
           )}
         </section>
       ) : (
-        <div className="border-t border-[#E3E1D8] dark:border-[#1E2B27] pt-6 flex flex-wrap items-center justify-between gap-4 text-xs text-[#525856] dark:text-[#9CA8A3] no-print">
+        <div className="border-t border-[#DCE6F4] dark:border-[#1E293B] pt-6 flex flex-wrap items-center justify-between gap-4 text-xs text-[#475569] dark:text-[#94A3B8] no-print">
           <span className="inline-flex items-center gap-2">
-            <Lock className="w-3.5 h-3.5 text-[#A67C2E]" />
+            <Lock className="w-3.5 h-3.5 text-[#0D9488]" />
             خطط التحسين الداخلية وملاحظات فريق التميز متاحة لمدير المدرسة بعد تسجيل الدخول.
           </span>
           <button
             type="button"
             onClick={onRequestAdminLogin}
-            className="text-[#0A4A36] dark:text-[#34D399] font-medium hover:underline cursor-pointer"
+            className="text-[#1D4ED8] dark:text-[#38BDF8] font-medium hover:underline cursor-pointer"
           >
             دخول المدير لعرض خطة التحسين
           </button>
@@ -781,17 +781,17 @@ export const IndicatorDetailView: React.FC<IndicatorDetailViewProps> = ({
       {/* Prev / Next Navigation */}
       <nav
         aria-label="التنقل بين المؤشرات"
-        className="pt-8 border-t border-[#E3E1D8] dark:border-[#1E2B27] flex items-center justify-between gap-4 no-print"
+        className="pt-8 border-t border-[#DCE6F4] dark:border-[#1E293B] flex items-center justify-between gap-4 no-print"
       >
         {prevIndicator ? (
           <button
             type="button"
             onClick={() => onNavigate({ view: 'indicator', indicatorId: prevIndicator.id })}
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-[#141716] dark:text-[#F1F5F3] hover:text-[#0A4A36] dark:hover:text-[#34D399] cursor-pointer"
+            className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9] hover:text-[#1D4ED8] dark:hover:text-[#38BDF8] cursor-pointer"
           >
             <ArrowRight className="w-4 h-4 shrink-0" />
             <span className="text-right">
-              <span className="block text-[11px] text-[#525856] dark:text-[#9CA8A3]">
+              <span className="block text-[11px] text-[#475569] dark:text-[#94A3B8]">
                 المؤشر السابق
               </span>
               <span className="font-mono tabular-nums">{prevIndicator.code}</span>
@@ -805,10 +805,10 @@ export const IndicatorDetailView: React.FC<IndicatorDetailViewProps> = ({
           <button
             type="button"
             onClick={() => onNavigate({ view: 'indicator', indicatorId: nextIndicator.id })}
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-[#141716] dark:text-[#F1F5F3] hover:text-[#0A4A36] dark:hover:text-[#34D399] cursor-pointer"
+            className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9] hover:text-[#1D4ED8] dark:hover:text-[#38BDF8] cursor-pointer"
           >
             <span className="text-left">
-              <span className="block text-[11px] text-[#525856] dark:text-[#9CA8A3]">
+              <span className="block text-[11px] text-[#475569] dark:text-[#94A3B8]">
                 المؤشر التالي
               </span>
               <span className="font-mono tabular-nums">{nextIndicator.code}</span>

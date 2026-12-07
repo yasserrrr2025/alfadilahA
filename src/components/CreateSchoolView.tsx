@@ -94,14 +94,14 @@ export const CreateSchoolView: React.FC<CreateSchoolViewProps> = ({ onNavigate }
     return (
       <div className="min-h-[75vh] py-12 px-4 sm:px-8">
         <div className="max-w-2xl mx-auto glass-panel rounded-3xl overflow-hidden">
-          <div className="px-7 py-8 bg-gradient-to-br from-[#0B5D44] to-[#063426] text-white space-y-2.5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold text-[#E5C17A]">
+          <div className="px-7 py-8 bg-gradient-to-br from-[#1D4ED8] to-[#0F2A6B] text-white space-y-2.5">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold text-[#2DD4BF]">
               <CheckCircle2 className="w-4 h-4" />
               تم إنشاء بوابة المدرسة بنجاح وعزلها بالكامل
             </div>
             <h1 className="font-editorial text-2xl sm:text-3xl font-bold">{schoolName}</h1>
             <p className="text-xs text-white/85">
-              الرقم الوزاري المعتمد: <span className="font-mono font-bold text-[#E5C17A]">{createdSchoolId}</span>
+              الرقم الوزاري المعتمد: <span className="font-mono font-bold text-[#2DD4BF]">{createdSchoolId}</span>
             </p>
           </div>
 
@@ -123,7 +123,7 @@ export const CreateSchoolView: React.FC<CreateSchoolViewProps> = ({ onNavigate }
 
             <div className="space-y-3.5">
               <div className="p-4 glass-subtle rounded-2xl space-y-2">
-                <p className="text-xs font-bold text-[#0B5D44] dark:text-[#34D399] flex items-center gap-1.5">
+                <p className="text-xs font-bold text-[#1D4ED8] dark:text-[#38BDF8] flex items-center gap-1.5">
                   <Link2 className="w-4 h-4" />
                   الرابط المخصص لدخول معلمي المدرسة (أرسله للمعلمين)
                 </p>
@@ -147,8 +147,8 @@ export const CreateSchoolView: React.FC<CreateSchoolViewProps> = ({ onNavigate }
               </div>
 
               <div className="p-4 glass-subtle rounded-2xl space-y-2">
-                <p className="text-xs font-bold text-[#101A17] dark:text-[#EDF4F1] flex items-center gap-1.5">
-                  <Building2 className="w-4 h-4 text-[#B58732]" />
+                <p className="text-xs font-bold text-[#0F172A] dark:text-[#F1F5F9] flex items-center gap-1.5">
+                  <Building2 className="w-4 h-4 text-[#0D9488]" />
                   رابط البوابة الرئيسية العامة للمدرسة (احفظه في المفضلة)
                 </p>
                 <div className="flex flex-col sm:flex-row gap-2">
@@ -192,14 +192,14 @@ export const CreateSchoolView: React.FC<CreateSchoolViewProps> = ({ onNavigate }
     <div className="min-h-[75vh] py-10 md:py-16 px-4 sm:px-8">
       <div className="max-w-2xl mx-auto space-y-6">
         <div className="text-center space-y-2.5">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full glass-subtle text-xs font-semibold text-[#B58732] dark:text-[#E5C17A]">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full glass-subtle text-xs font-semibold text-[#0D9488] dark:text-[#2DD4BF]">
             <Sparkles className="w-3.5 h-3.5" />
             بوابة مستقلة ومعزولة 100% بالرقم الوزاري
           </div>
-          <h1 className="font-editorial text-3xl sm:text-4xl font-extrabold text-[#101A17] dark:text-[#EDF4F1]">
+          <h1 className="font-editorial text-3xl sm:text-4xl font-extrabold text-[#0F172A] dark:text-[#F1F5F9]">
             إنشاء بوابة مدرستك الخاصة
           </h1>
-          <p className="text-xs sm:text-sm text-[#4B5D57] dark:text-[#9CB0A9] max-w-xl mx-auto leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] max-w-xl mx-auto leading-relaxed">
             أدخل الرقم الوزاري واسم المدرسة لإنشاء بوابة معزولة تماماً، مع رابط مخصص للمعلمين ورمز
             سري مستقل لمدير المدرسة لا يتعارض مع أي مدرسة أخرى.
           </p>
@@ -208,11 +208,11 @@ export const CreateSchoolView: React.FC<CreateSchoolViewProps> = ({ onNavigate }
         <form onSubmit={handleSubmit} className="glass-panel rounded-3xl p-6 sm:p-8 space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5 sm:col-span-2">
-              <label className="block text-xs font-bold text-[#101A17] dark:text-[#EDF4F1]">
+              <label className="block text-xs font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                 اسم المدرسة *
               </label>
               <div className="relative">
-                <Building2 className="w-4 h-4 text-[#0B5D44] dark:text-[#34D399] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Building2 className="w-4 h-4 text-[#1D4ED8] dark:text-[#38BDF8] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   required
                   type="text"
@@ -225,11 +225,11 @@ export const CreateSchoolView: React.FC<CreateSchoolViewProps> = ({ onNavigate }
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-[#101A17] dark:text-[#EDF4F1]">
+              <label className="block text-xs font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                 الرقم الوزاري للمدرسة *
               </label>
               <div className="relative">
-                <Hash className="w-4 h-4 text-[#0B5D44] dark:text-[#34D399] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Hash className="w-4 h-4 text-[#1D4ED8] dark:text-[#38BDF8] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   required
                   type="text"
@@ -240,17 +240,17 @@ export const CreateSchoolView: React.FC<CreateSchoolViewProps> = ({ onNavigate }
                   className="glass-input w-full pr-10 pl-4 py-2.5 text-sm font-mono rounded-xl"
                 />
               </div>
-              <p className="text-[11px] text-[#4B5D57] dark:text-[#9CB0A9]">
+              <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                 يُستخدم كمعرّف فريد للرابط ولدخول مدير المدرسة دون أي تعارض.
               </p>
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-[#101A17] dark:text-[#EDF4F1]">
+              <label className="block text-xs font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                 الرمز السري لمدير المدرسة (PIN) *
               </label>
               <div className="relative">
-                <KeyRound className="w-4 h-4 text-[#B58732] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <KeyRound className="w-4 h-4 text-[#0D9488] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   required
                   minLength={4}
@@ -262,13 +262,13 @@ export const CreateSchoolView: React.FC<CreateSchoolViewProps> = ({ onNavigate }
                   className="glass-input w-full pr-10 pl-4 py-2.5 text-sm font-mono rounded-xl"
                 />
               </div>
-              <p className="text-[11px] text-[#4B5D57] dark:text-[#9CB0A9]">
+              <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                 مرتبط بالرقم الوزاري لمدرستك فقط.
               </p>
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-[#101A17] dark:text-[#EDF4F1]">
+              <label className="block text-xs font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                 المرحلة الدراسية
               </label>
               <select
@@ -285,11 +285,11 @@ export const CreateSchoolView: React.FC<CreateSchoolViewProps> = ({ onNavigate }
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-[#101A17] dark:text-[#EDF4F1]">
+              <label className="block text-xs font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                 اسم مدير المدرسة *
               </label>
               <div className="relative">
-                <User className="w-4 h-4 text-[#4B5D57] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <User className="w-4 h-4 text-[#475569] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   required
                   type="text"
@@ -302,8 +302,8 @@ export const CreateSchoolView: React.FC<CreateSchoolViewProps> = ({ onNavigate }
             </div>
 
             <div className="space-y-1.5 sm:col-span-2">
-              <label className="block text-xs font-bold text-[#101A17] dark:text-[#EDF4F1]">
-                إدارة التعليم <span className="text-[#4B5D57] font-normal">(اختياري)</span>
+              <label className="block text-xs font-bold text-[#0F172A] dark:text-[#F1F5F9]">
+                إدارة التعليم <span className="text-[#475569] font-normal">(اختياري)</span>
               </label>
               <input
                 type="text"
@@ -315,11 +315,11 @@ export const CreateSchoolView: React.FC<CreateSchoolViewProps> = ({ onNavigate }
             </div>
           </div>
 
-          <div className="p-3.5 rounded-2xl glass-subtle text-xs text-[#4B5D57] dark:text-[#9CB0A9] space-y-1">
-            <p className="font-semibold text-[#101A17] dark:text-[#EDF4F1]">
+          <div className="p-3.5 rounded-2xl glass-subtle text-xs text-[#475569] dark:text-[#94A3B8] space-y-1">
+            <p className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
               معاينة الرابط المخصص لمدرستك:
             </p>
-            <p dir="ltr" className="font-mono text-[11px] text-[#0B5D44] dark:text-[#34D399] break-all">
+            <p dir="ltr" className="font-mono text-[11px] text-[#1D4ED8] dark:text-[#38BDF8] break-all">
               {buildSchoolUrl(previewSlug, '#/teacher')}
             </p>
           </div>

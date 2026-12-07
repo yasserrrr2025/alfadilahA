@@ -37,13 +37,13 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onNavigate }) => {
     <div className="max-w-[1380px] mx-auto px-5 md:px-10 py-10 space-y-12 pb-20">
       <div className="glass-panel rounded-3xl p-7 md:p-9 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <div className="space-y-2 max-w-2xl">
-          <p className="text-xs font-semibold text-[#B58732] dark:text-[#E5C17A]">
+          <p className="text-xs font-semibold text-[#0D9488] dark:text-[#2DD4BF]">
             التحليل الإحصائي ومصفوفة الشواهد · {state.profile.schoolName}
           </p>
-          <h1 className="font-editorial text-3xl md:text-4xl font-bold text-[#101A17] dark:text-[#EDF4F1]">
+          <h1 className="font-editorial text-3xl md:text-4xl font-bold text-[#0F172A] dark:text-[#F1F5F9]">
             تقرير الأداء التفصيلي ومصفوفة المؤشرات
           </h1>
-          <p className="text-sm text-[#4B5D57] dark:text-[#9CB0A9] leading-relaxed">
+          <p className="text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed">
             قراءة تحليلية شاملة لنسب اكتمال شواهد المؤشرات الأربعة، مشاركة المعلمين، ومقارنة
             مؤشرات التحصيل الثانوي بالمتوسطات المرجعية.
           </p>
@@ -53,7 +53,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onNavigate }) => {
           <button
             type="button"
             onClick={exportEvidenceCsv}
-            className="btn-glass-secondary inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1] rounded-xl whitespace-nowrap cursor-pointer"
+            className="btn-glass-secondary inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] rounded-xl whitespace-nowrap cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             تصدير Excel / CSV
@@ -72,36 +72,36 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onNavigate }) => {
       {/* KPI Strip */}
       <section className="grid grid-cols-2 lg:grid-cols-4 glass-panel rounded-2xl divide-y lg:divide-y-0 lg:divide-x lg:divide-x-reverse divide-black/8 dark:divide-white/10">
         <div className="p-6 space-y-1">
-          <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">نسبة اكتمال توثيق المؤشرات</p>
-          <p className="font-mono text-3xl font-bold text-[#0B5D44] dark:text-[#34D399] tabular-nums">
+          <p className="text-xs text-[#475569] dark:text-[#94A3B8]">نسبة اكتمال توثيق المؤشرات</p>
+          <p className="font-mono text-3xl font-bold text-[#1D4ED8] dark:text-[#38BDF8] tabular-nums">
             {summary.completionRate}%
           </p>
-          <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9] tabular-nums">
+          <p className="text-xs text-[#475569] dark:text-[#94A3B8] tabular-nums">
             {summary.completedIndicators} مكتمل · {summary.pendingIndicators} بانتظار الشواهد
           </p>
         </div>
         <div className="p-6 space-y-1">
-          <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">إجمالي الشواهد المرفوعة</p>
-          <p className="font-mono text-3xl font-bold text-[#101A17] dark:text-[#EDF4F1] tabular-nums">
+          <p className="text-xs text-[#475569] dark:text-[#94A3B8]">إجمالي الشواهد المرفوعة</p>
+          <p className="font-mono text-3xl font-bold text-[#0F172A] dark:text-[#F1F5F9] tabular-nums">
             {summary.publishedEvidencesCount}
           </p>
-          <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">عبر 4 مجالات تقويم معتمدة</p>
+          <p className="text-xs text-[#475569] dark:text-[#94A3B8]">عبر 4 مجالات تقويم معتمدة</p>
         </div>
         <div className="p-6 space-y-1">
-          <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">مشاركة المعلمين في التوثيق</p>
-          <p className="font-mono text-3xl font-bold text-[#B58732] dark:text-[#E5C17A] tabular-nums">
+          <p className="text-xs text-[#475569] dark:text-[#94A3B8]">مشاركة المعلمين في التوثيق</p>
+          <p className="font-mono text-3xl font-bold text-[#0D9488] dark:text-[#2DD4BF] tabular-nums">
             {summary.teacherParticipationRate}%
           </p>
-          <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9] tabular-nums">
+          <p className="text-xs text-[#475569] dark:text-[#94A3B8] tabular-nums">
             {summary.activeTeachersCount} مشارك من أصل {summary.teachersCount} معلم
           </p>
         </div>
         <div className="p-6 space-y-1">
-          <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">متوسط القدرات العامة</p>
-          <p className="font-mono text-3xl font-bold text-[#101A17] dark:text-[#EDF4F1] tabular-nums">
+          <p className="text-xs text-[#475569] dark:text-[#94A3B8]">متوسط القدرات العامة</p>
+          <p className="font-mono text-3xl font-bold text-[#0F172A] dark:text-[#F1F5F9] tabular-nums">
             {state.benchmarks[0]?.schoolScore.toFixed(1)}%
           </p>
-          <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
+          <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
             {state.benchmarks[0]?.yearOverYearDelta} فوق المتوسط الوطني
           </p>
         </div>
@@ -111,10 +111,10 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onNavigate }) => {
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-8 print-break-inside-avoid">
         <div className="glass-panel rounded-3xl p-6 md:p-7 space-y-5">
           <div className="space-y-1">
-            <h2 className="font-editorial text-2xl font-bold text-[#101A17] dark:text-[#EDF4F1]">
+            <h2 className="font-editorial text-2xl font-bold text-[#0F172A] dark:text-[#F1F5F9]">
               جاهزية توثيق المجالات الأربعة
             </h2>
-            <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
+            <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
               نسبة اكتمال الشواهد في كل مجال تقويم مدرسي (تُحدّث تلقائياً مع كل رفع)
             </p>
           </div>
@@ -130,12 +130,12 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onNavigate }) => {
                     borderColor: 'rgba(255,255,255,0.12)',
                     borderRadius: '12px',
                     fontSize: '12px',
-                    color: '#EDF4F1',
+                    color: '#F1F5F9',
                     direction: 'rtl',
                   }}
                 />
                 <Legend wrapperStyle={{ fontSize: '12px' }} />
-                <Bar dataKey="اكتمال التوثيق %" fill="#0B5D44" radius={[6, 6, 0, 0]} maxBarSize={42} />
+                <Bar dataKey="اكتمال التوثيق %" fill="#1D4ED8" radius={[6, 6, 0, 0]} maxBarSize={42} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -143,10 +143,10 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onNavigate }) => {
 
         <div className="glass-panel rounded-3xl p-6 md:p-7 space-y-5">
           <div className="space-y-1">
-            <h2 className="font-editorial text-2xl font-bold text-[#101A17] dark:text-[#EDF4F1]">
+            <h2 className="font-editorial text-2xl font-bold text-[#0F172A] dark:text-[#F1F5F9]">
               مؤشرات القدرات والتحصيلي مقارنة بالمتوسط الوطني
             </h2>
-            <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
+            <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
               مقارنة أداء طلاب ثانوية الفضيلة الأولى بالقطاع والمتوسط الوطني العام
             </p>
           </div>
@@ -162,13 +162,13 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onNavigate }) => {
                     borderColor: 'rgba(255,255,255,0.12)',
                     borderRadius: '12px',
                     fontSize: '12px',
-                    color: '#EDF4F1',
+                    color: '#F1F5F9',
                     direction: 'rtl',
                   }}
                 />
                 <Legend wrapperStyle={{ fontSize: '12px' }} />
-                <Bar dataKey="ثانوية الفضيلة الأولى" fill="#0B5D44" radius={[6, 6, 0, 0]} maxBarSize={30} />
-                <Bar dataKey="متوسط القطاع" fill="#B58732" radius={[6, 6, 0, 0]} maxBarSize={30} />
+                <Bar dataKey="ثانوية الفضيلة الأولى" fill="#1D4ED8" radius={[6, 6, 0, 0]} maxBarSize={30} />
+                <Bar dataKey="متوسط القطاع" fill="#0D9488" radius={[6, 6, 0, 0]} maxBarSize={30} />
                 <Bar dataKey="المتوسط الوطني" fill="#94A3B8" radius={[6, 6, 0, 0]} maxBarSize={30} />
               </BarChart>
             </ResponsiveContainer>
@@ -180,10 +180,10 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onNavigate }) => {
       {teacherStatsList.length > 0 && (
         <section className="space-y-4">
           <div className="space-y-1">
-            <h2 className="font-editorial text-2xl font-bold text-[#101A17] dark:text-[#EDF4F1]">
+            <h2 className="font-editorial text-2xl font-bold text-[#0F172A] dark:text-[#F1F5F9]">
               إسهامات المعلمين وصفحات الإنجاز
             </h2>
-            <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
+            <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
               اضغط على اسم أي معلم لاستعراض صفحة إنجازه المستقلة.
             </p>
           </div>
@@ -195,15 +195,15 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onNavigate }) => {
                 onClick={() => onNavigate({ view: 'teacher-portfolio', teacherId: ts.teacher.id })}
                 className="text-right glass-panel glass-panel-hover rounded-2xl p-5 space-y-2 cursor-pointer"
               >
-                <p className="text-sm font-bold text-[#101A17] dark:text-[#EDF4F1]">
+                <p className="text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                   {ts.teacher.name}
                 </p>
-                <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">{ts.teacher.specialty}</p>
+                <p className="text-xs text-[#475569] dark:text-[#94A3B8]">{ts.teacher.specialty}</p>
                 <div className="pt-2.5 border-t border-black/8 dark:border-white/10 flex items-center justify-between text-xs">
-                  <span className="font-mono font-bold text-[#0B5D44] dark:text-[#34D399] tabular-nums">
+                  <span className="font-mono font-bold text-[#1D4ED8] dark:text-[#38BDF8] tabular-nums">
                     {ts.evidencesCount} شواهد
                   </span>
-                  <span className="text-[#4B5D57] dark:text-[#9CB0A9]">{ts.tierLabel}</span>
+                  <span className="text-[#475569] dark:text-[#94A3B8]">{ts.tierLabel}</span>
                 </div>
               </button>
             ))}
@@ -214,7 +214,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onNavigate }) => {
       {/* Full Indicator Matrix */}
       <section className="space-y-4">
         <div className="space-y-1">
-          <h2 className="font-editorial text-2xl md:text-3xl font-bold text-[#101A17] dark:text-[#EDF4F1]">
+          <h2 className="font-editorial text-2xl md:text-3xl font-bold text-[#0F172A] dark:text-[#F1F5F9]">
             مصفوفة المؤشرات الرسمية وحالة استيفاء الشواهد
           </h2>
         </div>
@@ -222,7 +222,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onNavigate }) => {
         <div className="glass-panel rounded-2xl overflow-x-auto">
           <table className="w-full text-right border-collapse">
             <thead>
-              <tr className="bg-white/40 dark:bg-white/[0.03] border-b border-black/8 dark:border-white/10 text-xs font-bold text-[#4B5D57] dark:text-[#9CB0A9]">
+              <tr className="bg-white/40 dark:bg-white/[0.03] border-b border-black/8 dark:border-white/10 text-xs font-bold text-[#475569] dark:text-[#94A3B8]">
                 <th className="py-3.5 px-4 whitespace-nowrap">الرمز</th>
                 <th className="py-3.5 px-4 whitespace-nowrap">المجال</th>
                 <th className="py-3.5 px-4">النص الرسمي للمؤشر</th>
@@ -238,18 +238,18 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onNavigate }) => {
                   onClick={() => onNavigate({ view: 'indicator', indicatorId: ind.id })}
                   className="hover:bg-white/50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer"
                 >
-                  <td className="py-3.5 px-4 font-mono text-xs font-semibold text-[#0B5D44] dark:text-[#34D399] tabular-nums whitespace-nowrap">
+                  <td className="py-3.5 px-4 font-mono text-xs font-semibold text-[#1D4ED8] dark:text-[#38BDF8] tabular-nums whitespace-nowrap">
                     {ind.code}
                   </td>
-                  <td className="py-3.5 px-4 text-xs text-[#4B5D57] dark:text-[#9CB0A9] whitespace-nowrap">
+                  <td className="py-3.5 px-4 text-xs text-[#475569] dark:text-[#94A3B8] whitespace-nowrap">
                     {ind.domainName}
                   </td>
-                  <td className="py-3.5 px-4 text-[#101A17] dark:text-[#EDF4F1] max-w-md">
+                  <td className="py-3.5 px-4 text-[#0F172A] dark:text-[#F1F5F9] max-w-md">
                     {ind.officialText}
                   </td>
                   <td className="py-3.5 px-4 whitespace-nowrap">
                     {ind.isComplete ? (
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B5D44] dark:text-[#34D399]">
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D4ED8] dark:text-[#38BDF8]">
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         مكتمل
                       </span>
@@ -263,7 +263,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ onNavigate }) => {
                   <td className="py-3.5 px-4 text-center font-mono text-xs font-semibold tabular-nums">
                     {ind.publishedCount}
                   </td>
-                  <td className="py-3.5 px-4 font-mono text-xs text-[#4B5D57] dark:text-[#9CB0A9] tabular-nums whitespace-nowrap">
+                  <td className="py-3.5 px-4 font-mono text-xs text-[#475569] dark:text-[#94A3B8] tabular-nums whitespace-nowrap">
                     {ind.lastUpdated}
                   </td>
                 </tr>

@@ -41,7 +41,7 @@ export const InitiativesView: React.FC<InitiativesViewProps> = ({
           <button
             type="button"
             onClick={() => onNavigate({ view: 'initiatives' })}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9] hover:text-[#0B5D44] dark:hover:text-[#34D399] cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#475569] dark:text-[#94A3B8] hover:text-[#1D4ED8] dark:hover:text-[#38BDF8] cursor-pointer"
           >
             <ArrowRight className="w-4 h-4" />
             العودة إلى كافة المبادرات
@@ -63,45 +63,45 @@ export const InitiativesView: React.FC<InitiativesViewProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
             <div className="lg:col-span-7 p-7 md:p-10 space-y-6 flex flex-col justify-between">
               <div className="space-y-4">
-                <p className="text-xs font-semibold text-[#B58732] dark:text-[#E5C17A]">
+                <p className="text-xs font-semibold text-[#0D9488] dark:text-[#2DD4BF]">
                   مبادرة مدرسية نوعية · {domain?.name} · {selected.academicYear}
                 </p>
-                <h1 className="font-editorial text-3xl md:text-4xl font-bold text-[#101A17] dark:text-[#EDF4F1] leading-snug">
+                <h1 className="font-editorial text-3xl md:text-4xl font-bold text-[#0F172A] dark:text-[#F1F5F9] leading-snug">
                   {selected.title}
                 </h1>
-                <p className="text-base text-[#4B5D57] dark:text-[#9CB0A9] leading-relaxed">
+                <p className="text-base text-[#475569] dark:text-[#94A3B8] leading-relaxed">
                   {selected.subtitle}
                 </p>
-                <p className="text-[15px] text-[#101A17]/90 dark:text-[#E2ECE8] leading-relaxed pt-2">
+                <p className="text-[15px] text-[#0F172A]/90 dark:text-[#E2E8F0] leading-relaxed pt-2">
                   {selected.description}
                 </p>
               </div>
 
               <div className="pt-6 border-t border-black/8 dark:border-white/10 grid grid-cols-2 sm:grid-cols-3 gap-6">
                 <div>
-                  <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">المؤشر الكمي للأثر</p>
-                  <p className="font-mono text-3xl font-bold text-[#0B5D44] dark:text-[#34D399] tabular-nums mt-1">
+                  <p className="text-xs text-[#475569] dark:text-[#94A3B8]">المؤشر الكمي للأثر</p>
+                  <p className="font-mono text-3xl font-bold text-[#1D4ED8] dark:text-[#38BDF8] tabular-nums mt-1">
                     {selected.impactMetricValue}
                   </p>
-                  <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9] mt-0.5">
+                  <p className="text-xs text-[#475569] dark:text-[#94A3B8] mt-0.5">
                     {selected.impactMetricLabel}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">شواهد المعلمين</p>
-                  <p className="font-mono text-3xl font-bold text-[#B58732] dark:text-[#E5C17A] tabular-nums mt-1">
+                  <p className="text-xs text-[#475569] dark:text-[#94A3B8]">شواهد المعلمين</p>
+                  <p className="font-mono text-3xl font-bold text-[#0D9488] dark:text-[#2DD4BF] tabular-nums mt-1">
                     {selected.publishedEvidencesCount}
                   </p>
-                  <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9] mt-0.5 tabular-nums">
+                  <p className="text-xs text-[#475569] dark:text-[#94A3B8] mt-0.5 tabular-nums">
                     معتمد منها: {selected.approvedEvidencesCount}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">المعلمون المشاركون</p>
-                  <p className="font-mono text-3xl font-bold text-[#101A17] dark:text-[#EDF4F1] tabular-nums mt-1">
+                  <p className="text-xs text-[#475569] dark:text-[#94A3B8]">المعلمون المشاركون</p>
+                  <p className="font-mono text-3xl font-bold text-[#0F172A] dark:text-[#F1F5F9] tabular-nums mt-1">
                     {selected.participatingTeachersCount}
                   </p>
-                  <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9] mt-0.5">
+                  <p className="text-xs text-[#475569] dark:text-[#94A3B8] mt-0.5">
                     توثيق ميداني مباشر
                   </p>
                 </div>
@@ -117,8 +117,8 @@ export const InitiativesView: React.FC<InitiativesViewProps> = ({
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <div className="w-full h-full bg-gradient-to-br from-[#0B5D44] to-[#063426] p-10 flex flex-col justify-between text-white">
-                  <span className="text-xs text-[#E5C98B]">{domain?.name}</span>
+                <div className="w-full h-full bg-gradient-to-br from-[#1D4ED8] to-[#0F2A6B] p-10 flex flex-col justify-between text-white">
+                  <span className="text-xs text-[#5EEAD4]">{domain?.name}</span>
                   <div className="space-y-2">
                     <p className="font-mono text-5xl font-bold tabular-nums">
                       {selected.impactMetricValue}
@@ -133,13 +133,13 @@ export const InitiativesView: React.FC<InitiativesViewProps> = ({
           <div className="p-7 md:p-10 border-t border-black/8 dark:border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-8 bg-white/35 dark:bg-white/[0.02]">
             <div className="lg:col-span-7 space-y-5">
               <div className="space-y-4">
-                <h2 className="font-editorial text-2xl font-bold text-[#101A17] dark:text-[#EDF4F1]">
+                <h2 className="font-editorial text-2xl font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                   أهداف المبادرة
                 </h2>
-                <ul className="space-y-3 text-sm text-[#101A17]/90 dark:text-[#E2ECE8]">
+                <ul className="space-y-3 text-sm text-[#0F172A]/90 dark:text-[#E2E8F0]">
                   {selected.objectives.map((obj, idx) => (
                     <li key={idx} className="flex items-start gap-3">
-                      <span className="font-mono text-xs text-[#B58732] dark:text-[#E5C17A] tabular-nums mt-0.5">
+                      <span className="font-mono text-xs text-[#0D9488] dark:text-[#2DD4BF] tabular-nums mt-0.5">
                         0{idx + 1}.
                       </span>
                       <span className="leading-relaxed">{obj}</span>
@@ -149,46 +149,46 @@ export const InitiativesView: React.FC<InitiativesViewProps> = ({
               </div>
 
               <div className="pt-4 border-t border-black/8 dark:border-white/10">
-                <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">أبرز المخرجات والأثر</p>
-                <p className="text-sm font-medium text-[#101A17] dark:text-[#EDF4F1] mt-1 leading-relaxed">
+                <p className="text-xs text-[#475569] dark:text-[#94A3B8]">أبرز المخرجات والأثر</p>
+                <p className="text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9] mt-1 leading-relaxed">
                   {selected.measurableImpact}
                 </p>
               </div>
             </div>
 
             <dl className="lg:col-span-5 space-y-4 text-sm glass-subtle rounded-2xl p-6">
-              <h3 className="text-sm font-bold text-[#101A17] dark:text-[#EDF4F1] pb-3 border-b border-black/8 dark:border-white/10">
+              <h3 className="text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9] pb-3 border-b border-black/8 dark:border-white/10">
                 بطاقة بيانات المبادرة
               </h3>
               <div>
-                <dt className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">المجال المرتبط</dt>
-                <dd className="font-semibold text-[#101A17] dark:text-[#EDF4F1] mt-0.5">
+                <dt className="text-xs text-[#475569] dark:text-[#94A3B8]">المجال المرتبط</dt>
+                <dd className="font-semibold text-[#0F172A] dark:text-[#F1F5F9] mt-0.5">
                   {domain?.name}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">الجهة المنفذة</dt>
-                <dd className="font-semibold text-[#101A17] dark:text-[#EDF4F1] mt-0.5">
+                <dt className="text-xs text-[#475569] dark:text-[#94A3B8]">الجهة المنفذة</dt>
+                <dd className="font-semibold text-[#0F172A] dark:text-[#F1F5F9] mt-0.5">
                   {selected.executingEntity}
                 </dd>
               </div>
               {selected.proposedByTeacherName && (
                 <div>
-                  <dt className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">مقترح المبادرة</dt>
-                  <dd className="font-semibold text-[#0B5D44] dark:text-[#34D399] mt-0.5">
+                  <dt className="text-xs text-[#475569] dark:text-[#94A3B8]">مقترح المبادرة</dt>
+                  <dd className="font-semibold text-[#1D4ED8] dark:text-[#38BDF8] mt-0.5">
                     أ. {selected.proposedByTeacherName}
                   </dd>
                 </div>
               )}
               <div>
-                <dt className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">الفئة المستهدفة</dt>
-                <dd className="font-semibold text-[#101A17] dark:text-[#EDF4F1] mt-0.5">
+                <dt className="text-xs text-[#475569] dark:text-[#94A3B8]">الفئة المستهدفة</dt>
+                <dd className="font-semibold text-[#0F172A] dark:text-[#F1F5F9] mt-0.5">
                   {selected.targetAudience}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">العام الدراسي</dt>
-                <dd className="font-semibold text-[#101A17] dark:text-[#EDF4F1] mt-0.5">
+                <dt className="text-xs text-[#475569] dark:text-[#94A3B8]">العام الدراسي</dt>
+                <dd className="font-semibold text-[#0F172A] dark:text-[#F1F5F9] mt-0.5">
                   {selected.academicYear}
                 </dd>
               </div>
@@ -197,7 +197,7 @@ export const InitiativesView: React.FC<InitiativesViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onNavigate({ view: 'domains', domainId: domain.id })}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B5D44] dark:text-[#34D399] hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D4ED8] dark:text-[#38BDF8] hover:underline cursor-pointer"
                   >
                     استعراض مؤشرات {domain.name}
                     <ArrowLeft className="w-3.5 h-3.5" />
@@ -212,10 +212,10 @@ export const InitiativesView: React.FC<InitiativesViewProps> = ({
         <section className="space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="space-y-1">
-              <p className="text-xs font-semibold text-[#0B5D44] dark:text-[#34D399]">
+              <p className="text-xs font-semibold text-[#1D4ED8] dark:text-[#38BDF8]">
                 التوثيق الميداني للمعلمين · مسار مستقل عن المؤشرات
               </p>
-              <h2 className="font-editorial text-2xl md:text-3xl font-bold text-[#101A17] dark:text-[#EDF4F1]">
+              <h2 className="font-editorial text-2xl md:text-3xl font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                 شواهد وتطبيقات المعلمين في هذه المبادرة ({publishedEvidences.length})
               </h2>
             </div>
@@ -225,7 +225,7 @@ export const InitiativesView: React.FC<InitiativesViewProps> = ({
               onClick={() =>
                 onNavigate({ view: 'teacher', preselectInitiativeId: selected.id })
               }
-              className="btn-glass-secondary inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-[#0B5D44] dark:text-[#34D399] rounded-xl cursor-pointer self-start sm:self-auto whitespace-nowrap"
+              className="btn-glass-secondary inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-[#1D4ED8] dark:text-[#38BDF8] rounded-xl cursor-pointer self-start sm:self-auto whitespace-nowrap"
             >
               <Upload className="w-3.5 h-3.5" />
               إضافة شاهد جديد لهذه المبادرة
@@ -234,11 +234,11 @@ export const InitiativesView: React.FC<InitiativesViewProps> = ({
 
           {publishedEvidences.length === 0 ? (
             <div className="glass-panel rounded-3xl p-10 text-center space-y-3">
-              <FileText className="w-9 h-9 text-[#4B5D57]/40 dark:text-[#9CB0A9]/40 mx-auto" />
-              <p className="font-editorial text-xl font-bold text-[#101A17] dark:text-[#EDF4F1]">
+              <FileText className="w-9 h-9 text-[#475569]/40 dark:text-[#94A3B8]/40 mx-auto" />
+              <p className="font-editorial text-xl font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                 لم تُرفع شواهد معلمين لهذه المبادرة بعد
               </p>
-              <p className="text-sm text-[#4B5D57] dark:text-[#9CB0A9] max-w-md mx-auto">
+              <p className="text-sm text-[#475569] dark:text-[#94A3B8] max-w-md mx-auto">
                 يمكن لمعلمي {state.profile.schoolName} الدخول بالسجل المدني ورفع شواهد تطبيقاتهم
                 الميدانية على هذه المبادرة لتظهر هنا مباشرة.
               </p>
@@ -265,15 +265,15 @@ export const InitiativesView: React.FC<InitiativesViewProps> = ({
                     className="p-6 hover:bg-white/45 dark:hover:bg-white/[0.03] transition-colors flex flex-col lg:flex-row lg:items-center justify-between gap-5"
                   >
                     <div className="space-y-2 flex-1 min-w-0">
-                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
-                        <span className="font-semibold text-[#B58732] dark:text-[#E5C17A]">
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#475569] dark:text-[#94A3B8]">
+                        <span className="font-semibold text-[#0D9488] dark:text-[#2DD4BF]">
                           {ev.type}
                         </span>
                         <span aria-hidden="true">·</span>
                         <span className="font-mono tabular-nums">{ev.executionDate}</span>
                         <span aria-hidden="true">·</span>
                         {reviewStatus === 'معتمد' ? (
-                          <span className="inline-flex items-center gap-1 font-semibold text-[#0B5D44] dark:text-[#34D399]">
+                          <span className="inline-flex items-center gap-1 font-semibold text-[#1D4ED8] dark:text-[#38BDF8]">
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             معتمد من المدير
                           </span>
@@ -290,13 +290,13 @@ export const InitiativesView: React.FC<InitiativesViewProps> = ({
                         )}
                       </div>
 
-                      <h3 className="font-editorial text-xl font-bold text-[#101A17] dark:text-[#EDF4F1]">
+                      <h3 className="font-editorial text-xl font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                         {ev.title}
                       </h3>
-                      <p className="text-sm text-[#4B5D57] dark:text-[#9CB0A9] leading-relaxed line-clamp-2">
+                      <p className="text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed line-clamp-2">
                         {ev.summary}
                       </p>
-                      <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
+                      <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
                         المعلم:{' '}
                         {ev.teacherId ? (
                           <button
@@ -304,12 +304,12 @@ export const InitiativesView: React.FC<InitiativesViewProps> = ({
                             onClick={() =>
                               onNavigate({ view: 'teacher-portfolio', teacherId: ev.teacherId! })
                             }
-                            className="font-semibold text-[#0B5D44] dark:text-[#34D399] hover:underline cursor-pointer"
+                            className="font-semibold text-[#1D4ED8] dark:text-[#38BDF8] hover:underline cursor-pointer"
                           >
                             {ev.teacherName}
                           </button>
                         ) : (
-                          <span className="font-semibold text-[#101A17] dark:text-[#EDF4F1]">
+                          <span className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
                             {ev.teacherName}
                           </span>
                         )}{' '}
@@ -333,7 +333,7 @@ export const InitiativesView: React.FC<InitiativesViewProps> = ({
                           onClick={() =>
                             onNavigate({ view: 'teacher-portfolio', teacherId: ev.teacherId! })
                           }
-                          className="btn-glass-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1] rounded-xl cursor-pointer whitespace-nowrap"
+                          className="btn-glass-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] rounded-xl cursor-pointer whitespace-nowrap"
                         >
                           ملف إنجاز المعلم
                           <ArrowLeft className="w-3.5 h-3.5" />
@@ -360,13 +360,13 @@ export const InitiativesView: React.FC<InitiativesViewProps> = ({
     <div className="max-w-[1380px] mx-auto px-5 md:px-10 py-10 space-y-10 pb-20">
       <div className="glass-panel rounded-3xl p-7 md:p-9 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <div className="space-y-2 max-w-2xl">
-          <p className="text-xs font-semibold text-[#B58732] dark:text-[#E5C17A]">
+          <p className="text-xs font-semibold text-[#0D9488] dark:text-[#2DD4BF]">
             البرامج والمشاريع التطويرية · {state.profile.schoolName}
           </p>
-          <h1 className="font-editorial text-3xl md:text-4xl font-bold text-[#101A17] dark:text-[#EDF4F1]">
+          <h1 className="font-editorial text-3xl md:text-4xl font-bold text-[#0F172A] dark:text-[#F1F5F9]">
             المبادرات المدرسية النوعية
           </h1>
-          <p className="text-sm text-[#4B5D57] dark:text-[#9CB0A9] leading-relaxed">
+          <p className="text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed">
             مبادرات مؤسسية مصممة لطلاب المرحلة الثانوية، ومرتبطة مباشرة ببوابة المعلمين لرفع شواهد
             التطبيق الميداني بشكل مستقل عن مؤشرات التقويم.
           </p>
@@ -404,8 +404,8 @@ export const InitiativesView: React.FC<InitiativesViewProps> = ({
                         className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
                       />
                     ) : (
-                      <div className="w-full h-full bg-gradient-to-br from-[#0B5D44] to-[#063426] p-8 flex flex-col justify-between text-white">
-                        <span className="font-mono text-xs text-[#E5C98B]">
+                      <div className="w-full h-full bg-gradient-to-br from-[#1D4ED8] to-[#0F2A6B] p-8 flex flex-col justify-between text-white">
+                        <span className="font-mono text-xs text-[#5EEAD4]">
                           0{idx + 1} · {domain?.name}
                         </span>
                         <div>
@@ -420,17 +420,17 @@ export const InitiativesView: React.FC<InitiativesViewProps> = ({
                 </div>
 
                 <div className="p-7 space-y-3">
-                  <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
+                  <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
                     {domain?.name} <span aria-hidden="true">·</span> {init.executingEntity}{' '}
                     <span aria-hidden="true">·</span>{' '}
-                    <span className="font-semibold text-[#0B5D44] dark:text-[#34D399] tabular-nums">
+                    <span className="font-semibold text-[#1D4ED8] dark:text-[#38BDF8] tabular-nums">
                       {init.publishedEvidencesCount} شواهد ({init.participatingTeachersCount} معلم)
                     </span>
                   </p>
-                  <h2 className="font-editorial text-2xl font-bold text-[#101A17] dark:text-[#EDF4F1] group-hover:text-[#0B5D44] dark:group-hover:text-[#34D399] transition-colors">
+                  <h2 className="font-editorial text-2xl font-bold text-[#0F172A] dark:text-[#F1F5F9] group-hover:text-[#1D4ED8] dark:group-hover:text-[#38BDF8] transition-colors">
                     {init.title}
                   </h2>
-                  <p className="text-sm text-[#4B5D57] dark:text-[#9CB0A9] leading-relaxed">
+                  <p className="text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed">
                     {init.description}
                   </p>
                 </div>
@@ -438,12 +438,12 @@ export const InitiativesView: React.FC<InitiativesViewProps> = ({
 
               <div className="px-7 py-5 border-t border-black/8 dark:border-white/10 bg-white/35 dark:bg-white/[0.02] flex items-center justify-between gap-4">
                 <div className="space-y-0.5">
-                  <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">الأثر المستهدف</p>
-                  <p className="text-sm font-bold text-[#0B5D44] dark:text-[#34D399]">
+                  <p className="text-xs text-[#475569] dark:text-[#94A3B8]">الأثر المستهدف</p>
+                  <p className="text-sm font-bold text-[#1D4ED8] dark:text-[#38BDF8]">
                     {init.impactMetricValue} — {init.impactMetricLabel}
                   </p>
                 </div>
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1] group-hover:text-[#0B5D44] dark:group-hover:text-[#34D399] shrink-0">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] group-hover:text-[#1D4ED8] dark:group-hover:text-[#38BDF8] shrink-0">
                   بطاقة المبادرة والشواهد
                   <ArrowLeft className="w-4 h-4" />
                 </span>

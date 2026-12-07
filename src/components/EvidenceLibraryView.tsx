@@ -91,13 +91,13 @@ export const EvidenceLibraryView: React.FC<EvidenceLibraryViewProps> = ({ onNavi
     <div className="max-w-[1380px] mx-auto px-5 md:px-10 py-10 space-y-10 pb-20">
       <div className="glass-panel rounded-3xl p-7 md:p-9 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <div className="space-y-2 max-w-2xl">
-          <p className="text-xs font-semibold text-[#B58732] dark:text-[#E5C17A]">
+          <p className="text-xs font-semibold text-[#0D9488] dark:text-[#2DD4BF]">
             الأرشيف التوثيقي المعتمد · {state.profile.schoolName}
           </p>
-          <h1 className="font-editorial text-3xl md:text-4xl font-bold text-[#101A17] dark:text-[#EDF4F1]">
+          <h1 className="font-editorial text-3xl md:text-4xl font-bold text-[#0F172A] dark:text-[#F1F5F9]">
             مكتبة الشواهد والوثائق المدرسية
           </h1>
-          <p className="text-sm text-[#4B5D57] dark:text-[#9CB0A9] leading-relaxed">
+          <p className="text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed">
             فهرس موحّد وقابل للبحث لجميع شواهد مؤشرات التقويم وشواهد المبادرات المدرسية المرفوعة من
             معلمي المدرسة وإدارتها للعام الدراسي {state.profile.academicYear}.
           </p>
@@ -115,7 +115,7 @@ export const EvidenceLibraryView: React.FC<EvidenceLibraryViewProps> = ({ onNavi
           <button
             type="button"
             onClick={exportEvidenceCsv}
-            className="btn-glass-secondary inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1] rounded-xl whitespace-nowrap cursor-pointer"
+            className="btn-glass-secondary inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] rounded-xl whitespace-nowrap cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             تصدير السجل (CSV)
@@ -141,8 +141,8 @@ export const EvidenceLibraryView: React.FC<EvidenceLibraryViewProps> = ({ onNavi
                 onClick={() => setTrackFilter(item.id)}
                 className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-all whitespace-nowrap cursor-pointer ${
                   trackFilter === item.id
-                    ? 'bg-white dark:bg-[#173028] text-[#0B5D44] dark:text-[#34D399] shadow-sm'
-                    : 'text-[#4B5D57] dark:text-[#9CB0A9] hover:text-[#101A17] dark:hover:text-white'
+                    ? 'bg-white dark:bg-[#173028] text-[#1D4ED8] dark:text-[#38BDF8] shadow-sm'
+                    : 'text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-white'
                 }`}
               >
                 {item.label}
@@ -151,13 +151,13 @@ export const EvidenceLibraryView: React.FC<EvidenceLibraryViewProps> = ({ onNavi
           </div>
 
           <div className="relative flex-1 max-w-lg">
-            <Search className="w-4 h-4 text-[#4B5D57] dark:text-[#9CB0A9] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-[#475569] dark:text-[#94A3B8] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="ابحث بعنوان الشاهد، اسم المعلم، المبادرة، أو رقم المؤشر..."
-              className="glass-input w-full pr-10 pl-4 py-2.5 text-sm rounded-xl text-[#101A17] dark:text-[#EDF4F1]"
+              className="glass-input w-full pr-10 pl-4 py-2.5 text-sm rounded-xl text-[#0F172A] dark:text-[#F1F5F9]"
             />
           </div>
 
@@ -165,7 +165,7 @@ export const EvidenceLibraryView: React.FC<EvidenceLibraryViewProps> = ({ onNavi
             aria-label="تصفية حسب المجال"
             value={domainFilter}
             onChange={(e) => setDomainFilter(e.target.value)}
-            className="glass-input px-4 py-2.5 text-sm rounded-xl text-[#101A17] dark:text-[#EDF4F1]"
+            className="glass-input px-4 py-2.5 text-sm rounded-xl text-[#0F172A] dark:text-[#F1F5F9]"
           >
             <option value="all">جميع مجالات التقويم</option>
             {state.domains.map((d) => (
@@ -184,8 +184,8 @@ export const EvidenceLibraryView: React.FC<EvidenceLibraryViewProps> = ({ onNavi
               onClick={() => setTypeFilter(t)}
               className={`px-3.5 py-1.5 text-xs font-semibold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
                 typeFilter === t
-                  ? 'bg-white dark:bg-[#173028] text-[#0B5D44] dark:text-[#34D399] shadow-sm'
-                  : 'text-[#4B5D57] dark:text-[#9CB0A9] hover:text-[#101A17] dark:hover:text-white'
+                  ? 'bg-white dark:bg-[#173028] text-[#1D4ED8] dark:text-[#38BDF8] shadow-sm'
+                  : 'text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-white'
               }`}
             >
               {t}
@@ -194,18 +194,18 @@ export const EvidenceLibraryView: React.FC<EvidenceLibraryViewProps> = ({ onNavi
         </div>
       </div>
 
-      <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9] tabular-nums">
+      <p className="text-xs text-[#475569] dark:text-[#94A3B8] tabular-nums">
         إجمالي الشواهد المعروضة: {filteredEvidences.length}
       </p>
 
       {filteredEvidences.length === 0 ? (
         <div className="glass-panel rounded-3xl p-12 text-center space-y-4">
-          <p className="font-editorial text-2xl font-bold text-[#101A17] dark:text-[#EDF4F1]">
+          <p className="font-editorial text-2xl font-bold text-[#0F172A] dark:text-[#F1F5F9]">
             {state.evidences.length === 0
               ? 'مكتبة الشواهد جاهزة لاستقبال أول شاهد'
               : 'لا توجد شواهد مطابقة لخيارات البحث الحالية'}
           </p>
-          <p className="text-sm text-[#4B5D57] dark:text-[#9CB0A9] max-w-md mx-auto">
+          <p className="text-sm text-[#475569] dark:text-[#94A3B8] max-w-md mx-auto">
             {state.evidences.length === 0
               ? 'يمكن للمعلمين الدخول بالسجل المدني ورفع شواهدهم للمؤشرات أو للمبادرات المدرسية لتظهر هنا تلقائياً.'
               : 'جرّب تعديل كلمة البحث أو اختيار جميع المسارات والمجالات.'}
@@ -227,7 +227,7 @@ export const EvidenceLibraryView: React.FC<EvidenceLibraryViewProps> = ({ onNavi
                   setDomainFilter('all');
                   setTypeFilter('الكل');
                 }}
-                className="btn-glass-secondary px-5 py-2.5 text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1] rounded-xl cursor-pointer"
+                className="btn-glass-secondary px-5 py-2.5 text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] rounded-xl cursor-pointer"
               >
                 إظهار كافة الشواهد
               </button>
@@ -248,14 +248,14 @@ export const EvidenceLibraryView: React.FC<EvidenceLibraryViewProps> = ({ onNavi
                 className="p-6 hover:bg-white/50 dark:hover:bg-white/[0.04] transition-colors flex flex-col lg:flex-row lg:items-center justify-between gap-6"
               >
                 <div className="space-y-2 flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
-                    <span className="font-semibold text-[#0B5D44] dark:text-[#34D399]">
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#475569] dark:text-[#94A3B8]">
+                    <span className="font-semibold text-[#1D4ED8] dark:text-[#38BDF8]">
                       {ev.type}
                     </span>
                     <span aria-hidden="true">·</span>
                     {isInit ? (
                       <>
-                        <span className="font-semibold text-[#B58732] dark:text-[#E5C17A]">
+                        <span className="font-semibold text-[#0D9488] dark:text-[#2DD4BF]">
                           مبادرة مدرسية · {init?.title || ev.programName}
                         </span>
                         {init?.domainName && (
@@ -269,7 +269,7 @@ export const EvidenceLibraryView: React.FC<EvidenceLibraryViewProps> = ({ onNavi
                     ) : (
                       ind && (
                         <>
-                          <span className="font-mono text-[#B58732] dark:text-[#E5C17A] tabular-nums">
+                          <span className="font-mono text-[#0D9488] dark:text-[#2DD4BF] tabular-nums">
                             مؤشر {ind.code}
                           </span>
                           <span aria-hidden="true">·</span>
@@ -281,7 +281,7 @@ export const EvidenceLibraryView: React.FC<EvidenceLibraryViewProps> = ({ onNavi
                     <span className="tabular-nums">{ev.executionDate}</span>
                     <span aria-hidden="true">·</span>
                     {reviewStatus === 'معتمد' ? (
-                      <span className="inline-flex items-center gap-1 font-semibold text-[#0B5D44] dark:text-[#34D399]">
+                      <span className="inline-flex items-center gap-1 font-semibold text-[#1D4ED8] dark:text-[#38BDF8]">
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         معتمد من المدير
                       </span>
@@ -297,20 +297,20 @@ export const EvidenceLibraryView: React.FC<EvidenceLibraryViewProps> = ({ onNavi
                       </span>
                     )}
                   </div>
-                  <h2 className="font-editorial text-xl md:text-2xl font-bold text-[#101A17] dark:text-[#EDF4F1] leading-snug">
+                  <h2 className="font-editorial text-xl md:text-2xl font-bold text-[#0F172A] dark:text-[#F1F5F9] leading-snug">
                     {ev.title}
                   </h2>
-                  <p className="text-sm text-[#4B5D57] dark:text-[#9CB0A9] leading-relaxed max-w-3xl line-clamp-2">
+                  <p className="text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed max-w-3xl line-clamp-2">
                     {ev.summary}
                   </p>
-                  <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
+                  <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
                     {ev.teacherId ? (
                       <button
                         type="button"
                         onClick={() =>
                           onNavigate({ view: 'teacher-portfolio', teacherId: ev.teacherId! })
                         }
-                        className="font-semibold text-[#0B5D44] dark:text-[#34D399] hover:underline cursor-pointer"
+                        className="font-semibold text-[#1D4ED8] dark:text-[#38BDF8] hover:underline cursor-pointer"
                       >
                         {ev.teacherName}
                       </button>
@@ -336,7 +336,7 @@ export const EvidenceLibraryView: React.FC<EvidenceLibraryViewProps> = ({ onNavi
                     <button
                       type="button"
                       onClick={() => onNavigate({ view: 'indicator', indicatorId: ind.id })}
-                      className="btn-glass-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1] rounded-xl whitespace-nowrap cursor-pointer"
+                      className="btn-glass-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] rounded-xl whitespace-nowrap cursor-pointer"
                     >
                       ملف المؤشر
                       <ArrowLeft className="w-3.5 h-3.5" />
@@ -346,7 +346,7 @@ export const EvidenceLibraryView: React.FC<EvidenceLibraryViewProps> = ({ onNavi
                     <button
                       type="button"
                       onClick={() => onNavigate({ view: 'initiatives', initiativeId: init.id })}
-                      className="btn-glass-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1] rounded-xl whitespace-nowrap cursor-pointer"
+                      className="btn-glass-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] rounded-xl whitespace-nowrap cursor-pointer"
                     >
                       بطاقة المبادرة
                       <ArrowLeft className="w-3.5 h-3.5" />

@@ -96,9 +96,9 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={handleLogoClick}
-            className="flex items-center gap-3 text-[#101A17] dark:text-[#EDF4F1] whitespace-nowrap shrink-0 cursor-pointer group"
+            className="flex items-center gap-3 text-[#0F172A] dark:text-[#F1F5F9] whitespace-nowrap shrink-0 cursor-pointer group"
           >
-            <span className="w-9 h-9 rounded-xl glass-subtle flex items-center justify-center group-hover:scale-[1.05] group-hover:border-[#0B5D44]/30 transition-all">
+            <span className="w-9 h-9 rounded-xl glass-subtle flex items-center justify-center group-hover:scale-[1.05] group-hover:border-[#1D4ED8]/30 transition-all">
               <svg
                 width="22"
                 height="22"
@@ -110,26 +110,26 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <path
                   d="M16 4L27 16L16 28L5 16L16 4Z"
                   stroke="currentColor"
-                  className="text-[#0B5D44] dark:text-[#34D399]"
+                  className="text-[#1D4ED8] dark:text-[#38BDF8]"
                   strokeWidth="2"
                   fill="currentColor"
                   fillOpacity="0.14"
                 />
                 <path
                   d="M16 10L21.5 16L16 22L10.5 16L16 10Z"
-                  stroke="#B58732"
+                  stroke="#0D9488"
                   strokeWidth="1.6"
-                  fill="#B58732"
+                  fill="#0D9488"
                   fillOpacity="0.22"
                 />
-                <circle cx="16" cy="16" r="2.2" fill="#B58732" />
+                <circle cx="16" cy="16" r="2.2" fill="#0D9488" />
               </svg>
             </span>
             <div className="text-right">
-              <span className="block font-editorial text-lg md:text-[21px] font-bold tracking-tight leading-tight group-hover:text-[#0B5D44] dark:group-hover:text-[#34D399] transition-colors">
+              <span className="block font-editorial text-lg md:text-[21px] font-bold tracking-tight leading-tight group-hover:text-[#1D4ED8] dark:group-hover:text-[#38BDF8] transition-colors">
                 بصمة إنجاز
               </span>
-              <span className="hidden sm:block text-[10px] font-medium text-[#4B5D57] dark:text-[#9CB0A9] max-w-[200px] truncate">
+              <span className="hidden sm:block text-[10px] font-medium text-[#475569] dark:text-[#94A3B8] max-w-[200px] truncate">
                 {hasActiveSchool && route.view !== 'create-school'
                   ? state.profile.schoolName
                   : 'منصة بوابات التميز المدرسي'}
@@ -155,8 +155,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                     onClick={() => handleNavClick(item.key)}
                     className={`relative px-4 py-2 text-xs lg:text-[13px] font-semibold rounded-xl whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                       isActive
-                        ? 'bg-white dark:bg-[#142620] text-[#0B5D44] dark:text-[#34D399] shadow-xs'
-                        : 'text-[#4B5D57] dark:text-[#9CB0A9] hover:text-[#101A17] dark:hover:text-white hover:bg-white/40 dark:hover:bg-white/5'
+                        ? 'bg-white dark:bg-[#172554] text-[#1D4ED8] dark:text-[#38BDF8] shadow-xs'
+                        : 'text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-white hover:bg-white/40 dark:hover:bg-white/5'
                     }`}
                   >
                     {item.label}
@@ -174,11 +174,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onClick={onOpenCommandSearch}
                 aria-label="البحث السريع (Ctrl+K)"
                 title="البحث السريع (Ctrl+K)"
-                className="btn-glass-secondary inline-flex items-center gap-2 px-3 py-2 text-xs font-medium rounded-xl text-[#4B5D57] dark:text-[#9CB0A9] hover:text-[#101A17] dark:hover:text-white cursor-pointer"
+                className="btn-glass-secondary inline-flex items-center gap-2 px-3 py-2 text-xs font-medium rounded-xl text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-white cursor-pointer"
               >
-                <Search className="w-3.5 h-3.5 text-[#0B5D44] dark:text-[#34D399]" />
+                <Search className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-[#38BDF8]" />
                 <span className="hidden lg:inline">بحث سريع...</span>
-                <kbd className="hidden xl:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono rounded-md bg-black/5 dark:bg-white/10 text-[#4B5D57] dark:text-[#9CB0A9]">
+                <kbd className="hidden xl:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono rounded-md bg-black/5 dark:bg-white/10 text-[#475569] dark:text-[#94A3B8]">
                   Ctrl K
                 </kbd>
               </button>
@@ -189,12 +189,12 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={toggleDarkMode}
               aria-label={darkMode ? 'التبديل إلى الوضع النهاري' : 'التبديل إلى الوضع الليلي'}
               title={darkMode ? 'الوضع النهاري' : 'الوضع الليلي'}
-              className="btn-glass-secondary p-2.5 rounded-xl text-[#101A17] dark:text-[#EDF4F1] cursor-pointer"
+              className="btn-glass-secondary p-2.5 rounded-xl text-[#0F172A] dark:text-[#F1F5F9] cursor-pointer"
             >
               {darkMode ? (
-                <Sun className="w-4 h-4 text-[#E5C17A]" />
+                <Sun className="w-4 h-4 text-[#2DD4BF]" />
               ) : (
-                <Moon className="w-4 h-4 text-[#0B5D44]" />
+                <Moon className="w-4 h-4 text-[#1D4ED8]" />
               )}
             </button>
 
@@ -211,7 +211,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                           : { teacherId: loggedInTeacher.id }),
                       } as PortalRoute)
                     }
-                    className="btn-glass-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#0B5D44] dark:text-[#34D399] rounded-xl whitespace-nowrap cursor-pointer"
+                    className="btn-glass-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#1D4ED8] dark:text-[#38BDF8] rounded-xl whitespace-nowrap cursor-pointer"
                   >
                     <Award className="w-3.5 h-3.5" />
                     <span className="hidden sm:inline">
@@ -228,7 +228,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   </button>
                 </div>
               ) : (
-                <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl glass-subtle text-xs font-semibold text-[#0B5D44] dark:text-[#34D399]">
+                <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl glass-subtle text-xs font-semibold text-[#1D4ED8] dark:text-[#38BDF8]">
                   <UserCheck className="w-3.5 h-3.5" />
                   بوابة المعلمين
                 </span>
@@ -252,7 +252,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 type="button"
                 aria-label={mobileOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
                 onClick={() => setMobileOpen((prev) => !prev)}
-                className="md:hidden p-2.5 text-[#101A17] dark:text-[#EDF4F1] glass-subtle rounded-xl cursor-pointer"
+                className="md:hidden p-2.5 text-[#0F172A] dark:text-[#F1F5F9] glass-subtle rounded-xl cursor-pointer"
               >
                 {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>
@@ -262,7 +262,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Mobile Glass Drawer */}
         {showSchoolTabs && mobileOpen && (
-          <div className="md:hidden border-t border-white/40 dark:border-white/10 bg-white/90 dark:bg-[#0B1714]/95 backdrop-blur-2xl px-5 py-4 space-y-1.5">
+          <div className="md:hidden border-t border-white/40 dark:border-white/10 bg-white/90 dark:bg-[#0B1224]/95 backdrop-blur-2xl px-5 py-4 space-y-1.5">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const isActive =
@@ -276,8 +276,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                   onClick={() => handleNavClick(item.key)}
                   className={`w-full flex items-center gap-3 text-right px-4 py-2.5 text-sm font-semibold rounded-xl transition-colors cursor-pointer ${
                     isActive
-                      ? 'bg-[#0B5D44]/12 dark:bg-[#34D399]/15 text-[#0B5D44] dark:text-[#34D399]'
-                      : 'text-[#4B5D57] dark:text-[#9CB0A9] hover:bg-black/5 dark:hover:bg-white/5'
+                      ? 'bg-[#1D4ED8]/12 dark:bg-[#38BDF8]/15 text-[#1D4ED8] dark:text-[#38BDF8]'
+                      : 'text-[#475569] dark:text-[#94A3B8] hover:bg-black/5 dark:hover:bg-white/5'
                   }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
@@ -291,7 +291,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 setMobileOpen(false);
                 onNavigate({ view: 'initiatives' });
               }}
-              className="w-full text-right px-4 py-2.5 text-sm font-semibold rounded-xl text-[#4B5D57] dark:text-[#9CB0A9] hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer"
+              className="w-full text-right px-4 py-2.5 text-sm font-semibold rounded-xl text-[#475569] dark:text-[#94A3B8] hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer"
             >
               المبادرات المدرسية
             </button>
@@ -318,8 +318,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onClick={() => handleNavClick(item.key)}
                 className={`flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 rounded-xl text-[10px] font-semibold transition-all cursor-pointer ${
                   isActive
-                    ? 'bg-[#0B5D44]/12 dark:bg-[#34D399]/15 text-[#0B5D44] dark:text-[#34D399]'
-                    : 'text-[#4B5D57] dark:text-[#9CB0A9]'
+                    ? 'bg-[#1D4ED8]/12 dark:bg-[#38BDF8]/15 text-[#1D4ED8] dark:text-[#38BDF8]'
+                    : 'text-[#475569] dark:text-[#94A3B8]'
                 }`}
               >
                 <Icon className="w-4 h-4" />

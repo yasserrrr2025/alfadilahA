@@ -677,11 +677,11 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
       {/* Admin Masthead */}
       <div className="pb-6 border-b border-black/8 dark:border-white/10 flex flex-col lg:flex-row lg:items-end justify-between gap-5 no-print">
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-subtle text-[11px] font-semibold text-[#B58732] dark:text-[#E5C17A]">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-subtle text-[11px] font-semibold text-[#0D9488] dark:text-[#2DD4BF]">
             <Sparkles className="w-3.5 h-3.5" />
             <span>إدارة بوابة التميز المدرسي · {state.profile.schoolName}</span>
           </div>
-          <h1 className="font-editorial text-3xl md:text-4xl font-extrabold text-[#101A17] dark:text-[#EDF4F1]">
+          <h1 className="font-editorial text-3xl md:text-4xl font-extrabold text-[#0F172A] dark:text-[#F1F5F9]">
             صفحة مدير المدرسة ولوحة التحكم
           </h1>
         </div>
@@ -690,9 +690,9 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           <button
             type="button"
             onClick={() => onNavigate({ view: 'teacher' })}
-            className="btn-glass-secondary inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1] rounded-xl cursor-pointer"
+            className="btn-glass-secondary inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] rounded-xl cursor-pointer"
           >
-            <ExternalLink className="w-3.5 h-3.5 text-[#0B5D44] dark:text-[#34D399]" />
+            <ExternalLink className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-[#38BDF8]" />
             معاينة بوابة المعلم
           </button>
           <button
@@ -702,7 +702,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
               exitToPlatformHome();
               onNavigate({ view: 'home' });
             }}
-            className="btn-glass-secondary inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1] rounded-xl hover:bg-red-50/90 dark:hover:bg-red-950/40 hover:text-red-700 dark:hover:text-red-400 hover:border-red-300/60 transition-colors cursor-pointer"
+            className="btn-glass-secondary inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] rounded-xl hover:bg-red-50/90 dark:hover:bg-red-950/40 hover:text-red-700 dark:hover:text-red-400 hover:border-red-300/60 transition-colors cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
             تسجيل الخروج
@@ -718,18 +718,18 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           className="text-right glass-panel glass-panel-hover rounded-2xl p-5 space-y-3 cursor-pointer"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+            <span className="text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
               المعلمون المسجلون
             </span>
-            <span className="w-9 h-9 rounded-xl bg-[#0B5D44]/10 dark:bg-[#34D399]/15 text-[#0B5D44] dark:text-[#34D399] flex items-center justify-center">
+            <span className="w-9 h-9 rounded-xl bg-[#1D4ED8]/10 dark:bg-[#38BDF8]/15 text-[#1D4ED8] dark:text-[#38BDF8] flex items-center justify-center">
               <Users className="w-4 h-4" />
             </span>
           </div>
           <div className="flex items-baseline justify-between gap-2">
-            <p className="font-mono text-3xl font-bold text-[#101A17] dark:text-[#EDF4F1] tabular-nums">
+            <p className="font-mono text-3xl font-bold text-[#0F172A] dark:text-[#F1F5F9] tabular-nums">
               {summary.teachersCount}
             </p>
-            <span className="text-[11px] font-semibold text-[#0B5D44] dark:text-[#34D399] tabular-nums">
+            <span className="text-[11px] font-semibold text-[#1D4ED8] dark:text-[#38BDF8] tabular-nums">
               مشاركة {summary.teacherParticipationRate}%
             </span>
           </div>
@@ -741,15 +741,15 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           className="text-right glass-panel glass-panel-hover rounded-2xl p-5 space-y-3 cursor-pointer"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+            <span className="text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
               الشواهد والاعتماد
             </span>
-            <span className="w-9 h-9 rounded-xl bg-[#B58732]/12 dark:bg-[#E5C17A]/15 text-[#B58732] dark:text-[#E5C17A] flex items-center justify-center">
+            <span className="w-9 h-9 rounded-xl bg-[#0D9488]/12 dark:bg-[#2DD4BF]/15 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center">
               <FileCheck2 className="w-4 h-4" />
             </span>
           </div>
           <div className="flex items-baseline justify-between gap-2">
-            <p className="font-mono text-3xl font-bold text-[#101A17] dark:text-[#EDF4F1] tabular-nums">
+            <p className="font-mono text-3xl font-bold text-[#0F172A] dark:text-[#F1F5F9] tabular-nums">
               {summary.totalEvidencesCount}
             </p>
             {summary.pendingReviewEvidencesCount > 0 ? (
@@ -757,7 +757,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                 {summary.pendingReviewEvidencesCount} بانتظار الاعتماد
               </span>
             ) : (
-              <span className="text-[11px] font-medium text-[#4B5D57] dark:text-[#9CB0A9]">
+              <span className="text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]">
                 محدّث بالكامل
               </span>
             )}
@@ -770,25 +770,25 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           className="text-right glass-panel glass-panel-hover rounded-2xl p-5 space-y-3 cursor-pointer"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+            <span className="text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
               اكتمال مؤشرات التقويم
             </span>
-            <span className="w-9 h-9 rounded-xl bg-[#0B5D44]/10 dark:bg-[#34D399]/15 text-[#0B5D44] dark:text-[#34D399] flex items-center justify-center">
+            <span className="w-9 h-9 rounded-xl bg-[#1D4ED8]/10 dark:bg-[#38BDF8]/15 text-[#1D4ED8] dark:text-[#38BDF8] flex items-center justify-center">
               <BarChart3 className="w-4 h-4" />
             </span>
           </div>
           <div className="space-y-2">
             <div className="flex items-baseline justify-between gap-2">
-              <p className="font-mono text-3xl font-bold text-[#0B5D44] dark:text-[#34D399] tabular-nums">
+              <p className="font-mono text-3xl font-bold text-[#1D4ED8] dark:text-[#38BDF8] tabular-nums">
                 {summary.completionRate}%
               </p>
-              <span className="text-[11px] font-mono text-[#4B5D57] dark:text-[#9CB0A9] tabular-nums">
+              <span className="text-[11px] font-mono text-[#475569] dark:text-[#94A3B8] tabular-nums">
                 {summary.completedIndicators}/{summary.indicatorsCount}
               </span>
             </div>
             <div className="w-full h-1.5 bg-black/6 dark:bg-white/10 rounded-full overflow-hidden">
               <div
-                className="h-full bg-gradient-to-l from-[#0B5D44] to-[#2BB686] dark:from-[#34D399] dark:to-[#10B981] rounded-full transition-all duration-500"
+                className="h-full bg-gradient-to-l from-[#1D4ED8] to-[#06B6D4] dark:from-[#38BDF8] dark:to-[#0EA5E9] rounded-full transition-all duration-500"
                 style={{ width: `${summary.completionRate}%` }}
               />
             </div>
@@ -801,7 +801,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           className="text-right glass-panel glass-panel-hover rounded-2xl p-5 space-y-3 cursor-pointer"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+            <span className="text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
               الربط السحابي (Google)
             </span>
             <span
@@ -821,11 +821,11 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                   googleConnected ? 'bg-emerald-500 live-dot' : 'bg-amber-500'
                 }`}
               />
-              <span className="text-sm font-bold text-[#101A17] dark:text-[#EDF4F1]">
+              <span className="text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                 {googleConnected ? 'متصل ونشط' : 'بانتظار الربط'}
               </span>
             </div>
-            <p className="text-[11px] text-[#4B5D57] dark:text-[#9CB0A9] truncate">
+            <p className="text-[11px] text-[#475569] dark:text-[#94A3B8] truncate">
               {googleConnected
                 ? state.cloudConfig.driveFolderId
                   ? `Drive مفعّل · ${state.cloudConfig.spreadsheetId ? 'Sheets مرتبط' : 'جاهز لـ Sheets'}`
@@ -840,12 +840,12 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
       <section className="glass-panel rounded-2xl p-5 space-y-4 no-print">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
-            <span className="w-10 h-10 rounded-xl bg-[#0B5D44]/10 dark:bg-[#34D399]/15 text-[#0B5D44] dark:text-[#34D399] flex items-center justify-center shrink-0">
+            <span className="w-10 h-10 rounded-xl bg-[#1D4ED8]/10 dark:bg-[#38BDF8]/15 text-[#1D4ED8] dark:text-[#38BDF8] flex items-center justify-center shrink-0">
               <Link2 className="w-5 h-5" />
             </span>
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-xs sm:text-sm font-bold text-[#101A17] dark:text-[#EDF4F1]">
+                <h2 className="text-xs sm:text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                   الرابط المخصص لدخول معلمي «{state.profile.schoolName}»
                 </h2>
                 <span
@@ -875,9 +875,9 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                         : 'تعذر الاتصال السحابي'}
                 </span>
               </div>
-              <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
+              <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
                 هذا الرابط مخصص لمدرستك فقط (معرّف المدرسة:{' '}
-                <span className="font-mono font-bold text-[#0B5D44] dark:text-[#34D399]">{schoolId}</span>
+                <span className="font-mono font-bold text-[#1D4ED8] dark:text-[#38BDF8]">{schoolId}</span>
                 ). عند إرساله للمعلمين يدخلون مباشرة بقائمة معلمي مدرستك من أي جوال أو جهاز.
               </p>
             </div>
@@ -890,7 +890,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
               value={teacherPortalUrl}
               dir="ltr"
               aria-label="الرابط المخصص لبوابة دخول معلمي المدرسة"
-              className="px-3.5 py-2.5 text-xs font-mono glass-input rounded-xl text-[#101A17] dark:text-[#EDF4F1] w-full sm:w-72"
+              className="px-3.5 py-2.5 text-xs font-mono glass-input rounded-xl text-[#0F172A] dark:text-[#F1F5F9] w-full sm:w-72"
             />
             <button
               type="button"
@@ -912,10 +912,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                   showNotice(res.error || 'تعذر المزامنة السحابية.', 'err');
                 }
               }}
-              className="btn-glass-secondary inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1] rounded-xl whitespace-nowrap cursor-pointer"
+              className="btn-glass-secondary inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] rounded-xl whitespace-nowrap cursor-pointer"
             >
               <RefreshCw
-                className={`w-3.5 h-3.5 text-[#0B5D44] dark:text-[#34D399] ${
+                className={`w-3.5 h-3.5 text-[#1D4ED8] dark:text-[#38BDF8] ${
                   cloudDbStatus === 'saving' ? 'animate-spin' : ''
                 }`}
               />
@@ -924,7 +924,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
             <button
               type="button"
               onClick={() => setEditingSchoolSlug((prev) => !prev)}
-              className="btn-glass-secondary px-3.5 py-2.5 text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9] rounded-xl whitespace-nowrap cursor-pointer"
+              className="btn-glass-secondary px-3.5 py-2.5 text-xs font-semibold text-[#475569] dark:text-[#94A3B8] rounded-xl whitespace-nowrap cursor-pointer"
             >
               تخصيص المعرّف
             </button>
@@ -933,7 +933,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
 
         {editingSchoolSlug && (
           <div className="pt-3 border-t border-black/8 dark:border-white/10 flex flex-col sm:flex-row sm:items-center gap-2.5">
-            <label className="text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9] shrink-0">
+            <label className="text-xs font-semibold text-[#475569] dark:text-[#94A3B8] shrink-0">
               معرّف المدرسة في الرابط (أحرف إنجليزية وأرقام فقط):
             </label>
             <input
@@ -1028,8 +1028,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                 onClick={() => setTab(item.id as AdminTab)}
                 className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
                   isActive
-                    ? 'bg-white dark:bg-[#142620] text-[#0B5D44] dark:text-[#34D399] shadow-sm'
-                    : 'text-[#4B5D57] dark:text-[#9CB0A9] hover:text-[#101A17] dark:hover:text-white hover:bg-white/45 dark:hover:bg-white/5'
+                    ? 'bg-white dark:bg-[#172554] text-[#1D4ED8] dark:text-[#38BDF8] shadow-sm'
+                    : 'text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-white hover:bg-white/45 dark:hover:bg-white/5'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -1043,8 +1043,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                       item.badgeAlert
                         ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
                         : isActive
-                          ? 'bg-[#0B5D44]/10 dark:bg-[#34D399]/15 text-[#0B5D44] dark:text-[#34D399]'
-                          : 'bg-black/6 dark:bg-white/10 text-[#4B5D57] dark:text-[#9CB0A9]'
+                          ? 'bg-[#1D4ED8]/10 dark:bg-[#38BDF8]/15 text-[#1D4ED8] dark:text-[#38BDF8]'
+                          : 'bg-black/6 dark:bg-white/10 text-[#475569] dark:text-[#94A3B8]'
                     }`}
                   >
                     {item.badge}
@@ -1065,15 +1065,15 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
               onSubmit={handleManualAddTeacher}
               className="lg:col-span-5 glass-panel rounded-2xl p-6 space-y-4"
             >
-              <div className="flex items-center gap-2 pb-3 border-b border-[#E3E1D8] dark:border-[#1E2B27]">
-                <UserPlus className="w-4 h-4 text-[#0A4A36] dark:text-[#34D399]" />
-                <h2 className="text-base font-semibold text-[#141716] dark:text-[#F1F5F3]">
+              <div className="flex items-center gap-2 pb-3 border-b border-[#DCE6F4] dark:border-[#1E293B]">
+                <UserPlus className="w-4 h-4 text-[#1D4ED8] dark:text-[#38BDF8]" />
+                <h2 className="text-base font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
                   إضافة معلم يدوياً
                 </h2>
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
+                <label className="block text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                   اسم المعلم *
                 </label>
                 <input
@@ -1087,7 +1087,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
+                <label className="block text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                   رقم السجل المدني (10 أرقام) *
                 </label>
                 <input
@@ -1102,7 +1102,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
+                <label className="block text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                   التخصص / القسم (اختياري)
                 </label>
                 <input
@@ -1124,26 +1124,26 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
 
             {/* Smart Excel / CSV & Google Sheets Importer */}
             <div className="lg:col-span-7 glass-panel rounded-2xl p-6 space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#E3E1D8] dark:border-[#1E2B27]">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#DCE6F4] dark:border-[#1E293B]">
                 <div className="flex items-center gap-2">
-                  <FileSpreadsheet className="w-4 h-4 text-[#0A4A36] dark:text-[#34D399]" />
-                  <h2 className="text-base font-semibold text-[#141716] dark:text-[#F1F5F3]">
+                  <FileSpreadsheet className="w-4 h-4 text-[#1D4ED8] dark:text-[#38BDF8]" />
+                  <h2 className="text-base font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
                     استيراد ذكي عبر ملف Excel أو Google Sheets
                   </h2>
                 </div>
                 <button
                   type="button"
                   onClick={downloadTeachersTemplateXlsx}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0A4A36] dark:text-[#34D399] hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1D4ED8] dark:text-[#38BDF8] hover:underline cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
                   تحميل نموذج Excel جاهز
                 </button>
               </div>
 
-              <p className="text-xs text-[#525856] dark:text-[#9CA8A3] leading-relaxed">
+              <p className="text-xs text-[#475569] dark:text-[#94A3B8] leading-relaxed">
                 ارفع أي ملف Excel (`.xlsx` / `.xls`) أو CSV يحتوي على أعمدة{' '}
-                <strong className="text-[#141716] dark:text-[#F1F5F3]">
+                <strong className="text-[#0F172A] dark:text-[#F1F5F9]">
                   اسم المعلم | السجل المدني
                 </strong>
                 . يقوم المحرك الذكي تلقائياً بالتعرف على الأعمدة حتى مع اختلاف ترتيبها، وتحويل
@@ -1162,13 +1162,13 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                   type="button"
                   disabled={parsingFile}
                   onClick={() => excelInputRef.current?.click()}
-                  className="flex flex-col items-center justify-center gap-2 p-6 bg-[#F8F8F5] dark:bg-[#0F1614] border border-dashed border-[#0A4A36]/50 dark:border-[#34D399]/50 rounded-lg hover:bg-[#F0EFEA] dark:hover:bg-[#17211E] transition-colors cursor-pointer"
+                  className="flex flex-col items-center justify-center gap-2 p-6 bg-[#F8FAFC] dark:bg-[#0F172A] border border-dashed border-[#1D4ED8]/50 dark:border-[#38BDF8]/50 rounded-lg hover:bg-[#EFF4FB] dark:hover:bg-[#1E293B] transition-colors cursor-pointer"
                 >
-                  <Upload className="w-5 h-5 text-[#0A4A36] dark:text-[#34D399]" />
-                  <span className="text-xs font-semibold text-[#141716] dark:text-[#F1F5F3]">
+                  <Upload className="w-5 h-5 text-[#1D4ED8] dark:text-[#38BDF8]" />
+                  <span className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
                     {parsingFile ? 'جاري المعالجة الذكية للملف...' : 'رفع ملف Excel أو CSV'}
                   </span>
-                  <span className="text-[11px] text-[#525856] dark:text-[#9CA8A3]">
+                  <span className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                     اسم المعلم | السجل المدني
                   </span>
                 </button>
@@ -1182,15 +1182,15 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                       setTab('cloud');
                     }
                   }}
-                  className="flex flex-col items-center justify-center gap-2 p-6 bg-[#F8F8F5] dark:bg-[#0F1614] border border-dashed border-[#A67C2E]/60 rounded-lg hover:bg-[#F0EFEA] dark:hover:bg-[#17211E] transition-colors cursor-pointer"
+                  className="flex flex-col items-center justify-center gap-2 p-6 bg-[#F8FAFC] dark:bg-[#0F172A] border border-dashed border-[#0D9488]/60 rounded-lg hover:bg-[#EFF4FB] dark:hover:bg-[#1E293B] transition-colors cursor-pointer"
                 >
-                  <Cloud className="w-5 h-5 text-[#A67C2E]" />
-                  <span className="text-xs font-semibold text-[#141716] dark:text-[#F1F5F3]">
+                  <Cloud className="w-5 h-5 text-[#0D9488]" />
+                  <span className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
                     {googleConnected && state.cloudConfig.spreadsheetId
                       ? 'سحب الأسماء من Google Sheets الآن'
                       : 'استيراد ومزامنة من Google Sheets'}
                   </span>
-                  <span className="text-[11px] text-[#525856] dark:text-[#9CA8A3]">
+                  <span className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                     {googleConnected ? 'حساب Google متصل' : 'اضغط لربط حساب Google Sheets'}
                   </span>
                 </button>
@@ -1198,13 +1198,13 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
 
               {/* Smart Preview Result Panel */}
               {smartPreview && (
-                <div className="border border-[#0A4A36]/40 dark:border-[#34D399]/40 rounded-lg overflow-hidden bg-[#F8F8F5] dark:bg-[#0F1614]">
-                  <div className="px-4 py-3 border-b border-[#E3E1D8] dark:border-[#1E2B27] flex flex-wrap items-center justify-between gap-2">
+                <div className="border border-[#1D4ED8]/40 dark:border-[#38BDF8]/40 rounded-lg overflow-hidden bg-[#F8FAFC] dark:bg-[#0F172A]">
+                  <div className="px-4 py-3 border-b border-[#DCE6F4] dark:border-[#1E293B] flex flex-wrap items-center justify-between gap-2">
                     <div className="space-y-0.5">
-                      <p className="text-xs font-semibold text-[#141716] dark:text-[#F1F5F3]">
+                      <p className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
                         نتائج المعالجة الذكية — {smartSourceLabel}
                       </p>
-                      <p className="text-[11px] text-[#525856] dark:text-[#9CA8A3] tabular-nums">
+                      <p className="text-[11px] text-[#475569] dark:text-[#94A3B8] tabular-nums">
                         صالح: {smartPreview.validCount} · مكرر: {smartPreview.duplicateCount} · غير
                         صالح: {smartPreview.invalidCount}
                       </p>
@@ -1221,30 +1221,30 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                       <button
                         type="button"
                         onClick={() => setSmartPreview(null)}
-                        className="px-2.5 py-1.5 text-xs text-[#525856] dark:text-[#9CA8A3] cursor-pointer"
+                        className="px-2.5 py-1.5 text-xs text-[#475569] dark:text-[#94A3B8] cursor-pointer"
                       >
                         إلغاء
                       </button>
                     </div>
                   </div>
-                  <div className="max-h-56 overflow-y-auto divide-y divide-[#E3E1D8] dark:divide-[#1E2B27] text-xs">
+                  <div className="max-h-56 overflow-y-auto divide-y divide-[#DCE6F4] dark:divide-[#1E293B] text-xs">
                     {smartPreview.rows.map((r, i) => (
                       <div
                         key={i}
-                        className="px-4 py-2 flex items-center justify-between gap-3 bg-white dark:bg-[#121A18]"
+                        className="px-4 py-2 flex items-center justify-between gap-3 bg-white dark:bg-[#0F172A]"
                       >
                         <div className="min-w-0">
-                          <p className="font-medium text-[#141716] dark:text-[#F1F5F3] truncate">
+                          <p className="font-medium text-[#0F172A] dark:text-[#F1F5F9] truncate">
                             {r.name}
                           </p>
-                          <p className="font-mono text-[11px] text-[#525856] dark:text-[#9CA8A3]">
+                          <p className="font-mono text-[11px] text-[#475569] dark:text-[#94A3B8]">
                             {r.civilId} · {r.specialty}
                           </p>
                         </div>
                         <span
                           className={`text-[11px] font-medium shrink-0 ${
                             r.status === 'valid'
-                              ? 'text-[#0E6B4B] dark:text-[#34D399]'
+                              ? 'text-[#1D4ED8] dark:text-[#38BDF8]'
                               : r.status === 'duplicate'
                                 ? 'text-[#B45309] dark:text-[#FBBF24]'
                                 : 'text-red-600 dark:text-red-400'
@@ -1262,40 +1262,40 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
 
           {/* Registered Teachers Table */}
           <div className="glass-panel rounded-2xl overflow-hidden">
-            <div className="px-6 py-4 bg-[#F8F8F5] dark:bg-[#0F1614] border-b border-[#E3E1D8] dark:border-[#1E2B27] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="px-6 py-4 bg-[#F8FAFC] dark:bg-[#0F172A] border-b border-[#DCE6F4] dark:border-[#1E293B] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <h2 className="text-base font-semibold text-[#141716] dark:text-[#F1F5F3]">
+                <h2 className="text-base font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
                   قائمة معلمي ثانوية الفضيلة الأولى ({state.teachers.length})
                 </h2>
                 <button
                   type="button"
                   onClick={() => setShowFullIds((prev) => !prev)}
-                  className="inline-flex items-center gap-1 text-xs text-[#525856] dark:text-[#9CA8A3] hover:text-[#0A4A36] dark:hover:text-[#34D399] cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs text-[#475569] dark:text-[#94A3B8] hover:text-[#1D4ED8] dark:hover:text-[#38BDF8] cursor-pointer"
                 >
                   {showFullIds ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                   {showFullIds ? 'إخفاء السجل المدني' : 'إظهار السجل المدني'}
                 </button>
               </div>
               <div className="relative w-full sm:w-64">
-                <Search className="w-3.5 h-3.5 text-[#525856] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-3.5 h-3.5 text-[#475569] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={teacherSearch}
                   onChange={(e) => setTeacherSearch(e.target.value)}
                   placeholder="بحث بالاسم أو السجل المدني..."
-                  className="w-full pr-8 pl-3 py-1.5 text-xs bg-white dark:bg-[#121A18] border border-[#E3E1D8] dark:border-[#1E2B27] rounded-md"
+                  className="w-full pr-8 pl-3 py-1.5 text-xs bg-white dark:bg-[#0F172A] border border-[#DCE6F4] dark:border-[#1E293B] rounded-md"
                 />
               </div>
             </div>
 
             {filteredTeachers.length === 0 ? (
               <div className="p-10 text-center space-y-2">
-                <p className="font-editorial text-2xl font-bold text-[#141716] dark:text-[#F1F5F3]">
+                <p className="font-editorial text-2xl font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                   {state.teachers.length === 0
                     ? 'لم يتم إضافة أي معلم بعد'
                     : 'لا توجد نتائج مطابقة للبحث'}
                 </p>
-                <p className="text-xs text-[#525856] dark:text-[#9CA8A3]">
+                <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
                   أضف المعلمين يدوياً من النموذج أعلاه، أو ارفع ملف Excel / اسحب الأسماء من Google Sheets.
                 </p>
               </div>
@@ -1303,7 +1303,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
               <div className="overflow-x-auto">
                 <table className="w-full text-right border-collapse">
                   <thead>
-                    <tr className="border-b border-[#E3E1D8] dark:border-[#1E2B27] text-xs text-[#525856] dark:text-[#9CA8A3] bg-[#F8F8F5]/60 dark:bg-[#0F1614]/60">
+                    <tr className="border-b border-[#DCE6F4] dark:border-[#1E293B] text-xs text-[#475569] dark:text-[#94A3B8] bg-[#F8FAFC]/60 dark:bg-[#0F172A]/60">
                       <th className="py-3 px-4">اسم المعلم</th>
                       <th className="py-3 px-4">السجل المدني</th>
                       <th className="py-3 px-4">التخصص</th>
@@ -1311,22 +1311,22 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                       <th className="py-3 px-4 text-left">إجراءات</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E3E1D8] dark:divide-[#1E2B27] text-sm">
+                  <tbody className="divide-y divide-[#DCE6F4] dark:divide-[#1E293B] text-sm">
                     {filteredTeachers.map((ts) => (
                       <tr
                         key={ts.teacher.id}
-                        className="hover:bg-[#F8F8F5] dark:hover:bg-[#17211E] transition-colors"
+                        className="hover:bg-[#F8FAFC] dark:hover:bg-[#1E293B] transition-colors"
                       >
-                        <td className="py-3.5 px-4 font-medium text-[#141716] dark:text-[#F1F5F3]">
+                        <td className="py-3.5 px-4 font-medium text-[#0F172A] dark:text-[#F1F5F9]">
                           {ts.teacher.name}
                         </td>
-                        <td className="py-3.5 px-4 font-mono text-xs text-[#525856] dark:text-[#9CA8A3] tabular-nums">
+                        <td className="py-3.5 px-4 font-mono text-xs text-[#475569] dark:text-[#94A3B8] tabular-nums">
                           {maskCivilId(ts.teacher.civilId)}
                         </td>
-                        <td className="py-3.5 px-4 text-xs text-[#525856] dark:text-[#9CA8A3]">
+                        <td className="py-3.5 px-4 text-xs text-[#475569] dark:text-[#94A3B8]">
                           {ts.teacher.specialty}
                         </td>
-                        <td className="py-3.5 px-4 text-center font-mono text-xs font-bold text-[#0A4A36] dark:text-[#34D399] tabular-nums">
+                        <td className="py-3.5 px-4 text-center font-mono text-xs font-bold text-[#1D4ED8] dark:text-[#38BDF8] tabular-nums">
                           {ts.evidencesCount}
                         </td>
                         <td className="py-3.5 px-4">
@@ -1339,16 +1339,16 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                                   teacherId: ts.teacher.id,
                                 })
                               }
-                              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-[#F8F8F5] dark:bg-[#17211E] border border-[#E3E1D8] dark:border-[#24332E] text-[#141716] dark:text-[#F1F5F3] rounded hover:border-[#0A4A36] dark:hover:border-[#34D399] cursor-pointer whitespace-nowrap"
+                              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-[#F8FAFC] dark:bg-[#1E293B] border border-[#DCE6F4] dark:border-[#334155] text-[#0F172A] dark:text-[#F1F5F9] rounded hover:border-[#1D4ED8] dark:hover:border-[#38BDF8] cursor-pointer whitespace-nowrap"
                             >
-                              <Award className="w-3.5 h-3.5 text-[#A67C2E]" />
+                              <Award className="w-3.5 h-3.5 text-[#0D9488]" />
                               صفحة الإنجاز
                             </button>
                             <button
                               type="button"
                               onClick={() => requestDeleteTeacher(ts.teacher)}
                               aria-label={`حذف المعلم ${ts.teacher.name}`}
-                              className="p-1.5 text-[#525856] dark:text-[#9CA8A3] hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 rounded cursor-pointer"
+                              className="p-1.5 text-[#475569] dark:text-[#94A3B8] hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 rounded cursor-pointer"
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -1369,10 +1369,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
         <div className="space-y-8">
           <div className="flex flex-wrap items-center justify-between gap-4 no-print">
             <div>
-              <h2 className="font-editorial text-2xl md:text-3xl font-bold text-[#141716] dark:text-[#F1F5F3]">
+              <h2 className="font-editorial text-2xl md:text-3xl font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                 تقرير أداء المعلمين والإحصائية الشاملة
               </h2>
-              <p className="text-xs text-[#525856] dark:text-[#9CA8A3] mt-1">
+              <p className="text-xs text-[#475569] dark:text-[#94A3B8] mt-1">
                 متابعة فورية لمشاركات جميع معلمي ثانوية الفضيلة الأولى وتصدير تقرير Excel رسمي.
               </p>
             </div>
@@ -1395,7 +1395,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium bg-white dark:bg-[#121A18] border border-[#E3E1D8] dark:border-[#1E2B27] text-[#141716] dark:text-[#F1F5F3] rounded-md cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium bg-white dark:bg-[#0F172A] border border-[#DCE6F4] dark:border-[#1E293B] text-[#0F172A] dark:text-[#F1F5F9] rounded-md cursor-pointer"
               >
                 <Printer className="w-3.5 h-3.5" />
                 طباعة التقرير
@@ -1404,34 +1404,34 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           </div>
 
           {/* Comprehensive Teacher KPIs */}
-          <div className="grid grid-cols-2 lg:grid-cols-5 glass-panel rounded-2xl divide-y lg:divide-y-0 lg:divide-x lg:divide-x-reverse divide-[#E3E1D8] dark:divide-[#1E2B27]">
+          <div className="grid grid-cols-2 lg:grid-cols-5 glass-panel rounded-2xl divide-y lg:divide-y-0 lg:divide-x lg:divide-x-reverse divide-[#DCE6F4] dark:divide-[#1E293B]">
             <div className="p-5 space-y-1">
-              <p className="text-xs text-[#525856] dark:text-[#9CA8A3]">إجمالي المعلمين</p>
-              <p className="font-mono text-2xl font-bold text-[#141716] dark:text-[#F1F5F3] tabular-nums">
+              <p className="text-xs text-[#475569] dark:text-[#94A3B8]">إجمالي المعلمين</p>
+              <p className="font-mono text-2xl font-bold text-[#0F172A] dark:text-[#F1F5F9] tabular-nums">
                 {summary.teachersCount}
               </p>
             </div>
             <div className="p-5 space-y-1">
-              <p className="text-xs text-[#525856] dark:text-[#9CA8A3]">المعلمون المشاركون</p>
-              <p className="font-mono text-2xl font-bold text-[#0A4A36] dark:text-[#34D399] tabular-nums">
+              <p className="text-xs text-[#475569] dark:text-[#94A3B8]">المعلمون المشاركون</p>
+              <p className="font-mono text-2xl font-bold text-[#1D4ED8] dark:text-[#38BDF8] tabular-nums">
                 {summary.activeTeachersCount}
               </p>
             </div>
             <div className="p-5 space-y-1">
-              <p className="text-xs text-[#525856] dark:text-[#9CA8A3]">نسبة المشاركة العامة</p>
-              <p className="font-mono text-2xl font-bold text-[#A67C2E] tabular-nums">
+              <p className="text-xs text-[#475569] dark:text-[#94A3B8]">نسبة المشاركة العامة</p>
+              <p className="font-mono text-2xl font-bold text-[#0D9488] tabular-nums">
                 {summary.teacherParticipationRate}%
               </p>
             </div>
             <div className="p-5 space-y-1">
-              <p className="text-xs text-[#525856] dark:text-[#9CA8A3]">إجمالي الشواهد</p>
-              <p className="font-mono text-2xl font-bold text-[#141716] dark:text-[#F1F5F3] tabular-nums">
+              <p className="text-xs text-[#475569] dark:text-[#94A3B8]">إجمالي الشواهد</p>
+              <p className="font-mono text-2xl font-bold text-[#0F172A] dark:text-[#F1F5F9] tabular-nums">
                 {summary.totalEvidencesCount}
               </p>
             </div>
             <div className="p-5 space-y-1 col-span-2 lg:col-span-1">
-              <p className="text-xs text-[#525856] dark:text-[#9CA8A3]">المتوسط لكل معلم</p>
-              <p className="font-mono text-2xl font-bold text-[#141716] dark:text-[#F1F5F3] tabular-nums">
+              <p className="text-xs text-[#475569] dark:text-[#94A3B8]">المتوسط لكل معلم</p>
+              <p className="font-mono text-2xl font-bold text-[#0F172A] dark:text-[#F1F5F9] tabular-nums">
                 {avgEvidencesPerTeacher}
               </p>
             </div>
@@ -1440,7 +1440,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           {/* Chart: Top Teachers */}
           {topTeachersChartData.length > 0 && (
             <div className="glass-panel rounded-2xl p-6 space-y-4">
-              <h3 className="font-editorial text-xl font-bold text-[#141716] dark:text-[#F1F5F3]">
+              <h3 className="font-editorial text-xl font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                 أكثر المعلمين إسهاماً في توثيق الشواهد
               </h3>
               <div className="h-[270px] w-full" dir="ltr">
@@ -1449,21 +1449,21 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                     data={topTeachersChartData}
                     margin={{ top: 10, right: 16, left: 0, bottom: 8 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E3E1D8" strokeOpacity={0.35} vertical={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#DCE6F4" strokeOpacity={0.35} vertical={false} />
                     <XAxis dataKey="name" tick={{ fill: '#717B77', fontSize: 12 }} />
                     <YAxis allowDecimals={false} tick={{ fill: '#717B77', fontSize: 11 }} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#121A18',
-                        borderColor: '#1E2B27',
+                        backgroundColor: '#0F172A',
+                        borderColor: '#1E293B',
                         borderRadius: '6px',
                         fontSize: '12px',
-                        color: '#F1F5F3',
+                        color: '#F1F5F9',
                         direction: 'rtl',
                       }}
                     />
-                    <Bar dataKey="شواهد المؤشرات" fill="#0B5D44" radius={[4, 4, 0, 0]} maxBarSize={38} />
-                    <Bar dataKey="شواهد المبادرات" fill="#B58732" radius={[4, 4, 0, 0]} maxBarSize={38} />
+                    <Bar dataKey="شواهد المؤشرات" fill="#1D4ED8" radius={[4, 4, 0, 0]} maxBarSize={38} />
+                    <Bar dataKey="شواهد المبادرات" fill="#0D9488" radius={[4, 4, 0, 0]} maxBarSize={38} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -1482,8 +1482,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                       onClick={() => setReportTierFilter(tier)}
                       className={`px-3 py-1.5 text-xs font-semibold rounded-lg cursor-pointer whitespace-nowrap ${
                         reportTierFilter === tier
-                          ? 'bg-white dark:bg-[#1C2824] text-[#0B5D44] dark:text-[#34D399] shadow-xs'
-                          : 'text-[#4B5D57] dark:text-[#9CB0A9]'
+                          ? 'bg-white dark:bg-[#1E293B] text-[#1D4ED8] dark:text-[#38BDF8] shadow-xs'
+                          : 'text-[#475569] dark:text-[#94A3B8]'
                       }`}
                     >
                       {tier === 'all' ? 'الجميع' : tier}
@@ -1501,7 +1501,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
             </div>
 
             {filteredReportList.length === 0 ? (
-              <div className="p-10 text-center text-sm text-[#4B5D57] dark:text-[#9CB0A9]">
+              <div className="p-10 text-center text-sm text-[#475569] dark:text-[#94A3B8]">
                 {state.teachers.length === 0
                   ? 'أضف المعلمين من تبويب «إعداد وإضافة المعلمين» ليظهر تقريرهم التفصيلي هنا.'
                   : 'لا توجد بيانات مطابقة لهذا التصنيف.'}
@@ -1510,7 +1510,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
               <div className="overflow-x-auto">
                 <table className="w-full text-right border-collapse">
                   <thead>
-                    <tr className="border-b border-black/8 dark:border-white/10 text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
+                    <tr className="border-b border-black/8 dark:border-white/10 text-xs text-[#475569] dark:text-[#94A3B8]">
                       <th className="py-3 px-4">#</th>
                       <th className="py-3 px-4">اسم المعلم</th>
                       <th className="py-3 px-4">التخصص</th>
@@ -1528,22 +1528,22 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                         key={ts.teacher.id}
                         className="hover:bg-white/45 dark:hover:bg-white/[0.03]"
                       >
-                        <td className="py-3 px-4 font-mono text-xs text-[#4B5D57] tabular-nums">
+                        <td className="py-3 px-4 font-mono text-xs text-[#475569] tabular-nums">
                           {idx + 1}
                         </td>
-                        <td className="py-3 px-4 font-semibold text-[#101A17] dark:text-[#EDF4F1]">
+                        <td className="py-3 px-4 font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
                           {ts.teacher.name}
                         </td>
-                        <td className="py-3 px-4 text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
+                        <td className="py-3 px-4 text-xs text-[#475569] dark:text-[#94A3B8]">
                           {ts.teacher.specialty}
                         </td>
-                        <td className="py-3 px-4 text-center font-mono font-bold text-[#101A17] dark:text-[#EDF4F1] tabular-nums">
+                        <td className="py-3 px-4 text-center font-mono font-bold text-[#0F172A] dark:text-[#F1F5F9] tabular-nums">
                           {ts.evidencesCount}
                         </td>
-                        <td className="py-3 px-4 text-center font-mono text-xs font-semibold text-[#0B5D44] dark:text-[#34D399] tabular-nums">
+                        <td className="py-3 px-4 text-center font-mono text-xs font-semibold text-[#1D4ED8] dark:text-[#38BDF8] tabular-nums">
                           {ts.indicatorEvidencesCount}
                         </td>
-                        <td className="py-3 px-4 text-center font-mono text-xs font-semibold text-[#B58732] dark:text-[#E5C17A] tabular-nums">
+                        <td className="py-3 px-4 text-center font-mono text-xs font-semibold text-[#0D9488] dark:text-[#2DD4BF] tabular-nums">
                           {ts.initiativeEvidencesCount}
                         </td>
                         <td className="py-3 px-4 text-center font-mono text-xs tabular-nums">
@@ -1553,10 +1553,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                           <span
                             className={
                               ts.tierLabel === 'سفير التميز' || ts.tierLabel === 'مشارك متميز'
-                                ? 'text-[#0B5D44] dark:text-[#34D399]'
+                                ? 'text-[#1D4ED8] dark:text-[#38BDF8]'
                                 : ts.tierLabel === 'نشط'
-                                  ? 'text-[#B58732] dark:text-[#E5C17A]'
-                                  : 'text-[#4B5D57] dark:text-[#9CB0A9]'
+                                  ? 'text-[#0D9488] dark:text-[#2DD4BF]'
+                                  : 'text-[#475569] dark:text-[#94A3B8]'
                             }
                           >
                             {ts.tierLabel}
@@ -1567,7 +1567,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                             <button
                               type="button"
                               onClick={() => setCertificateTeacherStats(ts)}
-                              className="inline-flex items-center gap-1 text-xs font-semibold text-[#B58732] dark:text-[#E5C17A] hover:underline cursor-pointer whitespace-nowrap"
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-[#0D9488] dark:text-[#2DD4BF] hover:underline cursor-pointer whitespace-nowrap"
                             >
                               <Award className="w-3.5 h-3.5" />
                               شهادة شكر
@@ -1577,7 +1577,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                               onClick={() =>
                                 onNavigate({ view: 'teacher-portfolio', teacherId: ts.teacher.id })
                               }
-                              className="text-xs font-semibold text-[#0B5D44] dark:text-[#34D399] hover:underline cursor-pointer whitespace-nowrap"
+                              className="text-xs font-semibold text-[#1D4ED8] dark:text-[#38BDF8] hover:underline cursor-pointer whitespace-nowrap"
                             >
                               ملف الإنجاز
                             </button>
@@ -1603,14 +1603,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                 className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${
                   googleConnected
                     ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
-                    : 'bg-[#0B5D44]/10 dark:bg-[#34D399]/15 text-[#0B5D44] dark:text-[#34D399]'
+                    : 'bg-[#1D4ED8]/10 dark:bg-[#38BDF8]/15 text-[#1D4ED8] dark:text-[#38BDF8]'
                 }`}
               >
                 <Cloud className="w-6 h-6" />
               </div>
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <h2 className="font-editorial text-xl md:text-2xl font-bold text-[#101A17] dark:text-[#EDF4F1]">
+                  <h2 className="font-editorial text-xl md:text-2xl font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                     الربط السحابي مع Google Drive و Google Sheets
                   </h2>
                   <span
@@ -1628,16 +1628,16 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                     {googleConnected ? 'متصل' : 'غير متصل'}
                   </span>
                 </div>
-                <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9] max-w-2xl leading-relaxed">
+                <p className="text-xs text-[#475569] dark:text-[#94A3B8] max-w-2xl leading-relaxed">
                   سجّل الدخول بحساب Google المدرسي لحفظ ملفات الشواهد المرفوعة تلقائياً في مجلد خاص على
                   Google Drive، واستيراد أو مزامنة جدول أسماء المعلمين والسجل المدني عبر Google Sheets.
                 </p>
                 {googleConnected && googleUser && (
-                  <div className="inline-flex items-center gap-2 mt-2 px-3 py-1.5 rounded-xl glass-subtle text-xs font-semibold text-[#0B5D44] dark:text-[#34D399]">
+                  <div className="inline-flex items-center gap-2 mt-2 px-3 py-1.5 rounded-xl glass-subtle text-xs font-semibold text-[#1D4ED8] dark:text-[#38BDF8]">
                     <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                     <span>
                       {googleUser.displayName || googleUser.email}{' '}
-                      <span className="font-mono text-[11px] text-[#4B5D57] dark:text-[#9CB0A9]">
+                      <span className="font-mono text-[11px] text-[#475569] dark:text-[#94A3B8]">
                         ({googleUser.email})
                       </span>
                     </span>
@@ -1651,7 +1651,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                 <button
                   type="button"
                   onClick={disconnectGoogleWorkspace}
-                  className="btn-glass-secondary px-4 py-2.5 text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1] rounded-xl hover:border-red-400/70 hover:text-red-600 dark:hover:text-red-400 transition-colors cursor-pointer"
+                  className="btn-glass-secondary px-4 py-2.5 text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] rounded-xl hover:border-red-400/70 hover:text-red-600 dark:hover:text-red-400 transition-colors cursor-pointer"
                 >
                   قطع الاتصال بحساب Google
                 </button>
@@ -1691,14 +1691,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
               <div className="space-y-5">
                 <div className="flex items-center justify-between gap-3 pb-4 border-b border-black/8 dark:border-white/10">
                   <div className="flex items-center gap-3">
-                    <span className="w-10 h-10 rounded-xl bg-[#0B5D44]/10 dark:bg-[#34D399]/15 text-[#0B5D44] dark:text-[#34D399] flex items-center justify-center shrink-0">
+                    <span className="w-10 h-10 rounded-xl bg-[#1D4ED8]/10 dark:bg-[#38BDF8]/15 text-[#1D4ED8] dark:text-[#38BDF8] flex items-center justify-center shrink-0">
                       <FileSpreadsheet className="w-5 h-5" />
                     </span>
                     <div>
-                      <h3 className="text-sm sm:text-base font-bold text-[#101A17] dark:text-[#EDF4F1]">
+                      <h3 className="text-sm sm:text-base font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                         Google Sheets — قاعدة البيانات
                       </h3>
-                      <p className="text-[11px] text-[#4B5D57] dark:text-[#9CB0A9]">
+                      <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                         مزامنة المعلمين والشواهد والإحصائيات
                       </p>
                     </div>
@@ -1707,7 +1707,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                     className={`px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 ${
                       state.cloudConfig.spreadsheetId
                         ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
-                        : 'bg-black/5 dark:bg-white/10 text-[#4B5D57] dark:text-[#9CB0A9]'
+                        : 'bg-black/5 dark:bg-white/10 text-[#475569] dark:text-[#94A3B8]'
                     }`}
                   >
                     {state.cloudConfig.spreadsheetId ? 'مرتبط' : 'غير مرتبط'}
@@ -1727,7 +1727,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                   </button>
 
                   <div className="space-y-1.5 pt-1">
-                    <label className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+                    <label className="block text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
                       أو اربط جدول Google Sheets موجود (الصق الرابط أو معرف الجدول)
                     </label>
                     <div className="flex gap-2">
@@ -1743,7 +1743,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                         type="button"
                         disabled={!googleConnected || cloudBusy}
                         onClick={handleInspectGoogleSheet}
-                        className="btn-glass-secondary px-4 py-2.5 text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1] rounded-xl disabled:opacity-50 cursor-pointer whitespace-nowrap"
+                        className="btn-glass-secondary px-4 py-2.5 text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] rounded-xl disabled:opacity-50 cursor-pointer whitespace-nowrap"
                       >
                         قراءة الأوراق
                       </button>
@@ -1752,7 +1752,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
 
                   {availableSheetTabs.length > 0 && (
                     <div className="space-y-1.5">
-                      <label className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+                      <label className="block text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
                         اختر ورقة العمل التي تحتوي على أسماء المعلمين
                       </label>
                       <select
@@ -1771,11 +1771,11 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
 
                   {state.cloudConfig.spreadsheetId && (
                     <div className="p-4 glass-subtle rounded-2xl text-xs space-y-1.5">
-                      <p className="font-bold text-[#101A17] dark:text-[#EDF4F1]">
+                      <p className="font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                         الجدول المرتبط: {state.cloudConfig.spreadsheetTitle || state.cloudConfig.spreadsheetId}
                       </p>
                       {state.cloudConfig.lastSyncedAt && (
-                        <p className="text-[#4B5D57] dark:text-[#9CB0A9]">
+                        <p className="text-[#475569] dark:text-[#94A3B8]">
                           آخر مزامنة: {state.cloudConfig.lastSyncedAt}
                         </p>
                       )}
@@ -1784,7 +1784,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                           href={state.cloudConfig.spreadsheetUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 font-semibold text-[#0B5D44] dark:text-[#34D399] hover:underline pt-1"
+                          className="inline-flex items-center gap-1.5 font-semibold text-[#1D4ED8] dark:text-[#38BDF8] hover:underline pt-1"
                         >
                           <ExternalLink className="w-3.5 h-3.5" />
                           فتح الجدول في Google Sheets
@@ -1800,9 +1800,9 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                   type="button"
                   disabled={!googleConnected || cloudBusy}
                   onClick={handleImportTeachersFromGoogleSheet}
-                  className="btn-glass-secondary inline-flex items-center justify-center gap-1.5 py-2.5 px-3 text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1] rounded-xl disabled:opacity-50 cursor-pointer"
+                  className="btn-glass-secondary inline-flex items-center justify-center gap-1.5 py-2.5 px-3 text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] rounded-xl disabled:opacity-50 cursor-pointer"
                 >
-                  <Download className="w-3.5 h-3.5 text-[#0B5D44] dark:text-[#34D399]" />
+                  <Download className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-[#38BDF8]" />
                   سحب أسماء المعلمين
                 </button>
                 <button
@@ -1822,14 +1822,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
               <div className="space-y-5">
                 <div className="flex items-center justify-between gap-3 pb-4 border-b border-black/8 dark:border-white/10">
                   <div className="flex items-center gap-3">
-                    <span className="w-10 h-10 rounded-xl bg-[#0B5D44]/10 dark:bg-[#34D399]/15 text-[#0B5D44] dark:text-[#34D399] flex items-center justify-center shrink-0">
+                    <span className="w-10 h-10 rounded-xl bg-[#1D4ED8]/10 dark:bg-[#38BDF8]/15 text-[#1D4ED8] dark:text-[#38BDF8] flex items-center justify-center shrink-0">
                       <FolderPlus className="w-5 h-5" />
                     </span>
                     <div>
-                      <h3 className="text-sm sm:text-base font-bold text-[#101A17] dark:text-[#EDF4F1]">
+                      <h3 className="text-sm sm:text-base font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                         Google Drive — خزنة الشواهد
                       </h3>
-                      <p className="text-[11px] text-[#4B5D57] dark:text-[#9CB0A9]">
+                      <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                         أرشفة وحفظ الملفات تلقائياً برابط معاينة مباشر
                       </p>
                     </div>
@@ -1838,14 +1838,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                     className={`px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 ${
                       state.cloudConfig.driveFolderId
                         ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
-                        : 'bg-black/5 dark:bg-white/10 text-[#4B5D57] dark:text-[#9CB0A9]'
+                        : 'bg-black/5 dark:bg-white/10 text-[#475569] dark:text-[#94A3B8]'
                     }`}
                   >
                     {state.cloudConfig.driveFolderId ? 'مجلد نشط' : 'بانتظار التهيئة'}
                   </span>
                 </div>
 
-                <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9] leading-relaxed">
+                <p className="text-xs text-[#475569] dark:text-[#94A3B8] leading-relaxed">
                   عند تهيئة مجلد المدرسة في Google Drive، يتم حفظ كل ملف شاهد يرفعه المدير أو المعلم
                   تلقائياً داخل مجلد «{state.cloudConfig.driveFolderName}» مع ربطه برابط معاينة مباشر.
                 </p>
@@ -1854,7 +1854,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                   <div className="p-4 glass-subtle rounded-2xl text-xs space-y-2">
                     <div className="flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                      <p className="font-bold text-[#101A17] dark:text-[#EDF4F1]">
+                      <p className="font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                         المجلد النشط: {state.cloudConfig.driveFolderName}
                       </p>
                     </div>
@@ -1862,7 +1862,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                       href={`https://drive.google.com/drive/folders/${state.cloudConfig.driveFolderId}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 font-semibold text-[#0B5D44] dark:text-[#34D399] hover:underline"
+                      className="inline-flex items-center gap-1.5 font-semibold text-[#1D4ED8] dark:text-[#38BDF8] hover:underline"
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
                       فتح مجلد الشواهد في Google Drive
@@ -1884,9 +1884,9 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                     : 'إنشاء وتهيئة مجلد الشواهد في Google Drive'}
                 </button>
 
-                <div className="p-4 rounded-2xl glass-subtle space-y-2.5 border border-[#B58732]/25">
+                <div className="p-4 rounded-2xl glass-subtle space-y-2.5 border border-[#0D9488]/25">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs font-bold text-[#101A17] dark:text-[#EDF4F1]">
+                    <p className="text-xs font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                       الرفع المباشر للمعلمين بدون تسجيل دخول Google
                     </p>
                     <span
@@ -1899,7 +1899,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                       {state.cloudConfig.driveBridgeReady ? 'مفعّل للمعلمين' : 'غير مفعّل'}
                     </span>
                   </div>
-                  <p className="text-[11px] text-[#4B5D57] dark:text-[#9CB0A9] leading-relaxed">
+                  <p className="text-[11px] text-[#475569] dark:text-[#94A3B8] leading-relaxed">
                     عند التفعيل بإيميل المدرسة، يرفع المعلم الملف مباشرة من جواله ويُحفظ تلقائياً داخل
                     مجلد «{state.cloudConfig.driveFolderName}» المربوط بإيميل مدرستك
                     {state.cloudConfig.driveOwnerEmail
@@ -1932,8 +1932,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           >
             <div className="flex items-center justify-between gap-2 pb-3 border-b border-black/8 dark:border-white/10">
               <div className="flex items-center gap-2">
-                <FilePlus2 className="w-4 h-4 text-[#0B5D44] dark:text-[#34D399]" />
-                <h2 className="text-base font-bold text-[#101A17] dark:text-[#EDF4F1]">
+                <FilePlus2 className="w-4 h-4 text-[#1D4ED8] dark:text-[#38BDF8]" />
+                <h2 className="text-base font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                   إضافة شاهد معتمد جديد
                 </h2>
               </div>
@@ -1943,8 +1943,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                   onClick={() => setEvTargetKind('indicator')}
                   className={`px-2.5 py-1 text-[11px] font-semibold rounded-md cursor-pointer ${
                     evTargetKind === 'indicator'
-                      ? 'bg-[#0B5D44] text-white'
-                      : 'text-[#4B5D57] dark:text-[#9CB0A9]'
+                      ? 'bg-[#1D4ED8] text-white'
+                      : 'text-[#475569] dark:text-[#94A3B8]'
                   }`}
                 >
                   مؤشر
@@ -1957,8 +1957,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                   }}
                   className={`px-2.5 py-1 text-[11px] font-semibold rounded-md cursor-pointer ${
                     evTargetKind === 'initiative'
-                      ? 'bg-[#B58732] text-white'
-                      : 'text-[#4B5D57] dark:text-[#9CB0A9]'
+                      ? 'bg-[#0D9488] text-white'
+                      : 'text-[#475569] dark:text-[#94A3B8]'
                   }`}
                 >
                   مبادرة
@@ -1968,7 +1968,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
 
             {evTargetKind === 'indicator' ? (
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+                <label className="block text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
                   المؤشر الرسمي المرتبط *
                 </label>
                 <select
@@ -1985,7 +1985,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
               </div>
             ) : (
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+                <label className="block text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
                   المبادرة المدرسية المرتبطة *
                 </label>
                 <select
@@ -2003,7 +2003,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
             )}
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+              <label className="block text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
                 عنوان الشاهد *
               </label>
               <input
@@ -2018,7 +2018,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+                <label className="block text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
                   نوع الشاهد
                 </label>
                 <select
@@ -2034,7 +2034,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                 </select>
               </div>
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+                <label className="block text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
                   تاريخ التنفيذ
                 </label>
                 <input
@@ -2047,7 +2047,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+              <label className="block text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
                 المعلم المنفذ
               </label>
               {state.teachers.length > 0 ? (
@@ -2076,7 +2076,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+                <label className="block text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
                   البرنامج / الفعالية
                 </label>
                 <input
@@ -2087,7 +2087,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+                <label className="block text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
                   الجهة المنفذة
                 </label>
                 <input
@@ -2100,11 +2100,11 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+              <label className="block text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
                 إرفاق ملف الشاهد
               </label>
-              <label className="flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium glass-subtle border border-dashed border-[#0B5D44]/50 dark:border-[#34D399]/50 rounded-xl cursor-pointer">
-                <UploadCloud className="w-4 h-4 text-[#0B5D44] dark:text-[#34D399]" />
+              <label className="flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium glass-subtle border border-dashed border-[#1D4ED8]/50 dark:border-[#38BDF8]/50 rounded-xl cursor-pointer">
+                <UploadCloud className="w-4 h-4 text-[#1D4ED8] dark:text-[#38BDF8]" />
                 <span>
                   {uploadingDriveFile
                     ? 'جاري الرفع إلى Google Drive...'
@@ -2115,7 +2115,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+              <label className="block text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
                 رابط Google Drive (اختياري)
               </label>
               <input
@@ -2129,7 +2129,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+              <label className="block text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
                 ملخص الشاهد
               </label>
               <textarea
@@ -2153,10 +2153,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           <div className="lg:col-span-7 glass-panel rounded-2xl overflow-hidden">
             <div className="px-6 py-4 bg-white/40 dark:bg-white/[0.02] border-b border-black/8 dark:border-white/10 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-base font-bold text-[#101A17] dark:text-[#EDF4F1]">
+                <h2 className="text-base font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                   مراجعة واعتماد شواهد المعلمين ({filteredAdminEvidences.length})
                 </h2>
-                <span className="text-xs text-[#4B5D57] dark:text-[#9CB0A9] tabular-nums">
+                <span className="text-xs text-[#475569] dark:text-[#94A3B8] tabular-nums">
                   معتمد: {summary.approvedEvidencesCount} · قيد المراجعة:{' '}
                   {summary.pendingReviewEvidencesCount}
                 </span>
@@ -2177,8 +2177,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                       onClick={() => setEvTrackFilter(item.id)}
                       className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg cursor-pointer ${
                         evTrackFilter === item.id
-                          ? 'bg-white dark:bg-[#1C2824] text-[#0B5D44] dark:text-[#34D399]'
-                          : 'text-[#4B5D57] dark:text-[#9CB0A9]'
+                          ? 'bg-white dark:bg-[#1E293B] text-[#1D4ED8] dark:text-[#38BDF8]'
+                          : 'text-[#475569] dark:text-[#94A3B8]'
                       }`}
                     >
                       {item.label}
@@ -2194,8 +2194,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                       onClick={() => setEvReviewFilter(status)}
                       className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg cursor-pointer whitespace-nowrap ${
                         evReviewFilter === status
-                          ? 'bg-white dark:bg-[#1C2824] text-[#0B5D44] dark:text-[#34D399]'
-                          : 'text-[#4B5D57] dark:text-[#9CB0A9]'
+                          ? 'bg-white dark:bg-[#1E293B] text-[#1D4ED8] dark:text-[#38BDF8]'
+                          : 'text-[#475569] dark:text-[#94A3B8]'
                       }`}
                     >
                       {status === 'all' ? 'كل الحالات' : status}
@@ -2206,7 +2206,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
             </div>
 
             {filteredAdminEvidences.length === 0 ? (
-              <div className="p-10 text-center text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
+              <div className="p-10 text-center text-xs text-[#475569] dark:text-[#94A3B8]">
                 {state.evidences.length === 0
                   ? 'لا توجد شواهد مرفوعة حالياً. أضف أول شاهد من النموذج أو عبر بوابة المعلم.'
                   : 'لا توجد شواهد مطابقة لعوامل التصفية الحالية.'}
@@ -2232,13 +2232,13 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                     >
                       <div className="flex items-start justify-between gap-4">
                         <div className="space-y-1 min-w-0">
-                          <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#4B5D57] dark:text-[#9CB0A9]">
+                          <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#475569] dark:text-[#94A3B8]">
                             {isInit ? (
-                              <span className="font-semibold text-[#B58732] dark:text-[#E5C17A]">
+                              <span className="font-semibold text-[#0D9488] dark:text-[#2DD4BF]">
                                 مبادرة · {init?.title || ev.programName}
                               </span>
                             ) : (
-                              <span className="font-mono font-semibold text-[#0B5D44] dark:text-[#34D399]">
+                              <span className="font-mono font-semibold text-[#1D4ED8] dark:text-[#38BDF8]">
                                 مؤشر {ind?.code}
                               </span>
                             )}
@@ -2246,7 +2246,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                             <span>{ev.executionDate}</span>
                             <span aria-hidden="true">·</span>
                             {reviewStatus === 'معتمد' ? (
-                              <span className="inline-flex items-center gap-1 font-semibold text-[#0B5D44] dark:text-[#34D399]">
+                              <span className="inline-flex items-center gap-1 font-semibold text-[#1D4ED8] dark:text-[#38BDF8]">
                                 <CheckCircle2 className="w-3.5 h-3.5" />
                                 معتمد
                               </span>
@@ -2262,10 +2262,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                               </span>
                             )}
                           </div>
-                          <p className="text-sm font-bold text-[#101A17] dark:text-[#EDF4F1]">
+                          <p className="text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                             {ev.title}
                           </p>
-                          <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
+                          <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
                             المعلم: {ev.teacherName} · {ev.executingEntity}
                           </p>
                           {ev.reviewNote && (
@@ -2282,7 +2282,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                             showNotice('تم حذف الشاهد وتحديث الإحصائيات.');
                           }}
                           aria-label={`حذف الشاهد ${ev.title}`}
-                          className="p-2 text-[#4B5D57] hover:text-red-600 hover:bg-red-500/10 rounded-lg shrink-0 cursor-pointer"
+                          className="p-2 text-[#475569] hover:text-red-600 hover:bg-red-500/10 rounded-lg shrink-0 cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -2293,7 +2293,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                         <button
                           type="button"
                           onClick={() => setPreviewAdminEvidence(ev)}
-                          className="btn-glass-secondary inline-flex items-center gap-1 px-3 py-1.5 text-[11px] font-semibold text-[#101A17] dark:text-[#EDF4F1] rounded-lg cursor-pointer"
+                          className="btn-glass-secondary inline-flex items-center gap-1 px-3 py-1.5 text-[11px] font-semibold text-[#0F172A] dark:text-[#F1F5F9] rounded-lg cursor-pointer"
                         >
                           <Eye className="w-3.5 h-3.5" />
                           معاينة
@@ -2307,8 +2307,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                           }}
                           className={`inline-flex items-center gap-1 px-3 py-1.5 text-[11px] font-semibold rounded-lg cursor-pointer transition-colors ${
                             reviewStatus === 'معتمد'
-                              ? 'bg-[#0B5D44] text-white'
-                              : 'bg-[#0B5D44]/10 text-[#0B5D44] dark:text-[#34D399] hover:bg-[#0B5D44] hover:text-white'
+                              ? 'bg-[#1D4ED8] text-white'
+                              : 'bg-[#1D4ED8]/10 text-[#1D4ED8] dark:text-[#38BDF8] hover:bg-[#1D4ED8] hover:text-white'
                           }`}
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" />
@@ -2338,13 +2338,13 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                             value={reviewNoteDraft}
                             onChange={(e) => setReviewNoteDraft(e.target.value)}
                             placeholder="اكتب ملاحظة التحسين للمعلم (ستظهر له فوراً داخل بوابة المعلم)..."
-                            className="glass-input w-full px-3 py-2 text-xs rounded-lg text-[#101A17] dark:text-[#EDF4F1]"
+                            className="glass-input w-full px-3 py-2 text-xs rounded-lg text-[#0F172A] dark:text-[#F1F5F9]"
                           />
                           <div className="flex items-center justify-end gap-2">
                             <button
                               type="button"
                               onClick={() => setReviewNoteTargetId(null)}
-                              className="px-3 py-1.5 text-xs text-[#4B5D57] dark:text-[#9CB0A9] cursor-pointer"
+                              className="px-3 py-1.5 text-xs text-[#475569] dark:text-[#94A3B8] cursor-pointer"
                             >
                               إلغاء
                             </button>
@@ -2384,12 +2384,12 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
             <section className="glass-panel rounded-2xl overflow-hidden">
               <div className="px-6 py-4 bg-white/40 dark:bg-white/[0.02] border-b border-black/8 dark:border-white/10 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Lightbulb className="w-4 h-4 text-[#B58732] dark:text-[#E5C17A]" />
-                  <h2 className="text-base font-bold text-[#101A17] dark:text-[#EDF4F1]">
+                  <Lightbulb className="w-4 h-4 text-[#0D9488] dark:text-[#2DD4BF]" />
+                  <h2 className="text-base font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                     مقترحات المبادرات المرسلة من المعلمين ({state.initiativeProposals.length})
                   </h2>
                 </div>
-                <span className="text-xs text-[#4B5D57] dark:text-[#9CB0A9] tabular-nums">
+                <span className="text-xs text-[#475569] dark:text-[#94A3B8] tabular-nums">
                   بانتظار الاعتماد: {summary.pendingProposalsCount}
                 </span>
               </div>
@@ -2403,8 +2403,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                       className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
                     >
                       <div className="space-y-1.5 flex-1">
-                        <div className="flex flex-wrap items-center gap-2 text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
-                          <span className="font-semibold text-[#0B5D44] dark:text-[#34D399]">
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-[#475569] dark:text-[#94A3B8]">
+                          <span className="font-semibold text-[#1D4ED8] dark:text-[#38BDF8]">
                             مقترح من أ. {prop.teacherName}
                           </span>
                           <span aria-hidden="true">·</span>
@@ -2415,19 +2415,19 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                           <span
                             className={`font-semibold ${
                               prop.status === 'معتمد'
-                                ? 'text-[#0B5D44] dark:text-[#34D399]'
+                                ? 'text-[#1D4ED8] dark:text-[#38BDF8]'
                                 : prop.status === 'مرفوض'
                                   ? 'text-red-600 dark:text-red-400'
-                                  : 'text-[#B58732] dark:text-[#E5C17A]'
+                                  : 'text-[#0D9488] dark:text-[#2DD4BF]'
                             }`}
                           >
                             {prop.status}
                           </span>
                         </div>
-                        <p className="text-sm font-bold text-[#101A17] dark:text-[#EDF4F1]">
+                        <p className="text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                           {prop.title}
                         </p>
-                        <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9] leading-relaxed">
+                        <p className="text-xs text-[#475569] dark:text-[#94A3B8] leading-relaxed">
                           {prop.description}
                         </p>
                       </div>
@@ -2465,7 +2465,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                           type="button"
                           onClick={() => deleteInitiativeProposal(prop.id)}
                           aria-label={`حذف مقترح ${prop.title}`}
-                          className="p-2 text-[#4B5D57] hover:text-red-600 rounded-lg cursor-pointer"
+                          className="p-2 text-[#475569] hover:text-red-600 rounded-lg cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -2482,11 +2482,11 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
               onSubmit={handleAddInitiative}
               className="lg:col-span-5 glass-panel rounded-2xl p-6 space-y-4"
             >
-              <h2 className="text-base font-bold text-[#101A17] dark:text-[#EDF4F1] pb-3 border-b border-black/8 dark:border-white/10">
+              <h2 className="text-base font-bold text-[#0F172A] dark:text-[#F1F5F9] pb-3 border-b border-black/8 dark:border-white/10">
                 إضافة مبادرة مدرسية جديدة
               </h2>
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+                <label className="block text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
                   اسم المبادرة *
                 </label>
                 <input
@@ -2498,7 +2498,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+                <label className="block text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
                   العنوان الفرعي
                 </label>
                 <input
@@ -2509,7 +2509,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+                <label className="block text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
                   المجال المرتبط
                 </label>
                 <select
@@ -2526,7 +2526,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+                  <label className="block text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
                     رقم الأثر
                   </label>
                   <input
@@ -2537,7 +2537,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+                  <label className="block text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
                     وصف المؤشر
                   </label>
                   <input
@@ -2549,7 +2549,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                 </div>
               </div>
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]">
+                <label className="block text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
                   وصف المبادرة
                 </label>
                 <textarea
@@ -2569,7 +2569,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
 
             <div className="lg:col-span-7 glass-panel rounded-2xl overflow-hidden">
               <div className="px-6 py-4 bg-white/40 dark:bg-white/[0.02] border-b border-black/8 dark:border-white/10">
-                <h2 className="text-base font-bold text-[#101A17] dark:text-[#EDF4F1]">
+                <h2 className="text-base font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                   المبادرات الحالية وتفاعل المعلمين ({initiativesWithMeta.length})
                 </h2>
               </div>
@@ -2580,10 +2580,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                     className="p-5 flex items-start justify-between gap-4 hover:bg-white/40 dark:hover:bg-white/[0.02]"
                   >
                     <div className="space-y-1.5 min-w-0">
-                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#4B5D57] dark:text-[#9CB0A9]">
+                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#475569] dark:text-[#94A3B8]">
                         <span>{init.domainName}</span>
                         <span aria-hidden="true">·</span>
-                        <span className="font-semibold text-[#0B5D44] dark:text-[#34D399] tabular-nums">
+                        <span className="font-semibold text-[#1D4ED8] dark:text-[#38BDF8] tabular-nums">
                           {init.publishedEvidencesCount} شواهد معلمين
                         </span>
                         <span aria-hidden="true">·</span>
@@ -2594,11 +2594,11 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                       <button
                         type="button"
                         onClick={() => onNavigate({ view: 'initiatives', initiativeId: init.id })}
-                        className="text-sm font-bold text-[#101A17] dark:text-[#EDF4F1] hover:text-[#0B5D44] dark:hover:text-[#34D399] text-right cursor-pointer"
+                        className="text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9] hover:text-[#1D4ED8] dark:hover:text-[#38BDF8] text-right cursor-pointer"
                       >
                         {init.title}
                       </button>
-                      <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
+                      <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
                         {init.measurableImpact}
                       </p>
                     </div>
@@ -2609,7 +2609,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                         showNotice('تم حذف المبادرة.');
                       }}
                       aria-label={`حذف ${init.title}`}
-                      className="p-2 text-[#4B5D57] hover:text-red-600 rounded-lg cursor-pointer shrink-0"
+                      className="p-2 text-[#475569] hover:text-red-600 rounded-lg cursor-pointer shrink-0"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -2628,12 +2628,12 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
             onSubmit={handleSaveProfile}
             className="lg:col-span-7 glass-panel rounded-2xl p-6 space-y-5"
           >
-            <h2 className="text-base font-semibold text-[#141716] dark:text-[#F1F5F3] pb-3 border-b border-[#E3E1D8] dark:border-[#1E2B27]">
+            <h2 className="text-base font-semibold text-[#0F172A] dark:text-[#F1F5F9] pb-3 border-b border-[#DCE6F4] dark:border-[#1E293B]">
               تحديث بيانات المدرسة وكلمة المدير
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
+                <label className="block text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                   اسم المدرسة
                 </label>
                 <input
@@ -2644,7 +2644,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
+                <label className="block text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                   اسم مدير المدرسة
                 </label>
                 <input
@@ -2655,7 +2655,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
+                <label className="block text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                   عدد الطلاب
                 </label>
                 <input
@@ -2666,7 +2666,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
+                <label className="block text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                   عدد الفصول
                 </label>
                 <input
@@ -2678,7 +2678,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
               </div>
             </div>
             <div className="space-y-1.5">
-              <label className="block text-xs font-medium text-[#525856] dark:text-[#9CA8A3]">
+              <label className="block text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                 كلمة مدير المدرسة
               </label>
               <textarea
@@ -2698,17 +2698,17 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           </form>
 
           <div className="lg:col-span-5 glass-panel rounded-2xl p-6 space-y-4">
-            <h2 className="text-base font-semibold text-[#141716] dark:text-[#F1F5F3] pb-3 border-b border-[#E3E1D8] dark:border-[#1E2B27]">
+            <h2 className="text-base font-semibold text-[#0F172A] dark:text-[#F1F5F9] pb-3 border-b border-[#DCE6F4] dark:border-[#1E293B]">
               النسخ الاحتياطي وتصدير البيانات
             </h2>
 
             <button
               type="button"
               onClick={exportEvidenceCsv}
-              className="w-full flex items-center justify-between px-4 py-3 text-xs font-medium glass-input rounded-xl hover:border-[#0A4A36] cursor-pointer"
+              className="w-full flex items-center justify-between px-4 py-3 text-xs font-medium glass-input rounded-xl hover:border-[#1D4ED8] cursor-pointer"
             >
               <span>تصدير مصفوفة الشواهد والمؤشرات (CSV)</span>
-              <Download className="w-4 h-4 text-[#0A4A36] dark:text-[#34D399]" />
+              <Download className="w-4 h-4 text-[#1D4ED8] dark:text-[#38BDF8]" />
             </button>
 
             <button
@@ -2717,10 +2717,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                 exportJsonBackup();
                 showNotice('تم تنزيل ملف النسخة الاحتياطية (JSON) بنجاح.');
               }}
-              className="w-full flex items-center justify-between px-4 py-3 text-xs font-medium glass-input rounded-xl hover:border-[#0A4A36] cursor-pointer"
+              className="w-full flex items-center justify-between px-4 py-3 text-xs font-medium glass-input rounded-xl hover:border-[#1D4ED8] cursor-pointer"
             >
               <span>تنزيل نسخة احتياطية كاملة (JSON)</span>
-              <Download className="w-4 h-4 text-[#0A4A36] dark:text-[#34D399]" />
+              <Download className="w-4 h-4 text-[#1D4ED8] dark:text-[#38BDF8]" />
             </button>
 
             <input
@@ -2733,10 +2733,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
             <button
               type="button"
               onClick={() => jsonInputRef.current?.click()}
-              className="w-full flex items-center justify-between px-4 py-3 text-xs font-medium glass-input rounded-xl hover:border-[#0A4A36] cursor-pointer"
+              className="w-full flex items-center justify-between px-4 py-3 text-xs font-medium glass-input rounded-xl hover:border-[#1D4ED8] cursor-pointer"
             >
               <span>استعادة نسخة احتياطية من ملف JSON</span>
-              <Upload className="w-4 h-4 text-[#0A4A36] dark:text-[#34D399]" />
+              <Upload className="w-4 h-4 text-[#1D4ED8] dark:text-[#38BDF8]" />
             </button>
 
             <button
@@ -2756,7 +2756,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                   },
                 })
               }
-              className="w-full flex items-center justify-between px-4 py-3 text-xs font-medium bg-white dark:bg-[#121A18] border border-red-300 dark:border-red-900/60 text-red-700 dark:text-red-400 rounded-md hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
+              className="w-full flex items-center justify-between px-4 py-3 text-xs font-medium bg-white dark:bg-[#0F172A] border border-red-300 dark:border-red-900/60 text-red-700 dark:text-red-400 rounded-md hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
             >
               <span>تصفير واستعادة البيانات الافتراضية</span>
               <RotateCcw className="w-4 h-4" />

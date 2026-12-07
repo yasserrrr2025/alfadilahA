@@ -72,33 +72,33 @@ const AmbientGlassBackdrop: React.FC = () => (
     aria-hidden="true"
     className="fixed inset-0 -z-10 overflow-hidden pointer-events-none select-none no-print"
   >
-    {/* Base mineral gradient */}
-    <div className="absolute inset-0 bg-gradient-to-br from-[#F3F8F6] via-[#EBF2EF] to-[#E4ECE8] dark:from-[#060E0C] dark:via-[#081310] dark:to-[#050C0A]" />
+    {/* Base cool porcelain / midnight sapphire gradient */}
+    <div className="absolute inset-0 bg-gradient-to-br from-[#F7FAFF] via-[#F2F6FC] to-[#E9F0FA] dark:from-[#050914] dark:via-[#070E1E] dark:to-[#040812]" />
 
-    {/* Soft refractive emerald wash (top right) */}
+    {/* Soft Royal Sapphire wash (top right) */}
     <div
-      className="absolute -top-40 -right-28 w-[640px] h-[640px] rounded-full blur-[110px] opacity-70 dark:opacity-55"
+      className="absolute -top-40 -right-28 w-[660px] h-[660px] rounded-full blur-[120px] opacity-75 dark:opacity-55"
       style={{
         background:
-          'radial-gradient(circle, rgba(16, 138, 102, 0.20) 0%, rgba(16, 138, 102, 0.04) 55%, transparent 75%)',
+          'radial-gradient(circle, rgba(29, 78, 216, 0.18) 0%, rgba(29, 78, 216, 0.04) 55%, transparent 75%)',
       }}
     />
 
-    {/* Warm champagne-brass sunlight wash (top left) */}
+    {/* Electric Teal sunlight wash (top left) */}
     <div
-      className="absolute top-24 -left-36 w-[540px] h-[540px] rounded-full blur-[120px] opacity-65 dark:opacity-45"
+      className="absolute top-24 -left-36 w-[560px] h-[560px] rounded-full blur-[125px] opacity-70 dark:opacity-45"
       style={{
         background:
-          'radial-gradient(circle, rgba(198, 152, 68, 0.18) 0%, rgba(198, 152, 68, 0.03) 55%, transparent 75%)',
+          'radial-gradient(circle, rgba(13, 148, 136, 0.17) 0%, rgba(14, 165, 233, 0.04) 55%, transparent 75%)',
       }}
     />
 
-    {/* Deep crystal teal horizon wash (bottom center) */}
+    {/* Deep Indigo horizon wash (bottom center) */}
     <div
-      className="absolute -bottom-48 left-1/3 w-[680px] h-[520px] rounded-full blur-[125px] opacity-55 dark:opacity-50"
+      className="absolute -bottom-48 left-1/3 w-[680px] h-[520px] rounded-full blur-[130px] opacity-60 dark:opacity-50"
       style={{
         background:
-          'radial-gradient(circle, rgba(13, 148, 136, 0.16) 0%, rgba(11, 93, 68, 0.04) 55%, transparent 75%)',
+          'radial-gradient(circle, rgba(79, 70, 229, 0.14) 0%, rgba(2, 132, 199, 0.04) 55%, transparent 75%)',
       }}
     />
 
@@ -181,7 +181,7 @@ const PortalShell: React.FC = () => {
   const routeKey = serializeHashRoute(route);
 
   return (
-    <div className="relative min-h-screen flex flex-col text-[#101A17] dark:text-[#EDF4F1] transition-colors duration-200">
+    <div className="relative min-h-screen flex flex-col text-[#0F172A] dark:text-[#F1F5F9] transition-colors duration-200">
       <AmbientGlassBackdrop />
 
       <Navbar

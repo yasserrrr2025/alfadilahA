@@ -44,7 +44,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({ open, onClose,
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#050E0B]/65 backdrop-blur-md flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-[#050A18]/65 backdrop-blur-md flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="admin-login-title"
@@ -55,7 +55,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({ open, onClose,
         onClick={(e) => e.stopPropagation()}
       >
         <div className="px-6 py-4 bg-white/40 dark:bg-white/[0.03] border-b border-black/8 dark:border-white/10 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#0B5D44] dark:text-[#34D399]">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#1D4ED8] dark:text-[#38BDF8]">
             <Lock className="w-4 h-4" />
             بوابة مدير المدرسة وفريق التميز
           </div>
@@ -63,7 +63,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({ open, onClose,
             type="button"
             onClick={onClose}
             aria-label="إغلاق"
-            className="p-1.5 text-[#4B5D57] dark:text-[#9CB0A9] hover:text-[#101A17] dark:hover:text-white rounded-xl cursor-pointer"
+            className="p-1.5 text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-white rounded-xl cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -73,11 +73,11 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({ open, onClose,
           <div className="space-y-1.5">
             <h2
               id="admin-login-title"
-              className="font-editorial text-2xl font-bold text-[#101A17] dark:text-[#EDF4F1]"
+              className="font-editorial text-2xl font-bold text-[#0F172A] dark:text-[#F1F5F9]"
             >
               تسجيل دخول مدير المدرسة
             </h2>
-            <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9] leading-relaxed">
+            <p className="text-xs text-[#475569] dark:text-[#94A3B8] leading-relaxed">
               أدخل <strong>الرقم الوزاري للمدرسة</strong> مع <strong>الرمز السري</strong> الخاص
               بمدير المدرسة للدخول مباشرة إلى لوحة تحكم مدرستك المعزولة.
             </p>
@@ -87,12 +87,12 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({ open, onClose,
             <div className="space-y-1.5">
               <label
                 htmlFor="admin-ministry-code-input"
-                className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]"
+                className="block text-xs font-semibold text-[#475569] dark:text-[#94A3B8]"
               >
                 الرقم الوزاري للمدرسة *
               </label>
               <div className="relative">
-                <Hash className="w-4 h-4 text-[#0B5D44] dark:text-[#34D399] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Hash className="w-4 h-4 text-[#1D4ED8] dark:text-[#38BDF8] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   id="admin-ministry-code-input"
                   required
@@ -103,7 +103,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({ open, onClose,
                     setError('');
                   }}
                   placeholder="مثال: 44102"
-                  className="glass-input w-full pr-10 pl-4 py-2.5 text-sm font-mono rounded-xl text-[#101A17] dark:text-[#EDF4F1]"
+                  className="glass-input w-full pr-10 pl-4 py-2.5 text-sm font-mono rounded-xl text-[#0F172A] dark:text-[#F1F5F9]"
                 />
               </div>
             </div>
@@ -111,12 +111,12 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({ open, onClose,
             <div className="space-y-1.5">
               <label
                 htmlFor="admin-pin-input"
-                className="block text-xs font-semibold text-[#4B5D57] dark:text-[#9CB0A9]"
+                className="block text-xs font-semibold text-[#475569] dark:text-[#94A3B8]"
               >
                 الرمز السري الخاص بمدير المدرسة *
               </label>
               <div className="relative">
-                <KeyRound className="w-4 h-4 text-[#B58732] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <KeyRound className="w-4 h-4 text-[#0D9488] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   id="admin-pin-input"
                   required
@@ -127,7 +127,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({ open, onClose,
                     setError('');
                   }}
                   placeholder="أدخل الرمز السري"
-                  className="glass-input w-full pr-10 pl-4 py-2.5 text-sm font-mono rounded-xl text-[#101A17] dark:text-[#EDF4F1]"
+                  className="glass-input w-full pr-10 pl-4 py-2.5 text-sm font-mono rounded-xl text-[#0F172A] dark:text-[#F1F5F9]"
                 />
               </div>
             </div>

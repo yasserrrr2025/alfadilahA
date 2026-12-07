@@ -158,20 +158,20 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
       >
         {/* Search Input Header */}
         <div className="flex items-center gap-3 px-5 py-4 border-b border-black/8 dark:border-white/10">
-          <Search className="w-5 h-5 text-[#0B5D44] dark:text-[#34D399] shrink-0" />
+          <Search className="w-5 h-5 text-[#1D4ED8] dark:text-[#38BDF8] shrink-0" />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="ابحث عن مؤشر (مثال: 1-1-1-1)، اسم معلم، شاهد، أو انتقل لقسم..."
-            className="flex-1 bg-transparent text-sm md:text-base text-[#101A17] dark:text-[#EDF4F1] placeholder:text-[#4B5D57]/65 dark:placeholder:text-[#9CB0A9]/55 focus:outline-none"
+            className="flex-1 bg-transparent text-sm md:text-base text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#475569]/65 dark:placeholder:text-[#94A3B8]/55 focus:outline-none"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
-              className="p-1.5 rounded-lg text-[#4B5D57] dark:text-[#9CB0A9] hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+              className="p-1.5 rounded-lg text-[#475569] dark:text-[#94A3B8] hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
               aria-label="مسح البحث"
             >
               <X className="w-4 h-4" />
@@ -180,7 +180,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="hidden sm:inline-flex items-center px-2 py-1 text-[11px] font-mono rounded-lg glass-subtle text-[#4B5D57] dark:text-[#9CB0A9] cursor-pointer"
+            className="hidden sm:inline-flex items-center px-2 py-1 text-[11px] font-mono rounded-lg glass-subtle text-[#475569] dark:text-[#94A3B8] cursor-pointer"
           >
             ESC
           </button>
@@ -190,10 +190,10 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
         <div className="max-h-[62vh] overflow-y-auto p-3.5 space-y-4">
           {!hasAny ? (
             <div className="py-10 text-center space-y-1.5">
-              <p className="text-sm font-semibold text-[#101A17] dark:text-[#EDF4F1]">
+              <p className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
                 لا توجد نتائج مطابقة لـ «{query}»
               </p>
-              <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
+              <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
                 جرّب البحث برقم المؤشر أو اسم المعلم أو اسم القسم.
               </p>
             </div>
@@ -201,7 +201,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
             <>
               {results.actions.length > 0 && (
                 <div className="space-y-1">
-                  <p className="px-3 py-1 text-[11px] font-bold text-[#B58732] dark:text-[#E5C17A]">
+                  <p className="px-3 py-1 text-[11px] font-bold text-[#0D9488] dark:text-[#2DD4BF]">
                     التنقل السريع
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
@@ -215,20 +215,20 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                             onClose();
                             item.action();
                           }}
-                          className="group flex items-center gap-3 text-right px-3.5 py-2.5 rounded-2xl hover:bg-[#0B5D44]/8 dark:hover:bg-[#34D399]/10 transition-colors cursor-pointer"
+                          className="group flex items-center gap-3 text-right px-3.5 py-2.5 rounded-2xl hover:bg-[#1D4ED8]/8 dark:hover:bg-[#38BDF8]/10 transition-colors cursor-pointer"
                         >
-                          <span className="w-8 h-8 rounded-xl glass-subtle flex items-center justify-center text-[#0B5D44] dark:text-[#34D399] shrink-0 group-hover:scale-105 transition-transform">
+                          <span className="w-8 h-8 rounded-xl glass-subtle flex items-center justify-center text-[#1D4ED8] dark:text-[#38BDF8] shrink-0 group-hover:scale-105 transition-transform">
                             <Icon className="w-4 h-4" />
                           </span>
                           <div className="min-w-0 flex-1">
-                            <p className="text-xs font-bold text-[#101A17] dark:text-[#EDF4F1] truncate">
+                            <p className="text-xs font-bold text-[#0F172A] dark:text-[#F1F5F9] truncate">
                               {item.label}
                             </p>
-                            <p className="text-[11px] text-[#4B5D57] dark:text-[#9CB0A9] truncate">
+                            <p className="text-[11px] text-[#475569] dark:text-[#94A3B8] truncate">
                               {item.hint}
                             </p>
                           </div>
-                          <ArrowLeft className="w-3.5 h-3.5 text-[#4B5D57]/50 group-hover:text-[#0B5D44] dark:group-hover:text-[#34D399] group-hover:-translate-x-0.5 transition-all shrink-0" />
+                          <ArrowLeft className="w-3.5 h-3.5 text-[#475569]/50 group-hover:text-[#1D4ED8] dark:group-hover:text-[#38BDF8] group-hover:-translate-x-0.5 transition-all shrink-0" />
                         </button>
                       );
                     })}
@@ -238,7 +238,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
 
               {results.indicators.length > 0 && (
                 <div className="space-y-1 pt-2 border-t border-black/8 dark:border-white/10">
-                  <p className="px-3 py-1 text-[11px] font-bold text-[#B58732] dark:text-[#E5C17A]">
+                  <p className="px-3 py-1 text-[11px] font-bold text-[#0D9488] dark:text-[#2DD4BF]">
                     المؤشرات الرسمية
                   </p>
                   {results.indicators.map((ind) => (
@@ -249,12 +249,12 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                         onClose();
                         onNavigate({ view: 'indicator', indicatorId: ind.id });
                       }}
-                      className="w-full text-right px-3.5 py-2.5 rounded-xl hover:bg-[#0B5D44]/8 dark:hover:bg-[#34D399]/10 transition-colors flex items-center justify-between gap-3 cursor-pointer"
+                      className="w-full text-right px-3.5 py-2.5 rounded-xl hover:bg-[#1D4ED8]/8 dark:hover:bg-[#38BDF8]/10 transition-colors flex items-center justify-between gap-3 cursor-pointer"
                     >
-                      <span className="text-xs font-medium text-[#101A17] dark:text-[#EDF4F1] line-clamp-1">
+                      <span className="text-xs font-medium text-[#0F172A] dark:text-[#F1F5F9] line-clamp-1">
                         {ind.officialText}
                       </span>
-                      <span className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[#0B5D44]/10 dark:bg-[#34D399]/15 text-[#0B5D44] dark:text-[#34D399] shrink-0">
+                      <span className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[#1D4ED8]/10 dark:bg-[#38BDF8]/15 text-[#1D4ED8] dark:text-[#38BDF8] shrink-0">
                         {ind.code}
                       </span>
                     </button>
@@ -264,7 +264,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
 
               {results.teachers.length > 0 && (
                 <div className="space-y-1 pt-2 border-t border-black/8 dark:border-white/10">
-                  <p className="px-3 py-1 text-[11px] font-bold text-[#B58732] dark:text-[#E5C17A]">
+                  <p className="px-3 py-1 text-[11px] font-bold text-[#0D9488] dark:text-[#2DD4BF]">
                     صفحات إنجاز المعلمين
                   </p>
                   {results.teachers.map((t) => (
@@ -275,12 +275,12 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                         onClose();
                         onNavigate({ view: 'teacher-portfolio', teacherId: t.id });
                       }}
-                      className="w-full text-right px-3.5 py-2.5 rounded-xl hover:bg-[#0B5D44]/8 dark:hover:bg-[#34D399]/10 transition-colors flex items-center justify-between gap-3 cursor-pointer"
+                      className="w-full text-right px-3.5 py-2.5 rounded-xl hover:bg-[#1D4ED8]/8 dark:hover:bg-[#38BDF8]/10 transition-colors flex items-center justify-between gap-3 cursor-pointer"
                     >
-                      <span className="text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1]">
+                      <span className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
                         {t.name}
                       </span>
-                      <span className="text-[11px] text-[#4B5D57] dark:text-[#9CB0A9]">
+                      <span className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                         {t.specialty}
                       </span>
                     </button>
@@ -290,7 +290,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
 
               {results.evidences.length > 0 && (
                 <div className="space-y-1 pt-2 border-t border-black/8 dark:border-white/10">
-                  <p className="px-3 py-1 text-[11px] font-bold text-[#B58732] dark:text-[#E5C17A]">
+                  <p className="px-3 py-1 text-[11px] font-bold text-[#0D9488] dark:text-[#2DD4BF]">
                     الشواهد المرفوعة
                   </p>
                   {results.evidences.map((ev) => (
@@ -305,12 +305,12 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                           onNavigate({ view: 'evidence' });
                         }
                       }}
-                      className="w-full text-right px-3.5 py-2.5 rounded-xl hover:bg-[#0B5D44]/8 dark:hover:bg-[#34D399]/10 transition-colors flex items-center justify-between gap-3 cursor-pointer"
+                      className="w-full text-right px-3.5 py-2.5 rounded-xl hover:bg-[#1D4ED8]/8 dark:hover:bg-[#38BDF8]/10 transition-colors flex items-center justify-between gap-3 cursor-pointer"
                     >
-                      <span className="text-xs text-[#101A17] dark:text-[#EDF4F1] line-clamp-1">
+                      <span className="text-xs text-[#0F172A] dark:text-[#F1F5F9] line-clamp-1">
                         {ev.title}
                       </span>
-                      <span className="text-[11px] text-[#4B5D57] dark:text-[#9CB0A9] shrink-0">
+                      <span className="text-[11px] text-[#475569] dark:text-[#94A3B8] shrink-0">
                         {ev.teacherName}
                       </span>
                     </button>
@@ -322,7 +322,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
         </div>
 
         {/* Footer Hint */}
-        <div className="px-5 py-2.5 border-t border-black/6 dark:border-white/8 bg-black/[0.02] dark:bg-white/[0.02] flex items-center justify-between text-[11px] text-[#4B5D57] dark:text-[#9CB0A9]">
+        <div className="px-5 py-2.5 border-t border-black/6 dark:border-white/8 bg-black/[0.02] dark:bg-white/[0.02] flex items-center justify-between text-[11px] text-[#475569] dark:text-[#94A3B8]">
           <span>اختصار البحث السريع من أي صفحة</span>
           <span className="font-mono">Ctrl + K</span>
         </div>

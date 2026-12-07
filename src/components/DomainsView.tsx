@@ -71,15 +71,15 @@ export const DomainsView: React.FC<DomainsViewProps> = ({ selectedDomainId, onNa
     <div className="max-w-[1380px] mx-auto px-5 md:px-10 py-10 space-y-10 pb-20">
       <div className="glass-panel rounded-3xl p-7 md:p-9 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <div className="space-y-2 max-w-2xl">
-          <p className="text-xs font-semibold text-[#B58732] dark:text-[#E5C17A]">
+          <p className="text-xs font-semibold text-[#0D9488] dark:text-[#2DD4BF]">
             مصفوفة المعايير والمؤشرات المعتمدة · {state.profile.schoolName}
           </p>
-          <h1 className="font-editorial text-3xl md:text-4xl font-bold text-[#101A17] dark:text-[#EDF4F1]">
+          <h1 className="font-editorial text-3xl md:text-4xl font-bold text-[#0F172A] dark:text-[#F1F5F9]">
             {activeDomainMetric
               ? `${activeDomainMetric.domain.orderLabel}: ${activeDomainMetric.domain.name}`
               : 'مجالات التقويم المدرسي ومؤشرات الأداء'}
           </h1>
-          <p className="text-sm text-[#4B5D57] dark:text-[#9CB0A9] leading-relaxed">
+          <p className="text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed">
             {activeDomainMetric
               ? activeDomainMetric.domain.description
               : 'اختر أي مؤشر رسمي لفتح ملف إنجازه المستقل، استعراض الشواهد المرفوعة من المعلمين، أو رفع شاهد جديد.'}
@@ -88,15 +88,15 @@ export const DomainsView: React.FC<DomainsViewProps> = ({ selectedDomainId, onNa
 
         <div className="flex items-center gap-6 shrink-0 text-sm">
           <div>
-            <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">نسبة الاستيفاء</p>
-            <p className="font-mono text-2xl font-bold text-[#0B5D44] dark:text-[#34D399] tabular-nums">
+            <p className="text-xs text-[#475569] dark:text-[#94A3B8]">نسبة الاستيفاء</p>
+            <p className="font-mono text-2xl font-bold text-[#1D4ED8] dark:text-[#38BDF8] tabular-nums">
               {activeDomainMetric ? activeDomainMetric.completionRate : summary.completionRate}%
             </p>
           </div>
           <div className="h-10 w-px bg-black/10 dark:bg-white/15" aria-hidden="true" />
           <div>
-            <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">المؤشرات المكتملة</p>
-            <p className="font-mono text-2xl font-bold text-[#101A17] dark:text-[#EDF4F1] tabular-nums">
+            <p className="text-xs text-[#475569] dark:text-[#94A3B8]">المؤشرات المكتملة</p>
+            <p className="font-mono text-2xl font-bold text-[#0F172A] dark:text-[#F1F5F9] tabular-nums">
               {activeDomainMetric
                 ? `${activeDomainMetric.completedIndicators}/${activeDomainMetric.indicatorsCount}`
                 : `${summary.completedIndicators}/${summary.indicatorsCount}`}
@@ -113,8 +113,8 @@ export const DomainsView: React.FC<DomainsViewProps> = ({ selectedDomainId, onNa
             onClick={() => setActiveDomainId('all')}
             className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
               activeDomainId === 'all'
-                ? 'bg-white dark:bg-[#173028] text-[#0B5D44] dark:text-[#34D399] shadow-sm'
-                : 'text-[#4B5D57] dark:text-[#9CB0A9] hover:text-[#101A17] dark:hover:text-white'
+                ? 'bg-white dark:bg-[#173028] text-[#1D4ED8] dark:text-[#38BDF8] shadow-sm'
+                : 'text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-white'
             }`}
           >
             جميع المجالات ({summary.indicatorsCount})
@@ -126,8 +126,8 @@ export const DomainsView: React.FC<DomainsViewProps> = ({ selectedDomainId, onNa
               onClick={() => setActiveDomainId(dm.domain.id)}
               className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
                 activeDomainId === dm.domain.id
-                  ? 'bg-white dark:bg-[#173028] text-[#0B5D44] dark:text-[#34D399] shadow-sm'
-                  : 'text-[#4B5D57] dark:text-[#9CB0A9] hover:text-[#101A17] dark:hover:text-white'
+                  ? 'bg-white dark:bg-[#173028] text-[#1D4ED8] dark:text-[#38BDF8] shadow-sm'
+                  : 'text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-white'
               }`}
             >
               {dm.domain.code}. {dm.domain.shortName} ({dm.completedIndicators}/{dm.indicatorsCount})
@@ -137,13 +137,13 @@ export const DomainsView: React.FC<DomainsViewProps> = ({ selectedDomainId, onNa
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-[#4B5D57] dark:text-[#9CB0A9] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-[#475569] dark:text-[#94A3B8] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="بحث في نص المؤشر أو رمزه أو المعيار..."
-              className="glass-input w-full pr-10 pl-4 py-2.5 text-sm rounded-xl text-[#101A17] dark:text-[#EDF4F1]"
+              className="glass-input w-full pr-10 pl-4 py-2.5 text-sm rounded-xl text-[#0F172A] dark:text-[#F1F5F9]"
             />
           </div>
 
@@ -163,8 +163,8 @@ export const DomainsView: React.FC<DomainsViewProps> = ({ selectedDomainId, onNa
                 onClick={() => setStatusFilter(tab.id as 'all' | 'complete' | 'pending')}
                 className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap cursor-pointer ${
                   statusFilter === tab.id
-                    ? 'bg-white dark:bg-[#173028] text-[#0B5D44] dark:text-[#34D399] shadow-sm'
-                    : 'text-[#4B5D57] dark:text-[#9CB0A9] hover:text-[#101A17] dark:hover:text-white'
+                    ? 'bg-white dark:bg-[#173028] text-[#1D4ED8] dark:text-[#38BDF8] shadow-sm'
+                    : 'text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-white'
                 }`}
               >
                 {tab.label}
@@ -176,7 +176,7 @@ export const DomainsView: React.FC<DomainsViewProps> = ({ selectedDomainId, onNa
 
       {visibleStandards.length === 0 ? (
         <div className="glass-panel rounded-2xl p-12 text-center space-y-3">
-          <p className="font-editorial text-2xl font-bold text-[#101A17] dark:text-[#EDF4F1]">
+          <p className="font-editorial text-2xl font-bold text-[#0F172A] dark:text-[#F1F5F9]">
             لا توجد مؤشرات مطابقة لمعايير التصفية الحالية
           </p>
           <button
@@ -197,25 +197,25 @@ export const DomainsView: React.FC<DomainsViewProps> = ({ selectedDomainId, onNa
             <section key={standard.id} className="glass-panel rounded-2xl overflow-hidden">
               <div className="px-6 py-5 bg-white/40 dark:bg-white/[0.03] border-b border-black/8 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1">
-                  <div className="flex items-center gap-2 text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
-                    <span className="font-mono font-semibold text-[#B58732] dark:text-[#E5C17A] tabular-nums">
+                  <div className="flex items-center gap-2 text-xs text-[#475569] dark:text-[#94A3B8]">
+                    <span className="font-mono font-semibold text-[#0D9488] dark:text-[#2DD4BF] tabular-nums">
                       معيار {standard.code}
                     </span>
                     <span aria-hidden="true">·</span>
                     <span>{domain?.name}</span>
                   </div>
-                  <h2 className="font-editorial text-2xl font-bold text-[#101A17] dark:text-[#EDF4F1]">
+                  <h2 className="font-editorial text-2xl font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                     {standard.name}
                   </h2>
-                  <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
+                  <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
                     {standard.description}
                   </p>
                 </div>
                 <div className="text-right sm:text-left shrink-0 space-y-0.5">
-                  <p className="font-mono text-xl font-bold text-[#0B5D44] dark:text-[#34D399] tabular-nums">
+                  <p className="font-mono text-xl font-bold text-[#1D4ED8] dark:text-[#38BDF8] tabular-nums">
                     {completionPct}%
                   </p>
-                  <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9] tabular-nums">
+                  <p className="text-xs text-[#475569] dark:text-[#94A3B8] tabular-nums">
                     {totalEvidences} شاهد مرفوع
                   </p>
                 </div>
@@ -230,14 +230,14 @@ export const DomainsView: React.FC<DomainsViewProps> = ({ selectedDomainId, onNa
                   >
                     <div className="space-y-1.5 flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                        <span className="font-mono font-semibold text-[#0B5D44] dark:text-[#34D399] tabular-nums">
+                        <span className="font-mono font-semibold text-[#1D4ED8] dark:text-[#38BDF8] tabular-nums">
                           {ind.code}
                         </span>
                         <span aria-hidden="true" className="text-black/20 dark:text-white/20">
                           /
                         </span>
                         {ind.isComplete ? (
-                          <span className="inline-flex items-center gap-1 text-[#0B5D44] dark:text-[#34D399] font-semibold">
+                          <span className="inline-flex items-center gap-1 text-[#1D4ED8] dark:text-[#38BDF8] font-semibold">
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             مكتمل التوثيق
                           </span>
@@ -250,26 +250,26 @@ export const DomainsView: React.FC<DomainsViewProps> = ({ selectedDomainId, onNa
                         <span aria-hidden="true" className="text-black/20 dark:text-white/20">
                           ·
                         </span>
-                        <span className="text-[#4B5D57] dark:text-[#9CB0A9] tabular-nums">
+                        <span className="text-[#475569] dark:text-[#94A3B8] tabular-nums">
                           {ind.lastUpdated}
                         </span>
                       </div>
-                      <h3 className="text-[15px] font-bold text-[#101A17] dark:text-[#EDF4F1] group-hover:text-[#0B5D44] dark:group-hover:text-[#34D399] transition-colors leading-snug">
+                      <h3 className="text-[15px] font-bold text-[#0F172A] dark:text-[#F1F5F9] group-hover:text-[#1D4ED8] dark:group-hover:text-[#38BDF8] transition-colors leading-snug">
                         {ind.officialText}
                       </h3>
-                      <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9] leading-relaxed line-clamp-2 max-w-3xl">
+                      <p className="text-xs text-[#475569] dark:text-[#94A3B8] leading-relaxed line-clamp-2 max-w-3xl">
                         {ind.criteriaDescription}
                       </p>
                     </div>
 
                     <div className="flex items-center justify-between lg:justify-end gap-6 shrink-0 pt-2 lg:pt-0 border-t lg:border-t-0 border-black/8 dark:border-white/10">
                       <div className="text-right lg:text-center">
-                        <p className="font-mono text-base font-bold text-[#101A17] dark:text-[#EDF4F1] tabular-nums">
+                        <p className="font-mono text-base font-bold text-[#0F172A] dark:text-[#F1F5F9] tabular-nums">
                           {ind.publishedCount}
                         </p>
-                        <p className="text-[11px] text-[#4B5D57] dark:text-[#9CB0A9]">شواهد</p>
+                        <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">شواهد</p>
                       </div>
-                      <span className="btn-glass-secondary inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1] rounded-xl group-hover:bg-[#0B5D44] group-hover:text-white group-hover:border-[#0B5D44] transition-colors whitespace-nowrap">
+                      <span className="btn-glass-secondary inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] rounded-xl group-hover:bg-[#1D4ED8] group-hover:text-white group-hover:border-[#1D4ED8] transition-colors whitespace-nowrap">
                         ملف الإنجاز
                         <ArrowLeft className="w-3.5 h-3.5" />
                       </span>

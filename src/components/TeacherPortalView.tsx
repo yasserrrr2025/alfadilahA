@@ -420,8 +420,8 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
       <div className="min-h-[75vh] py-14 md:py-20">
         <div className="max-w-xl mx-auto px-5 sm:px-8">
           <div className="glass-panel rounded-3xl overflow-hidden">
-            <div className="px-7 py-7 bg-gradient-to-br from-[#0B5D44] to-[#063426] text-white space-y-2 border-b border-white/15">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#E5C17A] font-semibold">
+            <div className="px-7 py-7 bg-gradient-to-br from-[#1D4ED8] to-[#0F2A6B] text-white space-y-2 border-b border-white/15">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#2DD4BF] font-semibold">
                 <div className="flex items-center gap-2">
                   <KeyRound className="w-4 h-4" />
                   <span>الدخول الموحد للمعلمين</span>
@@ -442,10 +442,10 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
             <div className="p-7 space-y-6">
               {preselectedInit && (
                 <div className="p-4 rounded-2xl glass-subtle space-y-1">
-                  <p className="text-xs font-bold text-[#B58732] dark:text-[#E5C17A]">
+                  <p className="text-xs font-bold text-[#0D9488] dark:text-[#2DD4BF]">
                     رفع شاهد لمبادرة مدرسية
                   </p>
-                  <p className="text-xs text-[#101A17] dark:text-[#EDF4F1] leading-relaxed">
+                  <p className="text-xs text-[#0F172A] dark:text-[#F1F5F9] leading-relaxed">
                     سجّل دخولك برقم السجل المدني لرفع شاهدك مباشرة على{' '}
                     <strong>{preselectedInit.title}</strong>.
                   </p>
@@ -454,20 +454,20 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
 
               {state.teachers.length === 0 && cloudDbStatus === 'loading' ? (
                 <div className="p-6 rounded-2xl glass-subtle text-center space-y-3">
-                  <div className="w-8 h-8 mx-auto rounded-full border-2 border-[#0B5D44]/25 border-t-[#0B5D44] dark:border-[#34D399]/25 dark:border-t-[#34D399] animate-spin" />
-                  <p className="text-sm font-bold text-[#101A17] dark:text-[#EDF4F1]">
+                  <div className="w-8 h-8 mx-auto rounded-full border-2 border-[#1D4ED8]/25 border-t-[#1D4ED8] dark:border-[#38BDF8]/25 dark:border-t-[#38BDF8] animate-spin" />
+                  <p className="text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                     جاري تحميل بيانات المدرسة وقائمة المعلمين...
                   </p>
-                  <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
+                  <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
                     يتم الاتصال بقاعدة البيانات السحابية للمدرسة ({schoolId})
                   </p>
                 </div>
               ) : state.teachers.length === 0 ? (
                 <div className="p-5 rounded-2xl glass-subtle space-y-3">
-                  <p className="text-sm font-bold text-[#101A17] dark:text-[#EDF4F1]">
+                  <p className="text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                     لم يتم إضافة قائمة المعلمين بعد
                   </p>
-                  <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9] leading-relaxed">
+                  <p className="text-xs text-[#475569] dark:text-[#94A3B8] leading-relaxed">
                     يرجى التواصل مع مدير المدرسة لإضافة أسماء المعلمين وأرقام السجل المدني في لوحة
                     التحكم الخاصة بالمدرسة، ثم إعادة المحاولة.
                   </p>
@@ -482,7 +482,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                   <div className="space-y-2">
                     <label
                       htmlFor="teacher-civil-id"
-                      className="block text-sm font-bold text-[#101A17] dark:text-[#EDF4F1]"
+                      className="block text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9]"
                     >
                       رقم السجل المدني (10 أرقام)
                     </label>
@@ -498,9 +498,9 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                         if (loginError) setLoginError('');
                       }}
                       placeholder="10xxxxxxxx"
-                      className="glass-input w-full px-4 py-3.5 text-base font-mono tabular-nums tracking-wider rounded-2xl text-[#101A17] dark:text-[#EDF4F1]"
+                      className="glass-input w-full px-4 py-3.5 text-base font-mono tabular-nums tracking-wider rounded-2xl text-[#0F172A] dark:text-[#F1F5F9]"
                     />
-                    <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
+                    <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
                       أدخل رقم السجل المدني المسجل في كشف معلمي {state.profile.schoolName} (يقبل
                       الأرقام العربية والإنجليزية تلقائياً).
                     </p>
@@ -522,14 +522,14 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                 </form>
               )}
 
-              <div className="pt-5 border-t border-black/8 dark:border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
+              <div className="pt-5 border-t border-black/8 dark:border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs text-[#475569] dark:text-[#94A3B8]">
                 <span>
                   إجمالي المعلمين المسجلين:{' '}
-                  <strong className="font-mono tabular-nums text-[#101A17] dark:text-[#EDF4F1]">
+                  <strong className="font-mono tabular-nums text-[#0F172A] dark:text-[#F1F5F9]">
                     {state.teachers.length}
                   </strong>
                 </span>
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0B5D44] dark:text-[#34D399]">
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1D4ED8] dark:text-[#38BDF8]">
                   <ShieldCheck className="w-3.5 h-3.5" />
                   دخول خاص ومؤمّن لكل معلم
                 </span>
@@ -555,7 +555,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
     const status = getEvidenceReviewStatus(ev);
     if (status === 'معتمد') {
       return (
-        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0B5D44] dark:text-[#34D399]">
+        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1D4ED8] dark:text-[#38BDF8]">
           <CheckCircle2 className="w-3.5 h-3.5" />
           معتمد من المدير
         </span>
@@ -570,7 +570,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#4B5D57] dark:text-[#9CB0A9]">
+      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]">
         <Clock className="w-3.5 h-3.5" />
         قيد المراجعة
       </span>
@@ -584,8 +584,8 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
         <div className="glass-panel rounded-3xl p-7 md:p-8 space-y-6">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
-                <span className="font-bold text-[#0B5D44] dark:text-[#34D399]">بوابة المعلم</span>
+              <div className="flex flex-wrap items-center gap-2 text-xs text-[#475569] dark:text-[#94A3B8]">
+                <span className="font-bold text-[#1D4ED8] dark:text-[#38BDF8]">بوابة المعلم</span>
                 <span aria-hidden="true">·</span>
                 <span>{state.profile.schoolName}</span>
                 <span aria-hidden="true">·</span>
@@ -593,12 +593,12 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                   السجل المدني: {cleanCivilId(loggedInTeacher.civilId)}
                 </span>
               </div>
-              <h1 className="font-editorial text-3xl md:text-4xl font-bold text-[#101A17] dark:text-[#EDF4F1]">
+              <h1 className="font-editorial text-3xl md:text-4xl font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                 أهلاً بك، أ. {loggedInTeacher.name}
               </h1>
-              <p className="text-sm text-[#4B5D57] dark:text-[#9CB0A9]">
+              <p className="text-sm text-[#475569] dark:text-[#94A3B8]">
                 التخصص: {loggedInTeacher.specialty} · وسام التميز:{' '}
-                <strong className="text-[#0B5D44] dark:text-[#34D399]">
+                <strong className="text-[#1D4ED8] dark:text-[#38BDF8]">
                   {teacherStats?.tierLabel || 'لم يرفع شواهد بعد'}
                 </strong>
               </p>
@@ -618,7 +618,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
               <button
                 type="button"
                 onClick={() => setShowCertificate(true)}
-                className="btn-glass-secondary inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-[#B58732] dark:text-[#E5C17A] rounded-xl cursor-pointer whitespace-nowrap"
+                className="btn-glass-secondary inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-[#0D9488] dark:text-[#2DD4BF] rounded-xl cursor-pointer whitespace-nowrap"
               >
                 <Award className="w-4 h-4" />
                 شهادة الشكر (PDF)
@@ -626,11 +626,11 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
               <button
                 type="button"
                 onClick={handleCopyPortfolioLink}
-                className="btn-glass-secondary inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1] rounded-xl cursor-pointer whitespace-nowrap"
+                className="btn-glass-secondary inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] rounded-xl cursor-pointer whitespace-nowrap"
               >
                 {copiedLink ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-[#0B5D44] dark:text-[#34D399]" />
+                    <Check className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-[#38BDF8]" />
                     تم نسخ الرابط
                   </>
                 ) : (
@@ -643,7 +643,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
               <button
                 type="button"
                 onClick={logoutTeacher}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-medium text-[#4B5D57] dark:text-[#9CB0A9] hover:text-red-600 dark:hover:text-red-400 transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-medium text-[#475569] dark:text-[#94A3B8] hover:text-red-600 dark:hover:text-red-400 transition-colors cursor-pointer whitespace-nowrap"
               >
                 <LogOut className="w-4 h-4" />
                 خروج
@@ -654,38 +654,38 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
           {/* 5-Column Independent Teacher KPI Strip */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 border-t border-black/8 dark:border-white/10 pt-6 gap-6">
             <div>
-              <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">إجمالي الشواهد</p>
-              <p className="text-3xl font-bold font-mono tabular-nums text-[#101A17] dark:text-[#EDF4F1] mt-1">
+              <p className="text-xs text-[#475569] dark:text-[#94A3B8]">إجمالي الشواهد</p>
+              <p className="text-3xl font-bold font-mono tabular-nums text-[#0F172A] dark:text-[#F1F5F9] mt-1">
                 {teacherStats?.evidencesCount ?? 0}
               </p>
             </div>
             <div>
-              <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">شواهد المؤشرات</p>
-              <p className="text-3xl font-bold font-mono tabular-nums text-[#0B5D44] dark:text-[#34D399] mt-1">
+              <p className="text-xs text-[#475569] dark:text-[#94A3B8]">شواهد المؤشرات</p>
+              <p className="text-3xl font-bold font-mono tabular-nums text-[#1D4ED8] dark:text-[#38BDF8] mt-1">
                 {teacherStats?.indicatorEvidencesCount ?? 0}
-                <span className="text-xs font-normal text-[#4B5D57] dark:text-[#9CB0A9] mr-1">
+                <span className="text-xs font-normal text-[#475569] dark:text-[#94A3B8] mr-1">
                   ({teacherStats?.coveredIndicatorsCount ?? 0} مؤشر)
                 </span>
               </p>
             </div>
             <div>
-              <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">شواهد المبادرات</p>
-              <p className="text-3xl font-bold font-mono tabular-nums text-[#B58732] dark:text-[#E5C17A] mt-1">
+              <p className="text-xs text-[#475569] dark:text-[#94A3B8]">شواهد المبادرات</p>
+              <p className="text-3xl font-bold font-mono tabular-nums text-[#0D9488] dark:text-[#2DD4BF] mt-1">
                 {teacherStats?.initiativeEvidencesCount ?? 0}
-                <span className="text-xs font-normal text-[#4B5D57] dark:text-[#9CB0A9] mr-1">
+                <span className="text-xs font-normal text-[#475569] dark:text-[#94A3B8] mr-1">
                   ({teacherStats?.coveredInitiativesCount ?? 0} مبادرة)
                 </span>
               </p>
             </div>
             <div>
-              <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">المعتمدة من المدير</p>
-              <p className="text-3xl font-bold font-mono tabular-nums text-[#0B5D44] dark:text-[#34D399] mt-1">
+              <p className="text-xs text-[#475569] dark:text-[#94A3B8]">المعتمدة من المدير</p>
+              <p className="text-3xl font-bold font-mono tabular-nums text-[#1D4ED8] dark:text-[#38BDF8] mt-1">
                 {teacherStats?.approvedEvidencesCount ?? 0}
               </p>
             </div>
             <div>
-              <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">آخر تاريخ توثيق</p>
-              <p className="text-lg font-semibold font-mono tabular-nums text-[#101A17] dark:text-[#EDF4F1] mt-2">
+              <p className="text-xs text-[#475569] dark:text-[#94A3B8]">آخر تاريخ توثيق</p>
+              <p className="text-lg font-semibold font-mono tabular-nums text-[#0F172A] dark:text-[#F1F5F9] mt-2">
                 {teacherStats?.lastUploadDate || '—'}
               </p>
             </div>
@@ -697,10 +697,10 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
       <section className="max-w-7xl mx-auto px-5 sm:px-8 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-1">
-            <p className="text-xs font-semibold text-[#B58732] dark:text-[#E5C17A]">
+            <p className="text-xs font-semibold text-[#0D9488] dark:text-[#2DD4BF]">
               مسار مستقل عن المؤشرات · المشاركة الميدانية
             </p>
-            <h2 className="font-editorial text-2xl md:text-3xl font-bold text-[#101A17] dark:text-[#EDF4F1]">
+            <h2 className="font-editorial text-2xl md:text-3xl font-bold text-[#0F172A] dark:text-[#F1F5F9]">
               المبادرات المدرسية المتاحة لرفع الشواهد
             </h2>
           </div>
@@ -708,7 +708,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
           <button
             type="button"
             onClick={() => setShowProposalForm((prev) => !prev)}
-            className="btn-glass-secondary inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-[#0B5D44] dark:text-[#34D399] rounded-xl cursor-pointer self-start sm:self-auto whitespace-nowrap"
+            className="btn-glass-secondary inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-[#1D4ED8] dark:text-[#38BDF8] rounded-xl cursor-pointer self-start sm:self-auto whitespace-nowrap"
           >
             <Lightbulb className="w-4 h-4" />
             {showProposalForm ? 'إغلاق نموذج الاقتراح' : 'اقترح مبادرة مدرسية جديدة'}
@@ -722,17 +722,17 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
             className="glass-panel rounded-3xl p-6 md:p-7 space-y-5"
           >
             <div className="space-y-1">
-              <h3 className="font-editorial text-xl font-bold text-[#101A17] dark:text-[#EDF4F1]">
+              <h3 className="font-editorial text-xl font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                 تقديم مقترح مبادرة نوعية لمدير المدرسة
               </h3>
-              <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
+              <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
                 يُرفع المقترح باسمك إلى لوحة تحكم المدير، وبمجرد اعتماده ينشر رسمياً ضمن مبادرات
                 المدرسة ويتاح لرفع الشواهد.
               </p>
             </div>
 
             {propFeedback && (
-              <div className="p-3.5 rounded-xl bg-[#0B5D44]/10 dark:bg-[#34D399]/10 border border-[#0B5D44]/25 text-xs text-[#0B5D44] dark:text-[#34D399] flex items-center gap-2">
+              <div className="p-3.5 rounded-xl bg-[#1D4ED8]/10 dark:bg-[#38BDF8]/10 border border-[#1D4ED8]/25 text-xs text-[#1D4ED8] dark:text-[#38BDF8] flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span>{propFeedback}</span>
               </div>
@@ -740,7 +740,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="md:col-span-2 space-y-1.5">
-                <label className="block text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1]">
+                <label className="block text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
                   عنوان المبادرة المقترحة *
                 </label>
                 <input
@@ -749,17 +749,17 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                   value={propTitle}
                   onChange={(e) => setPropTitle(e.target.value)}
                   placeholder="مثال: مبادرة المختبر الذكي للابتكار الطلابي"
-                  className="glass-input w-full px-3.5 py-2.5 text-sm rounded-xl text-[#101A17] dark:text-[#EDF4F1]"
+                  className="glass-input w-full px-3.5 py-2.5 text-sm rounded-xl text-[#0F172A] dark:text-[#F1F5F9]"
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1]">
+                <label className="block text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
                   المجال المرتبط
                 </label>
                 <select
                   value={propDomainId}
                   onChange={(e) => setPropDomainId(e.target.value)}
-                  className="glass-input w-full px-3.5 py-2.5 text-sm rounded-xl text-[#101A17] dark:text-[#EDF4F1]"
+                  className="glass-input w-full px-3.5 py-2.5 text-sm rounded-xl text-[#0F172A] dark:text-[#F1F5F9]"
                 >
                   {state.domains.map((d) => (
                     <option key={d.id} value={d.id}>
@@ -772,7 +772,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1]">
+                <label className="block text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
                   وصف مختصر للمبادرة
                 </label>
                 <input
@@ -780,11 +780,11 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                   value={propSubtitle}
                   onChange={(e) => setPropSubtitle(e.target.value)}
                   placeholder="فكرة موجزة في سطر واحد"
-                  className="glass-input w-full px-3.5 py-2.5 text-sm rounded-xl text-[#101A17] dark:text-[#EDF4F1]"
+                  className="glass-input w-full px-3.5 py-2.5 text-sm rounded-xl text-[#0F172A] dark:text-[#F1F5F9]"
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1]">
+                <label className="block text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
                   الفئة المستهدفة
                 </label>
                 <input
@@ -792,14 +792,14 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                   value={propAudience}
                   onChange={(e) => setPropAudience(e.target.value)}
                   placeholder="مثال: طلاب الصف الثاني والثالث الثانوي"
-                  className="glass-input w-full px-3.5 py-2.5 text-sm rounded-xl text-[#101A17] dark:text-[#EDF4F1]"
+                  className="glass-input w-full px-3.5 py-2.5 text-sm rounded-xl text-[#0F172A] dark:text-[#F1F5F9]"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1]">
+                <label className="block text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
                   تفاصيل وآلية التنفيذ *
                 </label>
                 <textarea
@@ -808,11 +808,11 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                   value={propDescription}
                   onChange={(e) => setPropDescription(e.target.value)}
                   placeholder="اشرح فكرة المبادرة وكيفية تنفيذها داخل المدرسة..."
-                  className="glass-input w-full px-3.5 py-2.5 text-sm rounded-xl text-[#101A17] dark:text-[#EDF4F1]"
+                  className="glass-input w-full px-3.5 py-2.5 text-sm rounded-xl text-[#0F172A] dark:text-[#F1F5F9]"
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1]">
+                <label className="block text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
                   الأثر المتوقع على الطلاب والمدرسة
                 </label>
                 <textarea
@@ -820,7 +820,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                   value={propImpact}
                   onChange={(e) => setPropImpact(e.target.value)}
                   placeholder="مثال: رفع نواتج التعلم وتنمية مهارات البحث العلمي لدى 120 طالباً"
-                  className="glass-input w-full px-3.5 py-2.5 text-sm rounded-xl text-[#101A17] dark:text-[#EDF4F1]"
+                  className="glass-input w-full px-3.5 py-2.5 text-sm rounded-xl text-[#0F172A] dark:text-[#F1F5F9]"
                 />
               </div>
             </div>
@@ -840,7 +840,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
         {/* Teacher's Submitted Proposals Tracker */}
         {myProposals.length > 0 && (
           <div className="glass-subtle rounded-2xl p-5 space-y-3">
-            <p className="text-xs font-bold text-[#101A17] dark:text-[#EDF4F1]">
+            <p className="text-xs font-bold text-[#0F172A] dark:text-[#F1F5F9]">
               مقترحات المبادرات المرسلة منك ({myProposals.length})
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -850,22 +850,22 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                   className="p-4 rounded-xl bg-white/60 dark:bg-white/[0.03] border border-black/6 dark:border-white/8 space-y-1.5"
                 >
                   <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="font-bold text-[#101A17] dark:text-[#EDF4F1] truncate">
+                    <span className="font-bold text-[#0F172A] dark:text-[#F1F5F9] truncate">
                       {prop.title}
                     </span>
                     <span
                       className={`font-semibold shrink-0 ${
                         prop.status === 'معتمد'
-                          ? 'text-[#0B5D44] dark:text-[#34D399]'
+                          ? 'text-[#1D4ED8] dark:text-[#38BDF8]'
                           : prop.status === 'مرفوض'
                             ? 'text-red-600 dark:text-red-400'
-                            : 'text-[#B58732] dark:text-[#E5C17A]'
+                            : 'text-[#0D9488] dark:text-[#2DD4BF]'
                       }`}
                     >
                       {prop.status}
                     </span>
                   </div>
-                  <p className="text-[11px] text-[#4B5D57] dark:text-[#9CB0A9] line-clamp-2">
+                  <p className="text-[11px] text-[#475569] dark:text-[#94A3B8] line-clamp-2">
                     {prop.principalNote || prop.description}
                   </p>
                 </div>
@@ -882,17 +882,17 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
               <article
                 key={init.id}
                 className={`glass-panel glass-panel-hover rounded-2xl p-5 flex flex-col justify-between gap-4 ${
-                  isSelected ? 'ring-2 ring-[#0B5D44] dark:ring-[#34D399]' : ''
+                  isSelected ? 'ring-2 ring-[#1D4ED8] dark:ring-[#38BDF8]' : ''
                 }`}
               >
                 <div className="space-y-2.5">
-                  <div className="flex items-center justify-between gap-2 text-[11px] text-[#4B5D57] dark:text-[#9CB0A9]">
+                  <div className="flex items-center justify-between gap-2 text-[11px] text-[#475569] dark:text-[#94A3B8]">
                     <span className="truncate">{init.domainName}</span>
                     <span
                       className={`font-semibold shrink-0 ${
                         init.publishedEvidencesCount === 0
-                          ? 'text-[#B58732] dark:text-[#E5C17A]'
-                          : 'text-[#0B5D44] dark:text-[#34D399]'
+                          ? 'text-[#0D9488] dark:text-[#2DD4BF]'
+                          : 'text-[#1D4ED8] dark:text-[#38BDF8]'
                       }`}
                     >
                       {init.publishedEvidencesCount === 0
@@ -901,16 +901,16 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                     </span>
                   </div>
 
-                  <h3 className="font-editorial text-lg font-bold text-[#101A17] dark:text-[#EDF4F1] leading-snug">
+                  <h3 className="font-editorial text-lg font-bold text-[#0F172A] dark:text-[#F1F5F9] leading-snug">
                     {init.title}
                   </h3>
-                  <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9] line-clamp-2 leading-relaxed">
+                  <p className="text-xs text-[#475569] dark:text-[#94A3B8] line-clamp-2 leading-relaxed">
                     {init.subtitle || init.description}
                   </p>
                 </div>
 
                 <div className="pt-3 border-t border-black/8 dark:border-white/10 space-y-3">
-                  <p className="text-[11px] text-[#4B5D57] dark:text-[#9CB0A9] tabular-nums">
+                  <p className="text-[11px] text-[#475569] dark:text-[#94A3B8] tabular-nums">
                     المشاركون: {init.participatingTeachersCount} · الأثر: {init.impactMetricValue}
                   </p>
                   <div className="flex items-center justify-between gap-2">
@@ -925,7 +925,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onNavigate({ view: 'initiatives', initiativeId: init.id })}
-                      className="px-2.5 py-2 text-xs font-medium text-[#4B5D57] dark:text-[#9CB0A9] hover:text-[#0B5D44] dark:hover:text-[#34D399] cursor-pointer whitespace-nowrap"
+                      className="px-2.5 py-2 text-xs font-medium text-[#475569] dark:text-[#94A3B8] hover:text-[#1D4ED8] dark:hover:text-[#38BDF8] cursor-pointer whitespace-nowrap"
                     >
                       التفاصيل
                     </button>
@@ -947,12 +947,12 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
         >
           <div className="px-6 py-5 border-b border-black/8 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-0.5">
-              <h2 className="font-editorial text-2xl font-bold text-[#101A17] dark:text-[#EDF4F1]">
+              <h2 className="font-editorial text-2xl font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                 {targetKind === 'initiative'
                   ? 'رفع شاهد لمبادرة مدرسية'
                   : 'رفع شاهد لمؤشر تقويم مدرسي'}
               </h2>
-              <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
+              <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
                 يُنشر الشاهد فوراً في المسار المختار وملف إنجازك، مع إتاحة الاعتماد والملاحظات لمدير
                 المدرسة.
               </p>
@@ -965,8 +965,8 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                 onClick={() => handleSwitchTargetKind('indicator')}
                 className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer whitespace-nowrap ${
                   targetKind === 'indicator'
-                    ? 'bg-[#0B5D44] text-white shadow-sm'
-                    : 'text-[#4B5D57] dark:text-[#9CB0A9] hover:text-[#101A17] dark:hover:text-white'
+                    ? 'bg-[#1D4ED8] text-white shadow-sm'
+                    : 'text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-white'
                 }`}
               >
                 مؤشر تقويم
@@ -976,8 +976,8 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                 onClick={() => handleSwitchTargetKind('initiative')}
                 className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer whitespace-nowrap ${
                   targetKind === 'initiative'
-                    ? 'bg-[#B58732] text-white shadow-sm'
-                    : 'text-[#4B5D57] dark:text-[#9CB0A9] hover:text-[#101A17] dark:hover:text-white'
+                    ? 'bg-[#0D9488] text-white shadow-sm'
+                    : 'text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-white'
                 }`}
               >
                 مبادرة مدرسية
@@ -991,17 +991,17 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
               <Cloud
                 className={`w-4 h-4 shrink-0 ${
                   googleConnected
-                    ? 'text-[#0B5D44] dark:text-[#34D399]'
-                    : 'text-[#4B5D57] dark:text-[#9CB0A9]'
+                    ? 'text-[#1D4ED8] dark:text-[#38BDF8]'
+                    : 'text-[#475569] dark:text-[#94A3B8]'
                 }`}
               />
               {googleConnected ? (
-                <span className="text-[#101A17] dark:text-[#EDF4F1]">
+                <span className="text-[#0F172A] dark:text-[#F1F5F9]">
                   مرتبط بـ Google Drive ({googleUser?.email || 'متصل'}) — سيتم حفظ المرفقات مباشرة في
                   مجلد المدرسة.
                 </span>
               ) : (
-                <span className="text-[#4B5D57] dark:text-[#9CB0A9]">
+                <span className="text-[#475569] dark:text-[#94A3B8]">
                   يمكنك ربط حساب Google لحفظ ملفات الشواهد مباشرة في Google Drive.
                 </span>
               )}
@@ -1010,7 +1010,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
               <button
                 type="button"
                 onClick={() => void disconnectGoogleWorkspace()}
-                className="text-xs text-[#4B5D57] dark:text-[#9CB0A9] hover:text-red-600 cursor-pointer"
+                className="text-xs text-[#475569] dark:text-[#94A3B8] hover:text-red-600 cursor-pointer"
               >
                 فصل الحساب
               </button>
@@ -1040,7 +1040,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                 {/* Priority Indicators Quick-Pick */}
                 {uncoveredIndicators.length > 0 && (
                   <div className="p-3.5 rounded-2xl glass-subtle space-y-2">
-                    <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#B58732] dark:text-[#E5C17A]">
+                    <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#0D9488] dark:text-[#2DD4BF]">
                       <Target className="w-3.5 h-3.5" />
                       <span>أولويات التوثيق — مؤشرات لا تزال بلا شواهد:</span>
                     </div>
@@ -1050,7 +1050,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                           key={ind.id}
                           type="button"
                           onClick={() => handleSelectIndicatorForUpload(ind.id, ind.domainId)}
-                          className="px-2.5 py-1 text-[11px] font-mono tabular-nums rounded-lg bg-white/80 dark:bg-white/[0.06] border border-black/8 dark:border-white/10 text-[#101A17] dark:text-[#EDF4F1] hover:border-[#0B5D44] dark:hover:border-[#34D399] transition-colors cursor-pointer"
+                          className="px-2.5 py-1 text-[11px] font-mono tabular-nums rounded-lg bg-white/80 dark:bg-white/[0.06] border border-black/8 dark:border-white/10 text-[#0F172A] dark:text-[#F1F5F9] hover:border-[#1D4ED8] dark:hover:border-[#38BDF8] transition-colors cursor-pointer"
                         >
                           {ind.code}
                         </button>
@@ -1061,7 +1061,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
 
                 {/* Domain Selector */}
                 <div className="space-y-2">
-                  <label className="block text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1]">
+                  <label className="block text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
                     1. اختر مجال التقويم المدرسي
                   </label>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -1074,8 +1074,8 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                           onClick={() => handleDomainChange(dom.id)}
                           className={`px-3 py-2.5 text-xs font-medium rounded-xl border text-right transition-colors cursor-pointer ${
                             active
-                              ? 'bg-[#0B5D44] text-white border-[#0B5D44]'
-                              : 'glass-subtle text-[#101A17] dark:text-[#EDF4F1] hover:border-[#0B5D44]/50'
+                              ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
+                              : 'glass-subtle text-[#0F172A] dark:text-[#F1F5F9] hover:border-[#1D4ED8]/50'
                           }`}
                         >
                           <span className="block text-[10px] opacity-75 font-mono">{dom.code}</span>
@@ -1090,7 +1090,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                 <div className="space-y-1.5">
                   <label
                     htmlFor="teacher-indicator"
-                    className="block text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1]"
+                    className="block text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]"
                   >
                     2. اختر مؤشر الأداء المستهدف
                   </label>
@@ -1098,7 +1098,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                     id="teacher-indicator"
                     value={indicatorId}
                     onChange={(e) => setIndicatorId(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm glass-input rounded-xl text-[#101A17] dark:text-[#EDF4F1]"
+                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm glass-input rounded-xl text-[#0F172A] dark:text-[#F1F5F9]"
                   >
                     {domainIndicators.map((ind) => (
                       <option key={ind.id} value={ind.id}>
@@ -1107,7 +1107,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                     ))}
                   </select>
                   {activeIndicator && (
-                    <p className="text-[11px] text-[#4B5D57] dark:text-[#9CB0A9] leading-relaxed">
+                    <p className="text-[11px] text-[#475569] dark:text-[#94A3B8] leading-relaxed">
                       المعيار: {activeIndicator.standardName} · {activeIndicator.criteriaDescription}
                     </p>
                   )}
@@ -1118,7 +1118,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
               <div className="space-y-2.5">
                 <label
                   htmlFor="teacher-initiative"
-                  className="block text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1]"
+                  className="block text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]"
                 >
                   اختر المبادرة المدرسية المستهدفة *
                 </label>
@@ -1126,7 +1126,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                   id="teacher-initiative"
                   value={initiativeId}
                   onChange={(e) => setInitiativeId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-xs sm:text-sm glass-input rounded-xl text-[#101A17] dark:text-[#EDF4F1]"
+                  className="w-full px-3.5 py-2.5 text-xs sm:text-sm glass-input rounded-xl text-[#0F172A] dark:text-[#F1F5F9]"
                 >
                   {publishedInitiatives.map((init) => (
                     <option key={init.id} value={init.id}>
@@ -1136,20 +1136,20 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                 </select>
                 {activeInitiative && (
                   <div className="p-4 rounded-2xl glass-subtle space-y-1.5 text-xs">
-                    <p className="text-[#4B5D57] dark:text-[#9CB0A9]">
-                      <strong className="text-[#B58732] dark:text-[#E5C17A]">
+                    <p className="text-[#475569] dark:text-[#94A3B8]">
+                      <strong className="text-[#0D9488] dark:text-[#2DD4BF]">
                         {activeInitiative.domainName}
                       </strong>{' '}
                       <span aria-hidden="true">·</span> {activeInitiative.executingEntity}{' '}
                       <span aria-hidden="true">·</span> الأثر المستهدف:{' '}
-                      <span className="font-mono tabular-nums font-bold text-[#0B5D44] dark:text-[#34D399]">
+                      <span className="font-mono tabular-nums font-bold text-[#1D4ED8] dark:text-[#38BDF8]">
                         {activeInitiative.impactMetricValue}
                       </span>
                     </p>
-                    <p className="text-[#101A17]/85 dark:text-[#E2ECE8] leading-relaxed">
+                    <p className="text-[#0F172A]/85 dark:text-[#E2E8F0] leading-relaxed">
                       {activeInitiative.description}
                     </p>
-                    <p className="text-[11px] text-[#4B5D57] dark:text-[#9CB0A9]">
+                    <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                       ملاحظة: شواهد المبادرات تُوثَّق وتُحتسب بشكل مستقل عن مؤشرات التقويم وتنعكس
                       مباشرة في بطاقة المبادرة وملف إنجازك.
                     </p>
@@ -1163,7 +1163,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
               <div className="sm:col-span-2 space-y-1.5">
                 <label
                   htmlFor="ev-title"
-                  className="block text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1]"
+                  className="block text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]"
                 >
                   عنوان الشاهد *
                 </label>
@@ -1178,14 +1178,14 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                       ? 'مثال: توثيق تطبيق حصة تدريبية محاكية للقدرات مع طلاب ثالث ثانوي'
                       : 'مثال: تقرير تطبيق استراتيجيات التعلم النشط لطلاب المسار العام'
                   }
-                  className="w-full px-3.5 py-2.5 text-sm glass-input rounded-xl text-[#101A17] dark:text-[#EDF4F1]"
+                  className="w-full px-3.5 py-2.5 text-sm glass-input rounded-xl text-[#0F172A] dark:text-[#F1F5F9]"
                 />
               </div>
 
               <div className="space-y-1.5">
                 <label
                   htmlFor="ev-type"
-                  className="block text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1]"
+                  className="block text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]"
                 >
                   نوع الشاهد
                 </label>
@@ -1193,7 +1193,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                   id="ev-type"
                   value={type}
                   onChange={(e) => setType(e.target.value as EvidenceType)}
-                  className="w-full px-3.5 py-2.5 text-sm glass-input rounded-xl text-[#101A17] dark:text-[#EDF4F1]"
+                  className="w-full px-3.5 py-2.5 text-sm glass-input rounded-xl text-[#0F172A] dark:text-[#F1F5F9]"
                 >
                   {EVIDENCE_TYPES.map((t) => (
                     <option key={t} value={t}>
@@ -1210,7 +1210,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                 <div className="space-y-1.5">
                   <label
                     htmlFor="ev-program"
-                    className="block text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1]"
+                    className="block text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]"
                   >
                     اسم البرنامج أو الفعالية
                   </label>
@@ -1220,14 +1220,14 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                     value={programName}
                     onChange={(e) => setProgramName(e.target.value)}
                     placeholder="مثال: برنامج رفع نواتج التعلم في القدرات"
-                    className="w-full px-3.5 py-2.5 text-sm glass-input rounded-xl text-[#101A17] dark:text-[#EDF4F1]"
+                    className="w-full px-3.5 py-2.5 text-sm glass-input rounded-xl text-[#0F172A] dark:text-[#F1F5F9]"
                   />
                 </div>
               )}
               <div className={`space-y-1.5 ${targetKind === 'initiative' ? 'sm:col-span-2' : ''}`}>
                 <label
                   htmlFor="ev-date"
-                  className="block text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1]"
+                  className="block text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]"
                 >
                   تاريخ التنفيذ
                 </label>
@@ -1236,7 +1236,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                   type="date"
                   value={executionDate}
                   onChange={(e) => setExecutionDate(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm font-mono tabular-nums glass-input rounded-xl text-[#101A17] dark:text-[#EDF4F1]"
+                  className="w-full px-3.5 py-2.5 text-sm font-mono tabular-nums glass-input rounded-xl text-[#0F172A] dark:text-[#F1F5F9]"
                 />
               </div>
             </div>
@@ -1245,7 +1245,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
             <div className="space-y-1.5">
               <label
                 htmlFor="ev-summary"
-                className="block text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1]"
+                className="block text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]"
               >
                 ملخص الشاهد والأثر التربوي
               </label>
@@ -1255,7 +1255,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                 value={summary}
                 onChange={(e) => setSummary(e.target.value)}
                 placeholder="اكتب وصفاً موجزاً لإجراءات التنفيذ وأثر الشاهد على الطلاب أو بيئة المدرسة..."
-                className="w-full px-3.5 py-2.5 text-sm glass-input rounded-xl text-[#101A17] dark:text-[#EDF4F1]"
+                className="w-full px-3.5 py-2.5 text-sm glass-input rounded-xl text-[#0F172A] dark:text-[#F1F5F9]"
               />
             </div>
 
@@ -1263,7 +1263,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
             <div className="space-y-1.5">
               <label
                 htmlFor="ev-highlights"
-                className="block text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1]"
+                className="block text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]"
               >
                 أبرز المخرجات الموثقة (اختياري — كل نقطة في سطر)
               </label>
@@ -1273,22 +1273,22 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                 value={highlightsRaw}
                 onChange={(e) => setHighlightsRaw(e.target.value)}
                 placeholder={`تطبيق 4 دروس نموذجية بحضور مشرف المادة\nتحسن متوسط درجات الطلاب بنسبة 14%`}
-                className="w-full px-3.5 py-2.5 text-sm glass-input rounded-xl text-[#101A17] dark:text-[#EDF4F1]"
+                className="w-full px-3.5 py-2.5 text-sm glass-input rounded-xl text-[#0F172A] dark:text-[#F1F5F9]"
               />
             </div>
 
             {/* File Upload + Optional External Link */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1]">
+                <label className="block text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
                   إرفاق ملف الشاهد (PDF / Word / صور)
                 </label>
                 <div
                   onClick={() => fileInputRef.current?.click()}
-                  className="px-4 py-3 border border-dashed border-[#0B5D44]/40 dark:border-[#34D399]/40 rounded-xl glass-subtle hover:border-[#0B5D44] transition-colors cursor-pointer flex items-center gap-2.5 text-xs"
+                  className="px-4 py-3 border border-dashed border-[#1D4ED8]/40 dark:border-[#38BDF8]/40 rounded-xl glass-subtle hover:border-[#1D4ED8] transition-colors cursor-pointer flex items-center gap-2.5 text-xs"
                 >
-                  <Upload className="w-4 h-4 text-[#0B5D44] dark:text-[#34D399] shrink-0" />
-                  <span className="truncate text-[#101A17] dark:text-[#EDF4F1]">
+                  <Upload className="w-4 h-4 text-[#1D4ED8] dark:text-[#38BDF8] shrink-0" />
+                  <span className="truncate text-[#0F172A] dark:text-[#F1F5F9]">
                     {selectedFile ? selectedFile.name : 'اضغط لاختيار ملف من جهازك'}
                   </span>
                 </div>
@@ -1304,12 +1304,12 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
               <div className="space-y-1.5">
                 <label
                   htmlFor="ev-link"
-                  className="block text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1]"
+                  className="block text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]"
                 >
                   رابط Google Drive إضافي (اختياري)
                 </label>
                 <div className="relative">
-                  <LinkIcon className="w-4 h-4 text-[#4B5D57] dark:text-[#9CB0A9] absolute right-3 top-1/2 -translate-y-1/2" />
+                  <LinkIcon className="w-4 h-4 text-[#475569] dark:text-[#94A3B8] absolute right-3 top-1/2 -translate-y-1/2" />
                   <input
                     id="ev-link"
                     type="url"
@@ -1317,14 +1317,14 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                     value={externalUrl}
                     onChange={(e) => setExternalUrl(e.target.value)}
                     placeholder="https://drive.google.com/..."
-                    className="w-full pr-9 pl-3 py-2.5 text-xs glass-input rounded-xl text-[#101A17] dark:text-[#EDF4F1]"
+                    className="w-full pr-9 pl-3 py-2.5 text-xs glass-input rounded-xl text-[#0F172A] dark:text-[#F1F5F9]"
                   />
                 </div>
               </div>
             </div>
 
             <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
-              <p className="text-[11px] text-[#4B5D57] dark:text-[#9CB0A9]">
+              <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                 يُنشر الشاهد فوراً باسمك مع إتاحة الاعتماد الإداري من مدير المدرسة.
               </p>
               <button
@@ -1346,7 +1346,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
         {/* Left Column (5 cols): My Submitted Evidences with Track Filter & Principal Review */}
         <section className="lg:col-span-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-editorial text-2xl font-bold text-[#101A17] dark:text-[#EDF4F1]">
+            <h2 className="font-editorial text-2xl font-bold text-[#0F172A] dark:text-[#F1F5F9]">
               سجل شواهدي المرفوعة
             </h2>
             <div className="flex items-center gap-1 p-1 glass-subtle rounded-xl">
@@ -1369,8 +1369,8 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                   onClick={() => setHistoryFilter(tabItem.id)}
                   className={`px-2.5 py-1.5 text-[11px] font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
                     historyFilter === tabItem.id
-                      ? 'bg-white dark:bg-[#173028] text-[#0B5D44] dark:text-[#34D399] shadow-sm'
-                      : 'text-[#4B5D57] dark:text-[#9CB0A9] hover:text-[#101A17] dark:hover:text-white'
+                      ? 'bg-white dark:bg-[#173028] text-[#1D4ED8] dark:text-[#38BDF8] shadow-sm'
+                      : 'text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-white'
                   }`}
                 >
                   {tabItem.label}
@@ -1381,13 +1381,13 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
 
           {filteredMyEvidences.length === 0 ? (
             <div className="p-8 glass-panel rounded-2xl text-center space-y-2">
-              <FileText className="w-8 h-8 text-[#4B5D57]/40 dark:text-[#9CB0A9]/40 mx-auto" />
-              <p className="text-sm font-semibold text-[#101A17] dark:text-[#EDF4F1]">
+              <FileText className="w-8 h-8 text-[#475569]/40 dark:text-[#94A3B8]/40 mx-auto" />
+              <p className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
                 {myEvidences.length === 0
                   ? 'لم ترفع أي شواهد حتى الآن'
                   : 'لا توجد شواهد في هذا التصنيف'}
               </p>
-              <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9] leading-relaxed">
+              <p className="text-xs text-[#475569] dark:text-[#94A3B8] leading-relaxed">
                 ابدأ برفع شاهد لمؤشر تقويم أو لإحدى المبادرات المدرسية المتاحة ليبدأ بناء ملف إنجازك
                 الرقمي.
               </p>
@@ -1408,13 +1408,13 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                   <article key={ev.id} className="p-5 glass-panel rounded-2xl space-y-3">
                     <div className="space-y-1.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#4B5D57] dark:text-[#9CB0A9]">
+                        <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#475569] dark:text-[#94A3B8]">
                           {isInit ? (
-                            <span className="font-semibold text-[#B58732] dark:text-[#E5C17A]">
+                            <span className="font-semibold text-[#0D9488] dark:text-[#2DD4BF]">
                               مبادرة · {init?.title || ev.programName}
                             </span>
                           ) : (
-                            <span className="font-mono tabular-nums text-[#0B5D44] dark:text-[#34D399] font-semibold">
+                            <span className="font-mono tabular-nums text-[#1D4ED8] dark:text-[#38BDF8] font-semibold">
                               مؤشر {ind?.code || ev.indicatorId}
                             </span>
                           )}
@@ -1424,21 +1424,21 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                         {renderReviewBadge(ev)}
                       </div>
 
-                      <h3 className="text-sm font-bold text-[#101A17] dark:text-[#EDF4F1] leading-snug">
+                      <h3 className="text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9] leading-snug">
                         {ev.title}
                       </h3>
                     </div>
 
-                    <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9] line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-[#475569] dark:text-[#94A3B8] line-clamp-2 leading-relaxed">
                       {ev.summary}
                     </p>
 
                     {ev.reviewNote && (
                       <div className="p-3 rounded-xl glass-subtle text-xs space-y-0.5">
-                        <p className="font-bold text-[#B58732] dark:text-[#E5C17A]">
+                        <p className="font-bold text-[#0D9488] dark:text-[#2DD4BF]">
                           ملاحظة مدير المدرسة {ev.reviewedAt ? `(${ev.reviewedAt})` : ''}:
                         </p>
-                        <p className="text-[#101A17] dark:text-[#EDF4F1] leading-relaxed">
+                        <p className="text-[#0F172A] dark:text-[#F1F5F9] leading-relaxed">
                           {ev.reviewNote}
                         </p>
                       </div>
@@ -1449,7 +1449,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                         <button
                           type="button"
                           onClick={() => setPreviewEvidence(ev)}
-                          className="inline-flex items-center gap-1 text-[#0B5D44] dark:text-[#34D399] font-semibold hover:underline cursor-pointer"
+                          className="inline-flex items-center gap-1 text-[#1D4ED8] dark:text-[#38BDF8] font-semibold hover:underline cursor-pointer"
                         >
                           <Eye className="w-3.5 h-3.5" />
                           معاينة
@@ -1458,7 +1458,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                           <button
                             type="button"
                             onClick={() => onNavigate({ view: 'indicator', indicatorId: ind.id })}
-                            className="text-[#4B5D57] dark:text-[#9CB0A9] hover:text-[#101A17] dark:hover:text-white cursor-pointer"
+                            className="text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-white cursor-pointer"
                           >
                             عرض المؤشر
                           </button>
@@ -1469,7 +1469,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                             onClick={() =>
                               onNavigate({ view: 'initiatives', initiativeId: init.id })
                             }
-                            className="text-[#4B5D57] dark:text-[#9CB0A9] hover:text-[#101A17] dark:hover:text-white cursor-pointer"
+                            className="text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-white cursor-pointer"
                           >
                             بطاقة المبادرة
                           </button>
