@@ -168,12 +168,19 @@ export const ReadinessCenterView: React.FC<ReadinessCenterViewProps> = ({ onNoti
   const [calcTeachers, setCalcTeachers] = useState(String(Math.max(state.teachers.length, 28)));
 
   // Classroom Observation Form
-  const [obsTeacher, setObsTeacher] = useState(state.teachers[0]?.name || '');
-  const [obsSubject, setObsSubject] = useState('الرياضيات');
+  const [obsTeacherId, setObsTeacherId] = useState(state.teachers[0]?.id || '');
+  const [obsTeacherManual, setObsTeacherManual] = useState('');
+  const [obsSubject, setObsSubject] = useState('');
   const [obsRatings, setObsRatings] = useState<Record<number, number>>(() =>
     Object.fromEntries(CLASSROOM_ITEMS.map((_, idx) => [idx, 4]))
   );
   const [obsNotes, setObsNotes] = useState('');
+
+  useEffect(() => {
+    if (!obsTeacherId && state.teachers.length > 0) {
+      setObsTeacherId(state.teachers[0].id);
+    }
+  }, [state.teachers, obsTeacherId]);
 
   // Environment Inspection Form
   const [envChecks, setEnvChecks] = useState<Record<number, boolean>>(() =>
@@ -245,16 +252,22 @@ export const ReadinessCenterView: React.FC<ReadinessCenterViewProps> = ({ onNoti
       return `${label} — التقدير: ${lvl} (${score}/4)`;
     });
 
+    const selectedTeacher = state.teachers.find((t) => t.id === obsTeacherId);
+    const resolvedTeacherName =
+      selectedTeacher?.name || obsTeacherManual.trim() || state.profile.principalName;
+
     addEvidence({
       targetKind: 'indicator',
       indicatorId: ind.id,
-      title: `بطاقة ملاحظة صفية رقمية — مادة ${obsSubject} (${obsTeacher || 'معلم المادة'})`,
+      title: `بطاقة ملاحظة صفية رقمية — مادة ${obsSubject} (${resolvedTeacherName})`,
       summary:
         obsNotes.trim() ||
         `توثيق ملاحظة صفية وفق البنود الـ 9 المعتمدة في الدليل الإجرائي للتقويم الخارجي 2026 بمتوسط تقدير (${avg} من 4).`,
       type: 'تقرير تحليلي',
       programName: 'الملاحظة الصفية الميدانية',
-      teacherName: obsTeacher.trim() || state.profile.principalName,
+      teacherId: selectedTeacher?.id,
+      teacherName: resolvedTeacherName,
+      teacherCivilId: selectedTeacher?.civilId,
       executingEntity: `إدارة ${state.profile.schoolName}`,
       executionDate: new Date().toISOString().slice(0, 10),
       publishStatus: 'منشور',
@@ -647,18 +660,34 @@ export const ReadinessCenterView: React.FC<ReadinessCenterViewProps> = ({ onNoti
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {state.teachers.length > 0 ? (
+                <select
+                  value={obsTeacherId}
+                  onChange={(e) => setObsTeacherId(e.target.value)}
+                  aria-label="اختيار المعلم المُزار"
+                  className="px-3.5 py-2 text-xs glass-input rounded-xl"
+                >
+                  {state.teachers.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.name} {t.specialty ? `(${t.specialty})` : ''}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  type="text"
+                  value={obsTeacherManual}
+                  onChange={(e) => setObsTeacherManual(e.target.value)}
+                  placeholder="اسم المعلم المُزار"
+                  className="px-3.5 py-2 text-xs glass-input rounded-xl"
+                />
+              )}
               <input
-                type="text"
-                value={obsTeacher}
-                onChange={(e) => setObsTeacher(e.target.value)}
-                placeholder="اسم المعلم المُزار"
-                className="px-3.5 py-2 text-xs glass-input rounded-xl"
-              />
-              <input
+                required
                 type="text"
                 value={obsSubject}
                 onChange={(e) => setObsSubject(e.target.value)}
-                placeholder="المادة الدراسية"
+                placeholder="اكتب اسم المادة الدراسية..."
                 className="px-3.5 py-2 text-xs glass-input rounded-xl"
               />
             </div>
