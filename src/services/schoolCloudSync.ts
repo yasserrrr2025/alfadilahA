@@ -8,10 +8,13 @@ import {
 } from 'firebase/database';
 import { firebaseApp } from './googleWorkspace';
 import {
+  Domain,
   EvidenceItem,
+  Indicator,
   Initiative,
   InitiativeProposal,
   SchoolProfile,
+  Standard,
   Teacher,
 } from '../types/portal';
 
@@ -31,6 +34,9 @@ export interface RemoteSchoolPayload {
   schoolId: string;
   profile: SchoolProfile;
   adminPin?: string;
+  domains?: Domain[];
+  standards?: Standard[];
+  indicators?: Indicator[];
   teachers: Teacher[];
   evidences: EvidenceItem[];
   initiatives: Initiative[];
@@ -115,6 +121,9 @@ export async function fetchSchoolFromCloud(schoolId: string): Promise<RemoteScho
     schoolId: cleanId,
     profile: raw.profile as SchoolProfile,
     adminPin: typeof raw.adminPin === 'string' ? raw.adminPin : undefined,
+    domains: raw.domains ? normalizeArray<Domain>(raw.domains) : undefined,
+    standards: raw.standards ? normalizeArray<Standard>(raw.standards) : undefined,
+    indicators: raw.indicators ? normalizeArray<Indicator>(raw.indicators) : undefined,
     teachers: normalizeArray<Teacher>(raw.teachers),
     evidences: normalizeArray<EvidenceItem>(raw.evidences).map((ev) => ({
       ...ev,
@@ -152,6 +161,9 @@ export function subscribeToSchoolCloud(
         schoolId: cleanId,
         profile: raw.profile as SchoolProfile,
         adminPin: typeof raw.adminPin === 'string' ? raw.adminPin : undefined,
+        domains: raw.domains ? normalizeArray<Domain>(raw.domains) : undefined,
+        standards: raw.standards ? normalizeArray<Standard>(raw.standards) : undefined,
+        indicators: raw.indicators ? normalizeArray<Indicator>(raw.indicators) : undefined,
         teachers: normalizeArray<Teacher>(raw.teachers),
         evidences: normalizeArray<EvidenceItem>(raw.evidences).map((ev) => ({
           ...ev,

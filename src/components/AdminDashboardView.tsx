@@ -26,10 +26,12 @@ import {
   FileSpreadsheet,
   FolderPlus,
   ImagePlus,
+  Layers,
   Lightbulb,
   Link2,
   LogOut,
   MessageSquare,
+  Plus,
   Printer,
   QrCode,
   RefreshCw,
@@ -93,6 +95,7 @@ type AdminTab =
   | 'teacher-report'
   | 'cloud'
   | 'evidences'
+  | 'framework'
   | 'initiatives'
   | 'profile';
 
@@ -130,6 +133,11 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
     addEvidence,
     reviewEvidence,
     deleteEvidence,
+    addDomain,
+    deleteDomain,
+    addIndicator,
+    deleteIndicator,
+    upgradeToOfficialEtec2026,
     addInitiative,
     deleteInitiative,
     approveInitiativeProposal,
@@ -151,6 +159,18 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
   const [qrShareOpen, setQrShareOpen] = useState(false);
   const [dossierOpen, setDossierOpen] = useState(false);
   const logoInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Domains & Indicators Manager state
+  const [newDomName, setNewDomName] = useState('');
+  const [newDomCode, setNewDomCode] = useState('');
+  const [newDomDesc, setNewDomDesc] = useState('');
+  const [newIndDomainId, setNewIndDomainId] = useState(state.domains[0]?.id || '');
+  const [newIndStandardId, setNewIndStandardId] = useState('');
+  const [newIndCode, setNewIndCode] = useState('');
+  const [newIndText, setNewIndText] = useState('');
+  const [newIndDesc, setNewIndDesc] = useState('');
+  const [frameworkDomainFilter, setFrameworkDomainFilter] = useState<string>('all');
+  const [frameworkSearch, setFrameworkSearch] = useState('');
 
   const handleUploadSchoolLogo = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -1074,6 +1094,12 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                   : String(state.evidences.length),
               badgeAlert: summary.pendingReviewEvidencesCount > 0,
               icon: FileCheck2,
+            },
+            {
+              id: 'framework',
+              label: 'المجالات والمؤشرات',
+              badge: String(state.indicators.length),
+              icon: Layers,
             },
             {
               id: 'initiatives',
@@ -2455,6 +2481,404 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                 })}
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 4.5: DOMAINS & INDICATORS MANAGER (ADD / DELETE / UPGRADE TO ETEC 2026) */}
+      {tab === 'framework' && (
+        <div className="space-y-7">
+          {/* Official ETEC 2026 Upgrade Strip */}
+          <div className="glass-panel rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <h2 className="font-editorial text-lg font-bold text-[#0F172A] dark:text-[#F1F5F9]">
+                إدارة مجالات ومؤشرات التقويم المدرسي ({state.domains.length} مجالات ·{' '}
+                {state.indicators.length} مؤشراً)
+              </h2>
+              <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
+                يمكنك إضافة مجال أو مؤشر جديد برمزه الرسمي عند أي تحديث مستقبلي، أو حذف أي مجال أو
+                مؤشر، أو تحميل القائمة الرسمية الكاملة لدليل التقويم 1448هـ – 2026م (49 مؤشراً
+                للمدارس الحكومية).
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                setConfirmState({
+                  open: true,
+                  title: 'تحديث المجالات والمؤشرات للدليل الرسمي 2026؟',
+                  description:
+                    'سيتم تحميل المجالات الـ 4 والمعايير الـ 11 وجميع المؤشرات الرسمية الـ 49 للمدارس الحكومية (باستثناء مؤشرات الأهلية والعالمية) مع الحفاظ الكامل على قائمة المعلمين والشواهد المرفوعة.',
+                  confirmLabel: 'تحديث الآن (49 مؤشر)',
+                  action: () => {
+                    upgradeToOfficialEtec2026();
+                    setConfirmState((prev) => ({ ...prev, open: false }));
+                    showNotice(
+                      'تم تحديث المجالات والمعايير والمؤشرات بالكامل وفق الدليل الإجرائي 1448هـ – 2026م (49 مؤشراً حكومياً).'
+                    );
+                  },
+                })
+              }
+              className="btn-glass-gold inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-xl whitespace-nowrap cursor-pointer shrink-0"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              تحديث لدليل 2026 الرسمي (49 مؤشر)
+            </button>
+          </div>
+
+          {/* Add Domain + Add Indicator Forms */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Add New Domain */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const res = addDomain({
+                  name: newDomName,
+                  code: newDomCode,
+                  description: newDomDesc,
+                });
+                if (!res.ok) {
+                  showNotice(res.error || 'تعذر إضافة المجال.', 'err');
+                  return;
+                }
+                setNewDomName('');
+                setNewDomCode('');
+                setNewDomDesc('');
+                showNotice('تمت إضافة المجال الجديد بنجاح ومزامنته سحابياً.');
+              }}
+              className="lg:col-span-5 glass-panel rounded-2xl p-6 space-y-4"
+            >
+              <div className="flex items-center gap-2 pb-3 border-b border-black/8 dark:border-white/10">
+                <Plus className="w-4 h-4 text-[#1D4ED8] dark:text-[#38BDF8]" />
+                <h3 className="text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9]">
+                  إضافة مجال تقويم جديد
+                </h3>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="sm:col-span-2 space-y-1">
+                  <label className="block text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
+                    اسم المجال *
+                  </label>
+                  <input
+                    required
+                    type="text"
+                    value={newDomName}
+                    onChange={(e) => setNewDomName(e.target.value)}
+                    placeholder="مثال: الابتكار والتحول الرقمي"
+                    className="w-full px-3.5 py-2 text-sm glass-input rounded-xl"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="block text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
+                    الرمز
+                  </label>
+                  <input
+                    type="text"
+                    dir="ltr"
+                    value={newDomCode}
+                    onChange={(e) => setNewDomCode(e.target.value)}
+                    placeholder="05"
+                    className="w-full px-3 py-2 text-sm font-mono glass-input rounded-xl"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label className="block text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
+                  وصف المجال (اختياري)
+                </label>
+                <textarea
+                  rows={2}
+                  value={newDomDesc}
+                  onChange={(e) => setNewDomDesc(e.target.value)}
+                  placeholder="وصف مختصر لأهداف هذا المجال..."
+                  className="w-full px-3.5 py-2 text-xs glass-input rounded-xl"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="btn-glass-primary w-full py-2.5 px-4 text-xs font-semibold rounded-xl cursor-pointer"
+              >
+                إضافة المجال
+              </button>
+            </form>
+
+            {/* Add New Indicator */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const res = addIndicator({
+                  domainId: newIndDomainId || state.domains[0]?.id || '',
+                  standardId: newIndStandardId || undefined,
+                  code: newIndCode,
+                  officialText: newIndText,
+                  criteriaDescription: newIndDesc,
+                });
+                if (!res.ok) {
+                  showNotice(res.error || 'تعذر إضافة المؤشر.', 'err');
+                  return;
+                }
+                setNewIndCode('');
+                setNewIndText('');
+                setNewIndDesc('');
+                showNotice('تمت إضافة المؤشر الجديد بنجاح ومزامنته سحابياً لجميع المعلمين.');
+              }}
+              className="lg:col-span-7 glass-panel rounded-2xl p-6 space-y-4"
+            >
+              <div className="flex items-center gap-2 pb-3 border-b border-black/8 dark:border-white/10">
+                <Plus className="w-4 h-4 text-[#0D9488] dark:text-[#2DD4BF]" />
+                <h3 className="text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9]">
+                  إضافة مؤشر جديد ورمزه الرسمي
+                </h3>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="space-y-1">
+                  <label className="block text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
+                    المجال *
+                  </label>
+                  <select
+                    value={newIndDomainId || state.domains[0]?.id || ''}
+                    onChange={(e) => {
+                      setNewIndDomainId(e.target.value);
+                      setNewIndStandardId('');
+                    }}
+                    className="w-full px-3 py-2 text-xs glass-input rounded-xl"
+                  >
+                    {state.domains.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.code} — {d.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
+                    المعيار
+                  </label>
+                  <select
+                    value={newIndStandardId}
+                    onChange={(e) => setNewIndStandardId(e.target.value)}
+                    className="w-full px-3 py-2 text-xs glass-input rounded-xl"
+                  >
+                    <option value="">تلقائي (أول معيار في المجال)</option>
+                    {state.standards
+                      .filter((s) => s.domainId === (newIndDomainId || state.domains[0]?.id))
+                      .map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.code} — {s.name}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
+                    رمز المؤشر *
+                  </label>
+                  <input
+                    required
+                    type="text"
+                    dir="ltr"
+                    value={newIndCode}
+                    onChange={(e) => setNewIndCode(e.target.value)}
+                    placeholder="مثال: 1-6-1-1"
+                    className="w-full px-3 py-2 text-xs font-mono glass-input rounded-xl"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label className="block text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
+                  نص المؤشر الرسمي *
+                </label>
+                <input
+                  required
+                  type="text"
+                  value={newIndText}
+                  onChange={(e) => setNewIndText(e.target.value)}
+                  placeholder="اكتب نص المؤشر كما ورد في الدليل..."
+                  className="w-full px-3.5 py-2.5 text-sm glass-input rounded-xl"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="block text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
+                  وصف توضيحي أو الشواهد المقترحة (اختياري)
+                </label>
+                <input
+                  type="text"
+                  value={newIndDesc}
+                  onChange={(e) => setNewIndDesc(e.target.value)}
+                  placeholder="توضيح مختصر للمعلمين حول المطلوب في هذا المؤشر..."
+                  className="w-full px-3.5 py-2 text-xs glass-input rounded-xl"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="btn-glass-primary w-full py-2.5 px-4 text-xs font-semibold rounded-xl cursor-pointer"
+              >
+                إضافة المؤشر للقائمة
+              </button>
+            </form>
+          </div>
+
+          {/* Existing Domains List with Delete */}
+          <div className="glass-panel rounded-2xl p-6 space-y-4">
+            <h3 className="text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9]">
+              المجالات الحالية ({state.domains.length})
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              {state.domains.map((dom) => {
+                const count = state.indicators.filter((i) => i.domainId === dom.id).length;
+                return (
+                  <div
+                    key={dom.id}
+                    className="p-4 rounded-2xl glass-subtle flex flex-col justify-between gap-3"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-xs font-bold text-[#1D4ED8] dark:text-[#38BDF8]">
+                          {dom.code}
+                        </span>
+                        <span className="text-[11px] font-mono text-[#475569] dark:text-[#94A3B8]">
+                          {count} مؤشر
+                        </span>
+                      </div>
+                      <p className="text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9]">
+                        {dom.name}
+                      </p>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-black/6 dark:border-white/8">
+                      <button
+                        type="button"
+                        onClick={() => setFrameworkDomainFilter(dom.id)}
+                        className="text-[11px] font-semibold text-[#1D4ED8] dark:text-[#38BDF8] hover:underline cursor-pointer"
+                      >
+                        عرض مؤشراته
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setConfirmState({
+                            open: true,
+                            title: `حذف مجال «${dom.name}»؟`,
+                            description: `سيتم حذف المجال وجميع مؤشراته المرتبطة (${count} مؤشر). هل ترغب بالمتابعة؟`,
+                            confirmLabel: 'تأكيد حذف المجال',
+                            destructive: true,
+                            action: () => {
+                              deleteDomain(dom.id);
+                              if (frameworkDomainFilter === dom.id) setFrameworkDomainFilter('all');
+                              setConfirmState((prev) => ({ ...prev, open: false }));
+                              showNotice(`تم حذف المجال «${dom.name}» بنجاح.`);
+                            },
+                          })
+                        }
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-red-600 dark:text-red-400 hover:underline cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        حذف
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Existing Indicators List with Search, Domain Filter & Delete */}
+          <div className="glass-panel rounded-2xl overflow-hidden">
+            <div className="px-6 py-4 bg-white/40 dark:bg-white/[0.02] border-b border-black/8 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9]">
+                  المؤشرات المسجّلة ({indicatorsWithMeta.length})
+                </h3>
+                <select
+                  value={frameworkDomainFilter}
+                  onChange={(e) => setFrameworkDomainFilter(e.target.value)}
+                  className="px-3 py-1.5 text-xs glass-input rounded-xl"
+                >
+                  <option value="all">جميع المجالات</option>
+                  {state.domains.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.code} — {d.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="relative w-full sm:w-64">
+                <Search className="w-3.5 h-3.5 text-[#475569] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={frameworkSearch}
+                  onChange={(e) => setFrameworkSearch(e.target.value)}
+                  placeholder="بحث برمز أو نص المؤشر..."
+                  className="w-full pr-8 pl-3 py-1.5 text-xs glass-input rounded-xl"
+                />
+              </div>
+            </div>
+
+            <div className="divide-y divide-black/6 dark:divide-white/8 max-h-[540px] overflow-y-auto">
+              {indicatorsWithMeta
+                .filter((ind) => {
+                  if (frameworkDomainFilter !== 'all' && ind.domainId !== frameworkDomainFilter) {
+                    return false;
+                  }
+                  const q = frameworkSearch.trim();
+                  if (q && !ind.code.includes(q) && !ind.officialText.includes(q) && !ind.standardName.includes(q)) {
+                    return false;
+                  }
+                  return true;
+                })
+                .map((ind) => (
+                  <div
+                    key={ind.id}
+                    className="px-5 py-3.5 flex items-start justify-between gap-4 hover:bg-black/[0.02] dark:hover:bg-white/[0.02]"
+                  >
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                        <span className="px-2 py-0.5 rounded-md bg-[#1D4ED8]/10 dark:bg-[#38BDF8]/15 text-[#1D4ED8] dark:text-[#38BDF8] font-mono font-bold">
+                          {ind.code}
+                        </span>
+                        <span className="font-semibold text-[#0D9488] dark:text-[#2DD4BF]">
+                          {ind.domainName}
+                        </span>
+                        <span className="text-[#475569] dark:text-[#94A3B8]">
+                          · {ind.standardName}
+                        </span>
+                      </div>
+                      <p className="text-xs sm:text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9] leading-relaxed">
+                        {ind.officialText}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setConfirmState({
+                          open: true,
+                          title: `حذف المؤشر (${ind.code})؟`,
+                          description: `هل أنت متأكد من حذف المؤشر: «${ind.officialText}»؟`,
+                          confirmLabel: 'حذف المؤشر',
+                          destructive: true,
+                          action: () => {
+                            deleteIndicator(ind.id);
+                            setConfirmState((prev) => ({ ...prev, open: false }));
+                            showNotice(`تم حذف المؤشر (${ind.code}) بنجاح.`);
+                          },
+                        })
+                      }
+                      aria-label={`حذف المؤشر ${ind.code}`}
+                      className="p-2 text-red-600 dark:text-red-400 hover:bg-red-500/10 rounded-xl cursor-pointer shrink-0"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+            </div>
           </div>
         </div>
       )}

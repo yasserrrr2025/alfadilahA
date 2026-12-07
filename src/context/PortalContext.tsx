@@ -1,6 +1,11 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { User } from 'firebase/auth';
-import { INITIAL_PORTAL_STATE } from '../data/seedData';
+import {
+  INITIAL_PORTAL_STATE,
+  OFFICIAL_ETEC_2026_DOMAINS,
+  OFFICIAL_ETEC_2026_INDICATORS,
+  OFFICIAL_ETEC_2026_STANDARDS,
+} from '../data/seedData';
 import {
   CloudSyncConfig,
   Domain,
@@ -12,6 +17,7 @@ import {
   PortalState,
   ReviewStatus,
   SchoolProfile,
+  Standard,
   Teacher,
 } from '../types/portal';
 import {
@@ -196,6 +202,22 @@ interface PortalContextValue {
   reviewEvidence: (evidenceId: string, reviewStatus: ReviewStatus, reviewNote?: string) => void;
   deleteEvidence: (evidenceId: string) => void;
   updateImprovementNote: (indicatorId: string, note: ImprovementNote) => void;
+  addDomain: (input: {
+    name: string;
+    code?: string;
+    orderLabel?: string;
+    description?: string;
+  }) => { ok: boolean; error?: string };
+  deleteDomain: (domainId: string) => void;
+  addIndicator: (input: {
+    domainId: string;
+    standardId?: string;
+    code: string;
+    officialText: string;
+    criteriaDescription?: string;
+  }) => { ok: boolean; error?: string };
+  deleteIndicator: (indicatorId: string) => void;
+  upgradeToOfficialEtec2026: () => void;
   addInitiative: (initiative: Omit<Initiative, 'id'>) => void;
   updateInitiative: (initiative: Initiative) => void;
   deleteInitiative: (initiativeId: string) => void;
@@ -325,6 +347,13 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             ...prev,
             profile: remote.profile ? { ...prev.profile, ...remote.profile } : prev.profile,
             adminPin: remote.adminPin ?? prev.adminPin,
+            domains: remote.domains && remote.domains.length > 0 ? remote.domains : prev.domains,
+            standards:
+              remote.standards && remote.standards.length > 0 ? remote.standards : prev.standards,
+            indicators:
+              remote.indicators && remote.indicators.length > 0
+                ? remote.indicators
+                : prev.indicators,
             teachers: remote.teachers,
             evidences: remote.evidences,
             initiatives:
@@ -400,6 +429,9 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       void saveSchoolToCloud(schoolId, {
         profile: state.profile,
         adminPin: state.adminPin,
+        domains: state.domains,
+        standards: state.standards,
+        indicators: state.indicators,
         teachers: state.teachers,
         evidences: state.evidences,
         initiatives: state.initiatives,
@@ -426,6 +458,9 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     schoolId,
     state.profile,
     state.adminPin,
+    state.domains,
+    state.standards,
+    state.indicators,
     state.teachers,
     state.evidences,
     state.initiatives,
@@ -442,6 +477,9 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const res = await saveSchoolToCloud(schoolId, {
       profile: cur.profile,
       adminPin: cur.adminPin,
+      domains: cur.domains,
+      standards: cur.standards,
+      indicators: cur.indicators,
       teachers: cur.teachers,
       evidences: cur.evidences,
       initiatives: cur.initiatives,
@@ -589,6 +627,18 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             ? { ...INITIAL_PORTAL_STATE.profile, ...remote.profile }
             : INITIAL_PORTAL_STATE.profile,
           adminPin: remote.adminPin,
+          domains:
+            remote.domains && remote.domains.length > 0
+              ? remote.domains
+              : INITIAL_PORTAL_STATE.domains,
+          standards:
+            remote.standards && remote.standards.length > 0
+              ? remote.standards
+              : INITIAL_PORTAL_STATE.standards,
+          indicators:
+            remote.indicators && remote.indicators.length > 0
+              ? remote.indicators
+              : INITIAL_PORTAL_STATE.indicators,
           teachers: remote.teachers,
           evidences: remote.evidences,
           initiatives:
@@ -1122,6 +1172,139 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }));
   };
 
+  const addDomain = (input: {
+    name: string;
+    code?: string;
+    orderLabel?: string;
+    description?: string;
+  }): { ok: boolean; error?: string } => {
+    const cleanName = input.name.trim();
+    if (!cleanName) return { ok: false, error: 'يرجى إدخال اسم المجال.' };
+
+    const nextNum = state.domains.length + 1;
+    const cleanCode = input.code?.trim() || String(nextNum).padStart(2, '0');
+    const domainId = `dom-${Date.now()}`;
+    const defaultStdId = `std-${Date.now()}`;
+
+    const newDomain: Domain = {
+      id: domainId,
+      code: cleanCode,
+      orderLabel: input.orderLabel?.trim() || `المجال ${nextNum}`,
+      name: cleanName,
+      shortName: cleanName,
+      description: input.description?.trim() || `مجال تقويم مدرسي: ${cleanName}.`,
+      externalScore: 0,
+      tier: 'التهيئة',
+    };
+
+    const defaultStandard: Standard = {
+      id: defaultStdId,
+      code: `${cleanCode.replace(/^0+/, '') || nextNum}-1`,
+      domainId,
+      name: `معيار ${cleanName}`,
+      description: `المعيار الأساسي لمجال ${cleanName}.`,
+    };
+
+    setState((prev) => ({
+      ...prev,
+      domains: [...prev.domains, newDomain],
+      standards: [...prev.standards, defaultStandard],
+    }));
+    return { ok: true };
+  };
+
+  const deleteDomain = (domainId: string) => {
+    setState((prev) => ({
+      ...prev,
+      domains: prev.domains.filter((d) => d.id !== domainId),
+      standards: prev.standards.filter((s) => s.domainId !== domainId),
+      indicators: prev.indicators.filter((ind) => ind.domainId !== domainId),
+    }));
+  };
+
+  const addIndicator = (input: {
+    domainId: string;
+    standardId?: string;
+    code: string;
+    officialText: string;
+    criteriaDescription?: string;
+  }): { ok: boolean; error?: string } => {
+    const cleanCode = input.code.trim();
+    const cleanText = input.officialText.trim();
+    if (!input.domainId) return { ok: false, error: 'يرجى اختيار المجال.' };
+    if (!cleanCode) return { ok: false, error: 'يرجى إدخال رمز المؤشر (مثال: 1-6-1-1).' };
+    if (!cleanText) return { ok: false, error: 'يرجى إدخال نص المؤشر الرسمي.' };
+
+    const duplicate = state.indicators.some(
+      (i) => i.code.trim().toLowerCase() === cleanCode.toLowerCase()
+    );
+    if (duplicate) {
+      return { ok: false, error: `يوجد مؤشر آخر مسجّل بنفس الرمز (${cleanCode}).` };
+    }
+
+    let resolvedStandardId = input.standardId?.trim() || '';
+    let extraStandard: Standard | null = null;
+    if (!resolvedStandardId || !state.standards.some((s) => s.id === resolvedStandardId)) {
+      const existingDomStd = state.standards.find((s) => s.domainId === input.domainId);
+      if (existingDomStd) {
+        resolvedStandardId = existingDomStd.id;
+      } else {
+        const dom = state.domains.find((d) => d.id === input.domainId);
+        resolvedStandardId = `std-${Date.now()}`;
+        extraStandard = {
+          id: resolvedStandardId,
+          code: cleanCode.split('-').slice(0, 2).join('-') || '1-1',
+          domainId: input.domainId,
+          name: dom ? `معيار ${dom.name}` : 'معيار عام',
+          description: 'معيار مضاف من إدارة المدرسة.',
+        };
+      }
+    }
+
+    const newIndicator: Indicator = {
+      id: `ind-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      code: cleanCode,
+      standardId: resolvedStandardId,
+      domainId: input.domainId,
+      officialText: cleanText,
+      criteriaDescription: input.criteriaDescription?.trim() || cleanText,
+      targetScore: 100,
+      achievedScore: 0,
+      lastUpdated: 'بانتظار التوثيق',
+      improvementNote: {
+        gapDescription: `يرجى رفع الشواهد الداعمة لتحقق المؤشر (${cleanCode}).`,
+        requiredEvidences: 'وثائق وتقارير موثقة تدعم تحقق المؤشر.',
+        committeeNotes: 'مؤشر مضاف من قِبل مدير المدرسة.',
+        improvementPlan: 'توثيق شواهد المؤشر ومتابعة اعتماده.',
+        nextFollowUpDate: '1448/02/15',
+        responsibleLead: 'لجنة التميز والجودة المدرسية',
+      },
+    };
+
+    setState((prev) => ({
+      ...prev,
+      standards: extraStandard ? [...prev.standards, extraStandard] : prev.standards,
+      indicators: [...prev.indicators, newIndicator],
+    }));
+    return { ok: true };
+  };
+
+  const deleteIndicator = (indicatorId: string) => {
+    setState((prev) => ({
+      ...prev,
+      indicators: prev.indicators.filter((ind) => ind.id !== indicatorId),
+    }));
+  };
+
+  const upgradeToOfficialEtec2026 = () => {
+    setState((prev) => ({
+      ...prev,
+      domains: OFFICIAL_ETEC_2026_DOMAINS,
+      standards: OFFICIAL_ETEC_2026_STANDARDS,
+      indicators: OFFICIAL_ETEC_2026_INDICATORS,
+    }));
+  };
+
   const addInitiative = (initiative: Omit<Initiative, 'id'>) => {
     const newId = `init-${Date.now()}`;
     setState((prev) => ({
@@ -1374,6 +1557,11 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         reviewEvidence,
         deleteEvidence,
         updateImprovementNote,
+        addDomain,
+        deleteDomain,
+        addIndicator,
+        deleteIndicator,
+        upgradeToOfficialEtec2026,
         addInitiative,
         updateInitiative,
         deleteInitiative,
