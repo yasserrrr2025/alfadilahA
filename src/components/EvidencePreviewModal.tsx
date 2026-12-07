@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import QRCode from 'qrcode';
 import {
   AlertCircle,
@@ -182,7 +183,7 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
     URL.revokeObjectURL(url);
   };
 
-  return (
+  return createPortal(
     <div
       className="evidence-modal-root fixed inset-0 z-50 bg-[#050E0B]/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
       role="dialog"
@@ -518,6 +519,7 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

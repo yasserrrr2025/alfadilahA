@@ -434,7 +434,7 @@
     max-width: none !important;
   }
 
-  body.printing-evidence main {
+  body.printing-evidence #root {
     display: none !important;
   }
   body.printing-evidence .evidence-modal-root {
