@@ -264,7 +264,6 @@ export async function createSchoolGoogleSheet(
     body: JSON.stringify({
       properties: {
         title: `بوابة ${schoolName} — المعلمون والشواهد ${academicYear}`,
-        locale: 'ar_SA',
       },
       sheets: [
         { properties: { title: 'المعلمون', rightToLeft: true } },
