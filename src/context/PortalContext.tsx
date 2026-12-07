@@ -15,6 +15,7 @@ import {
   Initiative,
   InitiativeProposal,
   PortalState,
+  ReadinessState,
   ReviewStatus,
   SchoolProfile,
   Standard,
@@ -228,6 +229,7 @@ interface PortalContextValue {
   rejectInitiativeProposal: (proposalId: string, principalNote?: string) => void;
   deleteInitiativeProposal: (proposalId: string) => void;
   updateSchoolProfile: (patch: Partial<SchoolProfile>) => void;
+  updateReadiness: (patch: Partial<ReadinessState>) => void;
   updateCloudConfig: (patch: Partial<CloudSyncConfig>) => void;
   exportJsonBackup: () => void;
   importJsonBackup: (rawJson: string) => { ok: boolean; message: string };
@@ -361,6 +363,7 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
                 ? remote.initiatives
                 : prev.initiatives,
             initiativeProposals: remote.initiativeProposals || [],
+            readiness: remote.readiness ?? prev.readiness,
             cloudConfig: remote.cloudPublic
               ? {
                   ...prev.cloudConfig,
@@ -436,6 +439,7 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         evidences: state.evidences,
         initiatives: state.initiatives,
         initiativeProposals: state.initiativeProposals,
+        readiness: state.readiness,
         cloudPublic: {
           driveFolderId: state.cloudConfig.driveFolderId,
           driveFolderName: state.cloudConfig.driveFolderName,
@@ -465,6 +469,7 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     state.evidences,
     state.initiatives,
     state.initiativeProposals,
+    state.readiness,
     state.cloudConfig.driveFolderId,
     state.cloudConfig.driveFolderName,
     state.cloudConfig.driveBridgeReady,
@@ -1409,6 +1414,13 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }));
   };
 
+  const updateReadiness = (patch: Partial<ReadinessState>) => {
+    setState((prev) => ({
+      ...prev,
+      readiness: { ...(prev.readiness || {}), ...patch },
+    }));
+  };
+
   const updateCloudConfig = (patch: Partial<CloudSyncConfig>) => {
     setState((prev) => {
       const activeEmail =
@@ -1570,6 +1582,7 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         rejectInitiativeProposal,
         deleteInitiativeProposal,
         updateSchoolProfile,
+        updateReadiness,
         updateCloudConfig,
         exportJsonBackup,
         importJsonBackup,

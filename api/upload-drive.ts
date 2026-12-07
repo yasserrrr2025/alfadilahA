@@ -32,6 +32,45 @@ function cleanDigits(raw: string): string {
   return raw.replace(/[^\d]/g, '');
 }
 
+async function ensureSubfolder(
+  accessToken: string,
+  parentFolderId: string,
+  subfolderName: string
+): Promise<string> {
+  const safeName = subfolderName.trim().slice(0, 80);
+  if (!safeName) return parentFolderId;
+  const q = encodeURIComponent(
+    `mimeType='application/vnd.google-apps.folder' and '${parentFolderId}' in parents and name='${safeName.replace(/'/g, "\\'")}' and trashed=false`
+  );
+  const searchRes = await fetch(
+    `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`,
+    { headers: { Authorization: `Bearer ${accessToken}` } }
+  );
+  if (searchRes.ok) {
+    const found = (await searchRes.json()) as { files?: { id: string }[] };
+    if (found.files && found.files.length > 0) {
+      return found.files[0].id;
+    }
+  }
+  const createRes = await fetch('https://www.googleapis.com/drive/v3/files?fields=id', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      name: safeName,
+      mimeType: 'application/vnd.google-apps.folder',
+      parents: [parentFolderId],
+    }),
+  });
+  if (createRes.ok) {
+    const created = (await createRes.json()) as { id?: string };
+    if (created.id) return created.id;
+  }
+  return parentFolderId;
+}
+
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   if (req.method !== 'POST') {
     return sendJson(res, 405, { error: 'Method not allowed' });
@@ -52,6 +91,9 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   const teacherCivilId = cleanDigits(String(req.headers['x-teacher-civil-id'] || ''));
   const fileName = decodeURIComponent(String(req.headers['x-file-name'] || 'evidence.pdf'));
   const mimeType = String(req.headers['x-mime-type'] || 'application/octet-stream');
+  const subfolderName = req.headers['x-subfolder-name']
+    ? decodeURIComponent(String(req.headers['x-subfolder-name']))
+    : '';
 
   if (!schoolId || !teacherCivilId) {
     return sendJson(res, 400, { error: 'بيانات المدرسة أو السجل المدني للمعلم غير مكتملة.' });
@@ -118,12 +160,16 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       });
     }
 
-    // 5. Upload directly into this school's Drive folder via multipart/related
+    // 5. Resolve domain subfolder inside school Drive folder, then upload via multipart/related
+    const targetFolderId = subfolderName
+      ? await ensureSubfolder(tokenJson.access_token, secret.folderId, subfolderName)
+      : secret.folderId;
+
     const boundary = `basmat_injaz_${Date.now()}`;
     const metadataPart = Buffer.from(
       `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({
         name: fileName,
-        parents: [secret.folderId],
+        parents: [targetFolderId],
       })}\r\n--${boundary}\r\nContent-Type: ${mimeType}\r\n\r\n`,
       'utf8'
     );

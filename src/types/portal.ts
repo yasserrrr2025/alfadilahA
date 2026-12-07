@@ -172,9 +172,16 @@ export interface CloudSyncConfig {
   lastSyncedAt: string;
 }
 
+export interface ReadinessState {
+  visitDate?: string;
+  schoolStatus?: 'مستقلة' | 'مشترك أساس' | 'ملحقة 1' | 'ملحقة 2';
+  checkedItems?: Record<string, boolean>;
+}
+
 export interface PortalState {
   profile: SchoolProfile;
   adminPin?: string;
+  readiness?: ReadinessState;
   domains: Domain[];
   standards: Standard[];
   indicators: Indicator[];

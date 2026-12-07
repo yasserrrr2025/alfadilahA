@@ -34,7 +34,11 @@ import {
 } from '../types/portal';
 import { cleanCivilId } from '../services/smartExcel';
 import { uploadFileToGoogleDrive } from '../services/googleWorkspace';
-import { buildSchoolUrl, uploadFileViaSchoolBridge } from '../services/schoolCloudSync';
+import {
+  buildDomainSubfolderName,
+  buildSchoolUrl,
+  uploadFileViaSchoolBridge,
+} from '../services/schoolCloudSync';
 import { GoogleSignInButton } from './GoogleSignInButton';
 import { EvidencePreviewModal } from './EvidencePreviewModal';
 import { ConfirmActionModal } from './ConfirmActionModal';
@@ -254,12 +258,19 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
       let driveFileId: string | undefined;
 
       const useSchoolBridge = Boolean(selectedFile && state.cloudConfig.driveBridgeReady);
+      const targetIndMeta = targetKind === 'indicator' ? indicatorsWithMeta.find((i) => i.id === indicatorId) : undefined;
+      const domainSubfolder = buildDomainSubfolderName({
+        domainCode: targetIndMeta?.domainCode,
+        domainName: targetIndMeta?.domainName,
+        isInitiative: targetKind === 'initiative',
+      });
 
       if (useSchoolBridge && selectedFile) {
         const uploaded = await uploadFileViaSchoolBridge({
           schoolId,
           teacherCivilId: loggedInTeacher.civilId,
           file: selectedFile,
+          subfolderName: domainSubfolder,
         });
         finalFileName = uploaded.name;
         finalFileSize = uploaded.size;
@@ -268,7 +279,8 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
       } else if (uploadToDrive && selectedFile && googleConnected) {
         const uploaded = await uploadFileToGoogleDrive(
           selectedFile,
-          state.cloudConfig.driveFolderId || undefined
+          state.cloudConfig.driveFolderId || undefined,
+          domainSubfolder
         );
         finalFileName = uploaded.name;
         finalFileSize = uploaded.size;

@@ -177,11 +177,45 @@ export async function ensureSchoolDriveFolder(
 }
 
 /**
- * Uploads an evidence file to Google Drive inside the signed-in user's school folder
+ * Ensures or creates a subfolder inside a parent Google Drive folder
+ */
+export async function ensureDriveSubfolder(
+  parentFolderId: string,
+  subfolderName: string
+): Promise<string> {
+  const safeName = subfolderName.trim().slice(0, 80);
+  if (!safeName) return parentFolderId;
+  const q = encodeURIComponent(
+    `mimeType='application/vnd.google-apps.folder' and '${parentFolderId}' in parents and name='${safeName.replace(/'/g, "\\'")}' and trashed=false`
+  );
+  const existing = await googleFetch<{ files?: { id: string; name: string }[] }>(
+    `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`
+  );
+  if (existing.files && existing.files.length > 0) {
+    return existing.files[0].id;
+  }
+  const created = await googleFetch<{ id: string }>(
+    'https://www.googleapis.com/drive/v3/files?fields=id',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: safeName,
+        mimeType: 'application/vnd.google-apps.folder',
+        parents: [parentFolderId],
+      }),
+    }
+  );
+  return created.id || parentFolderId;
+}
+
+/**
+ * Uploads an evidence file to Google Drive inside the signed-in user's school folder (or domain subfolder)
  */
 export async function uploadFileToGoogleDrive(
   file: File,
-  folderId?: string
+  folderId?: string,
+  subfolderName?: string
 ): Promise<{ id: string; name: string; webViewLink: string; size: string }> {
   const token = cachedAccessToken;
   if (!token) {
@@ -208,12 +242,18 @@ export async function uploadFileToGoogleDrive(
     );
   };
 
-  let targetFolderId = folderId || (await ensureSchoolDriveFolder()).id;
+  let rootFolderId = folderId || (await ensureSchoolDriveFolder()).id;
+  let targetFolderId = subfolderName
+    ? await ensureDriveSubfolder(rootFolderId, subfolderName).catch(() => rootFolderId)
+    : rootFolderId;
   let res = await performUpload(targetFolderId);
 
   // If cached folderId belonged to another account or was removed, recreate folder on active account
   if ((res.status === 403 || res.status === 404) && folderId) {
-    targetFolderId = (await ensureSchoolDriveFolder()).id;
+    rootFolderId = (await ensureSchoolDriveFolder()).id;
+    targetFolderId = subfolderName
+      ? await ensureDriveSubfolder(rootFolderId, subfolderName).catch(() => rootFolderId)
+      : rootFolderId;
     res = await performUpload(targetFolderId);
   }
 

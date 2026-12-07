@@ -13,6 +13,7 @@ import {
   Indicator,
   Initiative,
   InitiativeProposal,
+  ReadinessState,
   SchoolProfile,
   Standard,
   Teacher,
@@ -41,6 +42,7 @@ export interface RemoteSchoolPayload {
   evidences: EvidenceItem[];
   initiatives: Initiative[];
   initiativeProposals: InitiativeProposal[];
+  readiness?: ReadinessState;
   cloudPublic?: CloudPublicInfo;
   updatedAt: string;
 }
@@ -137,6 +139,7 @@ export async function fetchSchoolFromCloud(schoolId: string): Promise<RemoteScho
       ...p,
       objectives: normalizeArray<string>(p.objectives),
     })),
+    readiness: raw.readiness,
     cloudPublic: raw.cloudPublic,
     updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : new Date().toISOString(),
   };
@@ -177,6 +180,7 @@ export function subscribeToSchoolCloud(
           ...p,
           objectives: normalizeArray<string>(p.objectives),
         })),
+        readiness: raw.readiness,
         cloudPublic: raw.cloudPublic,
         updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : new Date().toISOString(),
       });
@@ -209,20 +213,39 @@ export async function saveSchoolToCloud(
   }
 }
 
+export function buildDomainSubfolderName(params: {
+  domainCode?: string;
+  domainName?: string;
+  isInitiative?: boolean;
+}): string {
+  if (params.isInitiative) return '05 المبادرات المدرسية';
+  if (params.domainName) {
+    const code = (params.domainCode || '').trim();
+    return code ? `${code} ${params.domainName.trim()}` : params.domainName.trim();
+  }
+  return 'شواهد عامة';
+}
+
 export async function uploadFileViaSchoolBridge(params: {
   schoolId: string;
   teacherCivilId: string;
   file: File;
+  subfolderName?: string;
 }): Promise<{ id: string; name: string; webViewLink: string; size: string }> {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/octet-stream',
+    'x-school-id': sanitizeSchoolId(params.schoolId),
+    'x-teacher-civil-id': params.teacherCivilId.trim(),
+    'x-file-name': encodeURIComponent(params.file.name),
+    'x-mime-type': params.file.type || 'application/octet-stream',
+  };
+  if (params.subfolderName && params.subfolderName.trim()) {
+    headers['x-subfolder-name'] = encodeURIComponent(params.subfolderName.trim());
+  }
+
   const res = await fetch('/api/upload-drive', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/octet-stream',
-      'x-school-id': sanitizeSchoolId(params.schoolId),
-      'x-teacher-civil-id': params.teacherCivilId.trim(),
-      'x-file-name': encodeURIComponent(params.file.name),
-      'x-mime-type': params.file.type || 'application/octet-stream',
-    },
+    headers,
     body: params.file,
   });
 

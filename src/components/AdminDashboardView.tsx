@@ -85,6 +85,7 @@ import { TeacherCertificateModal } from './TeacherCertificateModal';
 import { FloatingToast } from './FloatingToast';
 import { SchoolQrShareModal } from './SchoolQrShareModal';
 import { SchoolAccreditationDossierModal } from './SchoolAccreditationDossierModal';
+import { ReadinessCenterView } from './ReadinessCenterView';
 
 interface AdminDashboardViewProps {
   onNavigate: (route: PortalRoute) => void;
@@ -96,6 +97,7 @@ type AdminTab =
   | 'cloud'
   | 'evidences'
   | 'framework'
+  | 'readiness'
   | 'initiatives'
   | 'profile';
 
@@ -1118,6 +1120,11 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
               icon: Layers,
             },
             {
+              id: 'readiness',
+              label: 'مركز الجاهزية للتقويم',
+              icon: Sparkles,
+            },
+            {
               id: 'initiatives',
               label: 'المبادرات والمقترحات',
               badge:
@@ -1961,7 +1968,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
 
                 <p className="text-xs text-[#475569] dark:text-[#94A3B8] leading-relaxed">
                   عند تهيئة مجلد المدرسة في Google Drive، يتم حفظ كل ملف شاهد يرفعه المدير أو المعلم
-                  تلقائياً داخل مجلد «{state.cloudConfig.driveFolderName}» مع ربطه برابط معاينة مباشر.
+                  تلقائياً داخل مجلد «{state.cloudConfig.driveFolderName}» وتنظيمه آلياً داخل 4
+                  مجلدات فرعية حسب المجال (`01 الإدارة المدرسية` .. `04 البيئة المدرسية`).
                 </p>
 
                 {state.cloudConfig.driveFolderId && (
@@ -2898,6 +2906,9 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           </div>
         </div>
       )}
+
+      {/* TAB 4.8: EXTERNAL EVALUATION READINESS CENTER (4 ORGANIZED MODULES) */}
+      {tab === 'readiness' && <ReadinessCenterView onNotice={showNotice} />}
 
       {/* TAB 5: INITIATIVES & TEACHER PROPOSALS */}
       {tab === 'initiatives' && (
