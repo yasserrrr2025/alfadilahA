@@ -433,4 +433,37 @@
     width: 100% !important;
     max-width: none !important;
   }
+
+  body.printing-evidence main {
+    display: none !important;
+  }
+  body.printing-evidence .evidence-modal-root {
+    position: static !important;
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+    padding: 0 !important;
+    display: block !important;
+    overflow: visible !important;
+  }
+  body.printing-evidence .evidence-modal-card {
+    max-width: none !important;
+    width: 100% !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+  }
+  body.printing-evidence #printable-evidence-sheet {
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #101A17 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  body.printing-evidence .print-only-block {
+    display: flex !important;
+  }
 }

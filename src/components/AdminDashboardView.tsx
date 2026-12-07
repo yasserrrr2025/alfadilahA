@@ -106,6 +106,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
     state,
     schoolId,
     setActiveSchoolId,
+    exitToPlatformHome,
     cloudDbStatus,
     cloudDbError,
     syncSchoolNow,
@@ -698,6 +699,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
             type="button"
             onClick={() => {
               logoutAdmin();
+              exitToPlatformHome();
               onNavigate({ view: 'home' });
             }}
             className="btn-glass-secondary inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1] rounded-xl hover:bg-red-50/90 dark:hover:bg-red-950/40 hover:text-red-700 dark:hover:text-red-400 hover:border-red-300/60 transition-colors cursor-pointer"

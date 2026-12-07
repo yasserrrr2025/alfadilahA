@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import QRCode from 'qrcode';
 import {
   AlertCircle,
   Calendar,
@@ -12,6 +13,7 @@ import {
   Minimize2,
   Paperclip,
   Printer,
+  QrCode,
   User,
   X,
 } from 'lucide-react';
@@ -23,6 +25,7 @@ import {
   isInitiativeEvidence,
   usePortal,
 } from '../context/PortalContext';
+import { buildSchoolUrl } from '../services/schoolCloudSync';
 
 interface EvidencePreviewModalProps {
   evidence: EvidenceItem | null;
@@ -63,8 +66,9 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
   initiative,
   onClose,
 }) => {
-  const { state } = usePortal();
+  const { state, schoolId } = usePortal();
   const [expandedViewer, setExpandedViewer] = useState(false);
+  const [qrDataUrl, setQrDataUrl] = useState<string>('');
 
   const highlights = useMemo(
     () => (Array.isArray(evidence?.highlights) ? evidence.highlights.filter(Boolean) : []),
@@ -75,6 +79,46 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
     () => extractDriveFileId(evidence?.driveFileId, evidence?.externalUrl),
     [evidence?.driveFileId, evidence?.externalUrl]
   );
+
+  const openExternalHref =
+    evidence?.externalUrl || (driveId ? `https://drive.google.com/file/d/${driveId}/view` : '');
+
+  const qrTargetUrl = useMemo(() => {
+    if (openExternalHref) return openExternalHref;
+    if (indicator) return buildSchoolUrl(schoolId, `#/indicator/${indicator.id}`);
+    return buildSchoolUrl(schoolId, '#/evidence');
+  }, [openExternalHref, indicator, schoolId]);
+
+  useEffect(() => {
+    if (!evidence || !qrTargetUrl) {
+      setQrDataUrl('');
+      return;
+    }
+    let cancelled = false;
+    QRCode.toDataURL(qrTargetUrl, {
+      width: 240,
+      margin: 1,
+      color: { dark: '#0B5D44', light: '#FFFFFF' },
+    })
+      .then((url) => {
+        if (!cancelled) setQrDataUrl(url);
+      })
+      .catch(() => {
+        if (!cancelled) setQrDataUrl('');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [evidence, qrTargetUrl]);
+
+  useEffect(() => {
+    const cleanup = () => document.body.classList.remove('printing-evidence');
+    window.addEventListener('afterprint', cleanup);
+    return () => {
+      window.removeEventListener('afterprint', cleanup);
+      cleanup();
+    };
+  }, []);
 
   if (!evidence) return null;
 
@@ -92,8 +136,12 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
       ? evidence.externalUrl || null
       : null;
 
-  const openExternalHref =
-    evidence.externalUrl || (driveId ? `https://drive.google.com/file/d/${driveId}/view` : '');
+  const handlePrintReport = () => {
+    document.body.classList.add('printing-evidence');
+    setTimeout(() => {
+      window.print();
+    }, 60);
+  };
 
   const handleDownloadSummary = () => {
     const content = [
@@ -136,19 +184,19 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#050E0B]/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
+      className="evidence-modal-root fixed inset-0 z-50 bg-[#050E0B]/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="evidence-modal-title"
       onClick={onClose}
     >
       <div
-        className={`w-full ${
+        className={`evidence-modal-card w-full ${
           expandedViewer ? 'max-w-6xl' : 'max-w-4xl'
         } glass-modal rounded-3xl overflow-hidden my-auto transition-all duration-200`}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Modal Bar */}
+        {/* Top Modal Bar (Hidden on Print) */}
         <div className="px-5 sm:px-6 py-4 bg-white/50 dark:bg-white/[0.03] border-b border-black/8 dark:border-white/10 flex items-center justify-between gap-4 no-print">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="w-8 h-8 rounded-xl bg-[#0B5D44]/10 dark:bg-[#34D399]/15 text-[#0B5D44] dark:text-[#34D399] flex items-center justify-center shrink-0">
@@ -185,10 +233,13 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
           </div>
         </div>
 
-        {/* Scrollable Formatted Executive Report + Interactive File Viewer */}
-        <div className="p-5 sm:p-8 space-y-6 max-h-[78vh] overflow-y-auto">
+        {/* Printable A4 Executive Report + Interactive File Viewer */}
+        <div
+          id="printable-evidence-sheet"
+          className="p-5 sm:p-8 space-y-6 max-h-[78vh] overflow-y-auto"
+        >
           {/* Official School Report Header Banner */}
-          <div className="rounded-2xl bg-gradient-to-l from-[#0B5D44] to-[#063426] text-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="rounded-2xl bg-gradient-to-l from-[#0B5D44] to-[#063426] text-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 print-break-inside-avoid">
             <div className="space-y-1">
               <p className="text-[11px] text-[#E5C17A] font-semibold">
                 {state.profile.educationDepartment}
@@ -197,7 +248,7 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
               <p className="font-editorial text-lg sm:text-xl font-bold">
                 {state.profile.schoolName}
               </p>
-              <p className="text-xs text-white/80">
+              <p className="text-xs text-white/85">
                 {state.profile.stageLabel} · العام الدراسي {state.profile.academicYear}
               </p>
             </div>
@@ -219,7 +270,7 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
           </div>
 
           {/* Evidence Title & Status Badges */}
-          <div className="space-y-3">
+          <div className="space-y-3 print-break-inside-avoid">
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <span className="px-2.5 py-1 rounded-full bg-[#0B5D44]/10 dark:bg-[#34D399]/15 text-[#0B5D44] dark:text-[#34D399] font-bold">
                 {evidence.type}
@@ -257,7 +308,7 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
           </div>
 
           {/* Structured Metadata Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 print-break-inside-avoid">
             <div className="p-3.5 rounded-2xl glass-subtle space-y-1">
               <p className="text-[11px] font-semibold text-[#4B5D57] dark:text-[#9CB0A9] flex items-center gap-1.5">
                 <User className="w-3.5 h-3.5 text-[#0B5D44] dark:text-[#34D399]" />
@@ -287,9 +338,9 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
             </div>
           </div>
 
-          {/* Official Indicator Text Box (if indicator evidence) */}
+          {/* Official Indicator Text Box */}
           {indicator && (
-            <div className="p-4 rounded-2xl glass-subtle border border-[#0B5D44]/20 space-y-1">
+            <div className="p-4 rounded-2xl glass-subtle border border-[#0B5D44]/20 space-y-1 print-break-inside-avoid">
               <p className="text-[11px] font-bold text-[#0B5D44] dark:text-[#34D399]">
                 المجال: {indicator.domainName} · المعيار: {indicator.standardName}
               </p>
@@ -301,7 +352,7 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
 
           {/* Principal Review Note */}
           {evidence.reviewNote && (
-            <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/25 space-y-1 text-xs">
+            <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/25 space-y-1 text-xs print-break-inside-avoid">
               <p className="font-bold text-amber-800 dark:text-amber-300">
                 ملاحظة مدير المدرسة {evidence.reviewedAt ? `· ${evidence.reviewedAt}` : ''}
               </p>
@@ -313,7 +364,7 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
 
           {/* Highlights */}
           {highlights.length > 0 && (
-            <div className="p-5 rounded-2xl glass-subtle space-y-3">
+            <div className="p-5 rounded-2xl glass-subtle space-y-3 print-break-inside-avoid">
               <h4 className="text-xs sm:text-sm font-bold text-[#101A17] dark:text-[#EDF4F1]">
                 أبرز المخرجات والنقاط الموثقة
               </h4>
@@ -330,13 +381,52 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
             </div>
           )}
 
-          {/* Interactive Attached File Browser / Viewer */}
-          <div className="rounded-2xl border border-black/10 dark:border-white/12 overflow-hidden bg-white/70 dark:bg-[#0B1714]/70">
+          {/* Official QR Code Verification & File Access Card (Visible on Screen & Crisp in Print!) */}
+          <div className="p-5 rounded-2xl border border-[#0B5D44]/25 bg-[#F6FBF9] dark:bg-[#0D1E19] flex flex-col sm:flex-row items-center justify-between gap-5 print-break-inside-avoid">
+            <div className="space-y-2 text-center sm:text-right flex-1">
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0B5D44] dark:text-[#34D399]">
+                <QrCode className="w-4 h-4" />
+                <span>الباركود الرسمي لاستعراض الملف المرفق</span>
+              </div>
+              <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9] leading-relaxed">
+                {openExternalHref
+                  ? 'امسح رمز الاستجابة السريعة (QR Code) بكاميرا الجوال لاستعراض وتحميل وثيقة الشاهد الأصلية مباشرة.'
+                  : 'امسح رمز الاستجابة السريعة (QR Code) للتحقق من الشاهد في بوابة المدرسة الرقمية.'}
+              </p>
+              <p className="text-[11px] font-mono text-[#101A17] dark:text-[#EDF4F1]">
+                الملف: {evidence.fileName || 'توثيق رقمي'} ({evidence.fileType} · {evidence.fileSize})
+              </p>
+            </div>
+            {qrDataUrl && (
+              <div className="p-2.5 rounded-2xl bg-white border border-black/10 shadow-xs shrink-0">
+                <img
+                  src={qrDataUrl}
+                  alt="باركود استعراض الشاهد المرفق"
+                  className="w-28 h-28 sm:w-32 sm:h-32 object-contain"
+                />
+              </div>
+            )}
+          </div>
+
+          {/* Print-Only Official Signature Footer */}
+          <div className="hidden print-only-block pt-6 mt-4 border-t border-black/15 items-center justify-between text-xs text-[#101A17] print-break-inside-avoid">
+            <div className="space-y-1">
+              <p className="font-bold">المعلم المنفذ</p>
+              <p>{evidence.teacherName}</p>
+            </div>
+            <div className="space-y-1 text-left">
+              <p className="font-bold">اعتماد مدير المدرسة</p>
+              <p>{state.profile.principalName}</p>
+            </div>
+          </div>
+
+          {/* Interactive Attached File Browser (Screen Only — Hidden on Print because QR replaces it cleanly!) */}
+          <div className="no-print rounded-2xl border border-black/10 dark:border-white/12 overflow-hidden bg-white/70 dark:bg-[#0B1714]/70">
             <div className="px-4 py-3 bg-black/[0.03] dark:bg-white/[0.03] border-b border-black/8 dark:border-white/10 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 <Eye className="w-4 h-4 text-[#0B5D44] dark:text-[#34D399] shrink-0" />
                 <span className="text-xs font-bold text-[#101A17] dark:text-[#EDF4F1] truncate">
-                  تصفح الملف المرفق: {evidence.fileName || 'غير مرفق'}
+                  تصفح الملف المرفق مباشرة: {evidence.fileName || 'غير مرفق'}
                 </span>
                 <span className="px-2 py-0.5 rounded-md bg-black/5 dark:bg-white/10 font-mono text-[10px] font-semibold text-[#4B5D57] dark:text-[#9CB0A9] shrink-0">
                   {evidence.fileType} · {evidence.fileSize}
@@ -388,24 +478,24 @@ export const EvidencePreviewModal: React.FC<EvidencePreviewModalProps> = ({
           </div>
         </div>
 
-        {/* Bottom Actions Bar */}
+        {/* Bottom Actions Bar (Hidden on Print) */}
         <div className="px-5 sm:px-6 py-4 bg-white/40 dark:bg-white/[0.02] border-t border-black/8 dark:border-white/10 flex flex-wrap items-center justify-between gap-3 no-print">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={handleDownloadSummary}
+              onClick={handlePrintReport}
               className="btn-glass-primary inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-xl whitespace-nowrap cursor-pointer"
             >
-              <Download className="w-3.5 h-3.5" />
-              تنزيل التقرير النصي
+              <Printer className="w-3.5 h-3.5" />
+              طباعة التقرير المنسّق بالباركود
             </button>
             <button
               type="button"
-              onClick={() => window.print()}
+              onClick={handleDownloadSummary}
               className="btn-glass-secondary inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-[#101A17] dark:text-[#EDF4F1] rounded-xl whitespace-nowrap cursor-pointer"
             >
-              <Printer className="w-3.5 h-3.5" />
-              طباعة التقرير المنسق
+              <Download className="w-3.5 h-3.5" />
+              تنزيل التقرير النصي
             </button>
             {openExternalHref && (
               <a
