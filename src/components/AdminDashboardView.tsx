@@ -154,6 +154,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
   const [tab, setTab] = useState<AdminTab>('teachers');
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [copiedReviewerLink, setCopiedReviewerLink] = useState(false);
   const [schoolSlugDraft, setSchoolSlugDraft] = useState(schoolId);
   const [editingSchoolSlug, setEditingSchoolSlug] = useState(false);
   const [qrShareOpen, setQrShareOpen] = useState(false);
@@ -759,6 +760,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
               const reviewerUrl = buildSchoolUrl(schoolId, '#/reviewer');
               try {
                 await navigator.clipboard.writeText(reviewerUrl);
+                setCopiedReviewerLink(true);
+                window.setTimeout(() => setCopiedReviewerLink(false), 3000);
                 showNotice(
                   'تم نسخ رابط فريق التقويم الخارجي (للعرض فقط — يعرض الشواهد المعتمدة فقط دون السجلات المدنية أو المسودات).'
                 );
@@ -766,10 +769,23 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                 showNotice(`رابط فريق التقويم الخارجي: ${reviewerUrl}`);
               }
             }}
-            className="btn-glass-secondary inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-[#0D9488] dark:text-[#2DD4BF] rounded-xl cursor-pointer"
+            className={`inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold rounded-xl cursor-pointer transition-all duration-200 ${
+              copiedReviewerLink
+                ? 'bg-emerald-600 text-white border border-emerald-500 shadow-md'
+                : 'btn-glass-secondary text-[#0D9488] dark:text-[#2DD4BF]'
+            }`}
           >
-            <Eye className="w-3.5 h-3.5" />
-            نسخ رابط فريق التقويم الخارجي
+            {copiedReviewerLink ? (
+              <>
+                <Check className="w-3.5 h-3.5" />
+                تم النسخ
+              </>
+            ) : (
+              <>
+                <Eye className="w-3.5 h-3.5" />
+                نسخ رابط فريق التقويم الخارجي
+              </>
+            )}
           </button>
           <button
             type="button"
