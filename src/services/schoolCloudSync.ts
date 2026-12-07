@@ -1,10 +1,10 @@
 import {
-  doc,
-  getFirestore,
-  onSnapshot,
-  setDoc,
+  getDatabase,
+  onValue,
+  ref,
+  set,
   Unsubscribe,
-} from 'firebase/firestore';
+} from 'firebase/database';
 import { firebaseApp } from './googleWorkspace';
 import {
   EvidenceItem,
@@ -14,7 +14,10 @@ import {
   Teacher,
 } from '../types/portal';
 
-const db = getFirestore(firebaseApp);
+const DEFAULT_RTDB_URL = 'https://teatcher2-default-rtdb.firebaseio.com';
+const env = import.meta.env as Record<string, string | undefined>;
+const databaseURL = (env.VITE_FIREBASE_DATABASE_URL || DEFAULT_RTDB_URL).trim();
+const rtdb = getDatabase(firebaseApp, databaseURL);
 
 export interface RemoteSchoolPayload {
   schoolId: string;
@@ -47,7 +50,6 @@ export function getSchoolIdFromUrl(): string | null {
     if (fromSearch && fromSearch.trim()) {
       return sanitizeSchoolId(fromSearch);
     }
-    // Also support ?school= inside the hash (e.g. #/teacher?school=xyz)
     const hash = window.location.hash || '';
     const qIdx = hash.indexOf('?');
     if (qIdx !== -1) {
@@ -72,26 +74,18 @@ export function buildSchoolUrl(schoolId: string, hashPath = '#/teacher'): string
   return url.toString();
 }
 
-export function formatFirestoreError(err: unknown): string {
-  const code =
-    typeof err === 'object' && err !== null && 'code' in err
-      ? String((err as { code?: unknown }).code || '')
-      : '';
-  const msg = err instanceof Error ? err.message : '';
+function normalizeArray<T>(val: unknown): T[] {
+  if (Array.isArray(val)) return val.filter(Boolean) as T[];
+  if (val && typeof val === 'object') {
+    return Object.values(val as Record<string, T>).filter(Boolean);
+  }
+  return [];
+}
 
-  if (code === 'permission-denied') {
-    return 'صلاحيات قاعدة البيانات السحابية (Firestore Rules) تمنع القراءة أو الكتابة — يرجى السماح بالوصول لمجموعة schools في Firebase Console.';
-  }
-  if (
-    code === 'not-found' ||
-    code === 'failed-precondition' ||
-    msg.includes('Cloud Firestore API') ||
-    msg.includes('database (default) does not exist')
-  ) {
-    return 'قاعدة البيانات السحابية (Cloud Firestore) غير مفعّلة بعد في مشروع Firebase — فعّلها من Firebase Console ← Build ← Firestore Database.';
-  }
-  if (code === 'unavailable') {
-    return 'تعذر الاتصال بقاعدة البيانات السحابية حالياً — سيتم العمل محلياً والمزامنة عند عودة الاتصال.';
+export function formatCloudDbError(err: unknown): string {
+  const msg = err instanceof Error ? err.message : String(err || '');
+  if (msg.toLowerCase().includes('permission_denied') || msg.toLowerCase().includes('permission denied')) {
+    return 'صلاحيات Realtime Database تمنع القراءة أو الكتابة — تحقق من تبويب Rules في Firebase Realtime Database.';
   }
   return msg || 'تعذر المزامنة مع قاعدة البيانات السحابية.';
 }
@@ -102,27 +96,27 @@ export function subscribeToSchoolCloud(
   onError: (message: string) => void
 ): Unsubscribe {
   const cleanId = sanitizeSchoolId(schoolId);
-  const ref = doc(db, 'schools', cleanId);
-  return onSnapshot(
-    ref,
-    (snap) => {
-      if (!snap.exists()) {
+  const schoolRef = ref(rtdb, `schools/${cleanId}`);
+  return onValue(
+    schoolRef,
+    (snapshot) => {
+      if (!snapshot.exists()) {
         onData(null);
         return;
       }
-      const raw = snap.data() as Partial<RemoteSchoolPayload>;
+      const raw = snapshot.val() as Partial<RemoteSchoolPayload>;
       onData({
         schoolId: cleanId,
         profile: raw.profile as SchoolProfile,
-        teachers: Array.isArray(raw.teachers) ? raw.teachers : [],
-        evidences: Array.isArray(raw.evidences) ? raw.evidences : [],
-        initiatives: Array.isArray(raw.initiatives) ? raw.initiatives : [],
-        initiativeProposals: Array.isArray(raw.initiativeProposals) ? raw.initiativeProposals : [],
+        teachers: normalizeArray<Teacher>(raw.teachers),
+        evidences: normalizeArray<EvidenceItem>(raw.evidences),
+        initiatives: normalizeArray<Initiative>(raw.initiatives),
+        initiativeProposals: normalizeArray<InitiativeProposal>(raw.initiativeProposals),
         updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : new Date().toISOString(),
       });
     },
     (err) => {
-      onError(formatFirestoreError(err));
+      onError(formatCloudDbError(err));
     }
   );
 }
@@ -134,8 +128,7 @@ export async function saveSchoolToCloud(
   try {
     const cleanId = sanitizeSchoolId(schoolId);
     const updatedAt = new Date().toISOString();
-    const ref = doc(db, 'schools', cleanId);
-    // Strip undefined values cleanly for Firestore
+    const schoolRef = ref(rtdb, `schools/${cleanId}`);
     const cleanPayload = JSON.parse(
       JSON.stringify({
         schoolId: cleanId,
@@ -143,9 +136,9 @@ export async function saveSchoolToCloud(
         updatedAt,
       })
     );
-    await setDoc(ref, cleanPayload, { merge: true });
+    await set(schoolRef, cleanPayload);
     return { ok: true, updatedAt };
   } catch (err) {
-    return { ok: false, error: formatFirestoreError(err) };
+    return { ok: false, error: formatCloudDbError(err) };
   }
 }

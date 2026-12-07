@@ -843,7 +843,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                       ? 'جاري الحفظ السحابي...'
                       : cloudDbStatus === 'loading'
                         ? 'جاري تحميل بيانات المدرسة...'
-                        : 'يتطلب تفعيل Firestore للمزامنة'}
+                        : 'تعذر الاتصال السحابي'}
                 </span>
               </div>
               <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">

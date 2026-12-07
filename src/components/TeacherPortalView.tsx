@@ -34,6 +34,7 @@ import {
 } from '../types/portal';
 import { cleanCivilId } from '../services/smartExcel';
 import { uploadFileToGoogleDrive } from '../services/googleWorkspace';
+import { buildSchoolUrl } from '../services/schoolCloudSync';
 import { GoogleSignInButton } from './GoogleSignInButton';
 import { EvidencePreviewModal } from './EvidencePreviewModal';
 import { ConfirmActionModal } from './ConfirmActionModal';
@@ -76,6 +77,9 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
 }) => {
   const {
     state,
+    schoolId,
+    cloudDbStatus,
+    cloudDbError,
     loggedInTeacher,
     loginTeacherByCivilId,
     logoutTeacher,
@@ -378,8 +382,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
 
   const handleCopyPortfolioLink = async () => {
     if (!loggedInTeacher) return;
-    const base = `${window.location.origin}${window.location.pathname}`;
-    const url = `${base}#/teacher-portfolio/${loggedInTeacher.id}`;
+    const url = buildSchoolUrl(schoolId, `#/teacher-portfolio/${loggedInTeacher.id}`);
     try {
       await navigator.clipboard.writeText(url);
       setCopiedLink(true);
@@ -402,9 +405,14 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
         <div className="max-w-xl mx-auto px-5 sm:px-8">
           <div className="glass-panel rounded-3xl overflow-hidden">
             <div className="px-7 py-7 bg-gradient-to-br from-[#0B5D44] to-[#063426] text-white space-y-2 border-b border-white/15">
-              <div className="flex items-center gap-2 text-xs text-[#E5C17A] font-semibold">
-                <KeyRound className="w-4 h-4" />
-                <span>الدخول الموحد للمعلمين</span>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#E5C17A] font-semibold">
+                <div className="flex items-center gap-2">
+                  <KeyRound className="w-4 h-4" />
+                  <span>الدخول الموحد للمعلمين</span>
+                </div>
+                <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-white/90 font-mono text-[11px]">
+                  {schoolId}
+                </span>
               </div>
               <h1 className="font-editorial text-3xl font-bold leading-snug">
                 بوابة المعلم لرفع الشواهد والمبادرات
@@ -428,7 +436,17 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                 </div>
               )}
 
-              {state.teachers.length === 0 ? (
+              {state.teachers.length === 0 && cloudDbStatus === 'loading' ? (
+                <div className="p-6 rounded-2xl glass-subtle text-center space-y-3">
+                  <div className="w-8 h-8 mx-auto rounded-full border-2 border-[#0B5D44]/25 border-t-[#0B5D44] dark:border-[#34D399]/25 dark:border-t-[#34D399] animate-spin" />
+                  <p className="text-sm font-bold text-[#101A17] dark:text-[#EDF4F1]">
+                    جاري تحميل بيانات المدرسة وقائمة المعلمين...
+                  </p>
+                  <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9]">
+                    يتم الاتصال بقاعدة البيانات السحابية للمدرسة ({schoolId})
+                  </p>
+                </div>
+              ) : state.teachers.length === 0 ? (
                 <div className="p-5 rounded-2xl glass-subtle space-y-3">
                   <p className="text-sm font-bold text-[#101A17] dark:text-[#EDF4F1]">
                     لم يتم إضافة قائمة المعلمين بعد
@@ -436,8 +454,13 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                   <p className="text-xs text-[#4B5D57] dark:text-[#9CB0A9] leading-relaxed">
                     لتمكين المعلمين من الدخول بالسجل المدني ورفع شواهدهم للمؤشرات والمبادرات، يرجى
                     الدخول إلى صفحة مدير المدرسة وإضافة أسماء المعلمين يدوياً أو عبر ملف إكسل أو
-                    Google Sheets.
+                    Google Sheets، ثم مشاركة الرابط المخصص للمدرسة.
                   </p>
+                  {cloudDbError && (
+                    <p className="text-[11px] text-amber-700 dark:text-amber-300 bg-amber-500/10 px-3 py-2 rounded-xl">
+                      {cloudDbError}
+                    </p>
+                  )}
                   <div className="flex flex-wrap items-center gap-3 pt-1">
                     <button
                       type="button"
