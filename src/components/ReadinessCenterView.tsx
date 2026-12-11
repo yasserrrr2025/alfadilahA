@@ -5,6 +5,7 @@ import {
   Calculator,
   Calendar,
   Camera,
+  Check,
   CheckCircle2,
   CheckSquare,
   ClipboardCheck,
@@ -13,10 +14,13 @@ import {
   FileText,
   HelpCircle,
   Printer,
+  Search,
   ShieldCheck,
   Sparkles,
   Square,
+  UserCheck,
   Users,
+  X,
 } from 'lucide-react';
 import { usePortal } from '../context/PortalContext';
 import { uploadFileToGoogleDrive } from '../services/googleWorkspace';
@@ -42,7 +46,7 @@ const READINESS_CHECKLIST = [
   { id: 'c8', label: 'تهيئة المعلمين والموجه الطلابي ومجموعات الطلاب للمقابلات التجريبية' },
 ];
 
-const CLASSROOM_ITEMS = [
+export const CLASSROOM_ITEMS = [
   'توفير فرص تعلم متكافئة للمتعلمين بمختلف فئاتهم (ذوو صعوبات التعلم، ذوو الإعاقة، الموهوبون)',
   'الجو النفسي العام ودافعية المتعلمين واندماجهم وحماسهم للمشاركة في الأنشطة',
   'الأنشطة التي تنمي المهارات القرائية والعددية والتفكير والاستقصاء والمهارات الرقمية',
@@ -54,7 +58,7 @@ const CLASSROOM_ITEMS = [
   'جودة التغذية الراجعة المقدمة للمتعلمين',
 ];
 
-const ENV_ITEMS = [
+export const ENV_ITEMS = [
   'توافر وسائل الأمن والسلامة والصيانة الدورية',
   'تنظيم الفصول وتوافر مصادر التعلم والتقنية الرقمية',
   'ساحات المدرسة والتجهيزات الرياضية',
@@ -201,6 +205,71 @@ export const ReadinessCenterView: React.FC<ReadinessCenterViewProps> = ({ onNoti
     'وكيل الشؤون التعليمية – وكيل شؤون الطلاب – الموجه الطلابي – منسق التميز والجودة'
   );
   const [showPrintLetter, setShowPrintLetter] = useState(false);
+
+  // Field tools multi-teacher assignment picker state
+  const [fieldAssignTarget, setFieldAssignTarget] = useState<'classroom' | 'environment' | null>(
+    null
+  );
+  const [fieldAssignDraftIds, setFieldAssignDraftIds] = useState<string[]>([]);
+  const [fieldAssignSearch, setFieldAssignSearch] = useState('');
+
+  const teacherMap = useMemo(
+    () => new Map(state.teachers.map((t) => [t.id, t])),
+    [state.teachers]
+  );
+
+  const classroomAssignees = useMemo(
+    () =>
+      (state.readiness?.classroomObservationAssigneeIds || []).filter((id) => teacherMap.has(id)),
+    [state.readiness?.classroomObservationAssigneeIds, teacherMap]
+  );
+
+  const environmentAssignees = useMemo(
+    () =>
+      (state.readiness?.environmentInspectionAssigneeIds || []).filter((id) => teacherMap.has(id)),
+    [state.readiness?.environmentInspectionAssigneeIds, teacherMap]
+  );
+
+  const filteredFieldAssignTeachers = useMemo(() => {
+    const q = fieldAssignSearch.trim().toLowerCase();
+    if (!q) return state.teachers;
+    return state.teachers.filter(
+      (t) => t.name.toLowerCase().includes(q) || t.specialty.toLowerCase().includes(q)
+    );
+  }, [state.teachers, fieldAssignSearch]);
+
+  const openFieldAssignPicker = (kind: 'classroom' | 'environment') => {
+    setFieldAssignTarget(kind);
+    setFieldAssignDraftIds(kind === 'classroom' ? classroomAssignees : environmentAssignees);
+    setFieldAssignSearch('');
+  };
+
+  const toggleFieldAssignTeacher = (tid: string) => {
+    setFieldAssignDraftIds((prev) =>
+      prev.includes(tid) ? prev.filter((id) => id !== tid) : [...prev, tid]
+    );
+  };
+
+  const saveFieldAssignSelection = () => {
+    if (!fieldAssignTarget) return;
+    const uniqueIds = Array.from(new Set(fieldAssignDraftIds));
+    if (fieldAssignTarget === 'classroom') {
+      updateReadiness({ classroomObservationAssigneeIds: uniqueIds });
+      onNotice(
+        uniqueIds.length > 0
+          ? `تم إسناد «بطاقة الملاحظة الصفية» إلى ${uniqueIds.length} معلم — ستظهر الآن في شاشتهم الخاصة لرفع الشواهد.`
+          : 'تم إلغاء إسناد «بطاقة الملاحظة الصفية» عن المعلمين.'
+      );
+    } else {
+      updateReadiness({ environmentInspectionAssigneeIds: uniqueIds });
+      onNotice(
+        uniqueIds.length > 0
+          ? `تم إسناد «فحص البيئة المدرسية» إلى ${uniqueIds.length} معلم — سيظهر الآن في شاشتهم الخاصة لرفع الشواهد.`
+          : 'تم إلغاء إسناد «فحص البيئة المدرسية» عن المعلمين.'
+      );
+    }
+    setFieldAssignTarget(null);
+  };
 
   // Interview Bank
   const [interviewRole, setInterviewRole] = useState<InterviewRole>('principal');
@@ -648,18 +717,64 @@ export const ReadinessCenterView: React.FC<ReadinessCenterViewProps> = ({ onNoti
             onSubmit={handleSaveClassroomObservation}
             className="lg:col-span-6 glass-panel rounded-3xl p-6 space-y-4"
           >
-            <div className="flex items-center gap-2.5 pb-3 border-b border-black/8 dark:border-white/10">
-              <span className="w-9 h-9 rounded-xl bg-[#1D4ED8]/10 dark:bg-[#38BDF8]/15 text-[#1D4ED8] dark:text-[#38BDF8] flex items-center justify-center">
-                <ClipboardCheck className="w-4 h-4" />
-              </span>
-              <div>
-                <h3 className="text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9]">
-                  بطاقة الملاحظة الصفية الرقمية (البنود الـ 9 الرسمية)
-                </h3>
-                <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
-                  تُحفظ تلقائياً كشاهد معتمد في مجال التعليم والتعلم
-                </p>
+            <div className="space-y-2.5 pb-3 border-b border-black/8 dark:border-white/10">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-9 h-9 rounded-xl bg-[#1D4ED8]/10 dark:bg-[#38BDF8]/15 text-[#1D4ED8] dark:text-[#38BDF8] flex items-center justify-center shrink-0">
+                    <ClipboardCheck className="w-4 h-4" />
+                  </span>
+                  <div>
+                    <h3 className="text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9]">
+                      بطاقة الملاحظة الصفية الرقمية (البنود الـ 9 الرسمية)
+                    </h3>
+                    <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
+                      تُحفظ تلقائياً كشاهد معتمد في مجال التعليم والتعلم
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => openFieldAssignPicker('classroom')}
+                  className="btn-glass-secondary inline-flex items-center gap-1 px-3 py-1.5 text-[11px] font-semibold text-[#1D4ED8] dark:text-[#38BDF8] rounded-xl cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  <UserCheck className="w-3.5 h-3.5" />
+                  {classroomAssignees.length > 0
+                    ? `مسندة (${classroomAssignees.length})`
+                    : 'إسناد لمعلمين'}
+                </button>
               </div>
+              {classroomAssignees.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[10px] font-semibold text-[#475569] dark:text-[#94A3B8]">
+                    تظهر في شاشة:
+                  </span>
+                  {classroomAssignees.map((tid) => {
+                    const t = teacherMap.get(tid);
+                    if (!t) return null;
+                    return (
+                      <span
+                        key={tid}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#1D4ED8]/10 dark:bg-[#38BDF8]/15 text-[#1D4ED8] dark:text-[#38BDF8] text-[10px] font-bold"
+                      >
+                        {t.name}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateReadiness({
+                              classroomObservationAssigneeIds: classroomAssignees.filter(
+                                (x) => x !== tid
+                              ),
+                            })
+                          }
+                          className="hover:text-rose-600 cursor-pointer"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </span>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -746,18 +861,64 @@ export const ReadinessCenterView: React.FC<ReadinessCenterViewProps> = ({ onNoti
             onSubmit={handleSaveEnvironmentCheck}
             className="lg:col-span-6 glass-panel rounded-3xl p-6 space-y-4"
           >
-            <div className="flex items-center gap-2.5 pb-3 border-b border-black/8 dark:border-white/10">
-              <span className="w-9 h-9 rounded-xl bg-[#0D9488]/12 dark:bg-[#2DD4BF]/15 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center">
-                <Building2 className="w-4 h-4" />
-              </span>
-              <div>
-                <h3 className="text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9]">
-                  فحص البيئة المدرسية السريع (العناصر الـ 9 الرسمية)
-                </h3>
-                <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
-                  جولة ميدانية بالجوال تُحفظ كشاهد معتمد في مجال البيئة المدرسية
-                </p>
+            <div className="space-y-2.5 pb-3 border-b border-black/8 dark:border-white/10">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-9 h-9 rounded-xl bg-[#0D9488]/12 dark:bg-[#2DD4BF]/15 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+                    <Building2 className="w-4 h-4" />
+                  </span>
+                  <div>
+                    <h3 className="text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9]">
+                      فحص البيئة المدرسية السريع (العناصر الـ 9 الرسمية)
+                    </h3>
+                    <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
+                      جولة ميدانية بالجوال تُحفظ كشاهد معتمد في مجال البيئة المدرسية
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => openFieldAssignPicker('environment')}
+                  className="btn-glass-secondary inline-flex items-center gap-1 px-3 py-1.5 text-[11px] font-semibold text-[#0D9488] dark:text-[#2DD4BF] rounded-xl cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  <UserCheck className="w-3.5 h-3.5" />
+                  {environmentAssignees.length > 0
+                    ? `مسند (${environmentAssignees.length})`
+                    : 'إسناد لمعلمين'}
+                </button>
               </div>
+              {environmentAssignees.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[10px] font-semibold text-[#475569] dark:text-[#94A3B8]">
+                    يظهر في شاشة:
+                  </span>
+                  {environmentAssignees.map((tid) => {
+                    const t = teacherMap.get(tid);
+                    if (!t) return null;
+                    return (
+                      <span
+                        key={tid}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#0D9488]/12 text-[#0D9488] dark:text-[#2DD4BF] text-[10px] font-bold"
+                      >
+                        {t.name}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateReadiness({
+                              environmentInspectionAssigneeIds: environmentAssignees.filter(
+                                (x) => x !== tid
+                              ),
+                            })
+                          }
+                          className="hover:text-rose-600 cursor-pointer"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </span>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             <div className="space-y-2 max-h-[340px] overflow-y-auto pl-1">
@@ -1018,6 +1179,130 @@ export const ReadinessCenterView: React.FC<ReadinessCenterViewProps> = ({ onNoti
           </div>
         </div>
       )}
+
+      {/* Multi-Teacher Assignment Picker for Field Tools (centered via createPortal) */}
+      {fieldAssignTarget &&
+        createPortal(
+          <div
+            dir="rtl"
+            className="fixed inset-0 z-[100] bg-slate-950/55 backdrop-blur-sm flex items-center justify-center p-4"
+            onClick={() => setFieldAssignTarget(null)}
+          >
+            <div
+              className="w-full max-w-lg max-h-[90vh] flex flex-col glass-panel rounded-3xl p-6 space-y-4 shadow-2xl border border-white/20"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-start justify-between gap-3 pb-3 border-b border-black/8 dark:border-white/10 shrink-0">
+                <div className="space-y-1">
+                  <p className="text-[11px] font-bold text-[#1D4ED8] dark:text-[#38BDF8]">
+                    إسناد أداة ميدانية لشاشة المعلم
+                  </p>
+                  <h3 className="text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9]">
+                    {fieldAssignTarget === 'classroom'
+                      ? 'بطاقة الملاحظة الصفية الرقمية (البنود الـ 9 الرسمية)'
+                      : 'فحص البيئة المدرسية السريع (العناصر الـ 9 الرسمية)'}
+                  </h3>
+                  <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
+                    سيظهر النموذج في بوابة كل معلم محدد ليتمكن من تعبئته ورفع الشواهد مباشرة.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setFieldAssignTarget(null)}
+                  className="p-1.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between text-xs shrink-0">
+                <span className="text-[#475569] dark:text-[#94A3B8]">
+                  المحددون: <strong className="font-mono">{fieldAssignDraftIds.length}</strong>
+                </span>
+                {fieldAssignDraftIds.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setFieldAssignDraftIds([])}
+                    className="text-rose-600 font-semibold hover:underline cursor-pointer"
+                  >
+                    مسح التحديد
+                  </button>
+                )}
+              </div>
+
+              <div className="relative shrink-0">
+                <Search className="w-3.5 h-3.5 text-[#475569] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={fieldAssignSearch}
+                  onChange={(e) => setFieldAssignSearch(e.target.value)}
+                  placeholder="ابحث باسم المعلم أو التخصص..."
+                  className="w-full pr-9 pl-3 py-2 text-xs glass-input rounded-xl"
+                />
+              </div>
+
+              {state.teachers.length === 0 ? (
+                <div className="p-6 text-center text-xs text-[#475569] dark:text-[#94A3B8]">
+                  لا يوجد معلمون مسجلون حالياً.
+                </div>
+              ) : (
+                <div className="flex-1 min-h-0 max-h-72 overflow-y-auto space-y-1.5 pl-1">
+                  {filteredFieldAssignTeachers.map((teacher) => {
+                    const checked = fieldAssignDraftIds.includes(teacher.id);
+                    return (
+                      <button
+                        key={teacher.id}
+                        type="button"
+                        onClick={() => toggleFieldAssignTeacher(teacher.id)}
+                        className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-right transition-all cursor-pointer border ${
+                          checked
+                            ? 'bg-[#1D4ED8]/10 dark:bg-[#38BDF8]/15 border-[#1D4ED8]/40 dark:border-[#38BDF8]/40'
+                            : 'glass-subtle border-transparent hover:border-black/10 dark:hover:border-white/10'
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-[#0F172A] dark:text-[#F1F5F9] truncate">
+                            {teacher.name}
+                          </p>
+                          <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
+                            {teacher.specialty}
+                          </p>
+                        </div>
+                        <span
+                          className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 border ${
+                            checked
+                              ? 'bg-[#1D4ED8] border-[#1D4ED8] text-white'
+                              : 'border-slate-300 dark:border-slate-600'
+                          }`}
+                        >
+                          {checked && <Check className="w-3.5 h-3.5" />}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              <div className="pt-3 border-t border-black/8 dark:border-white/10 flex items-center justify-end gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setFieldAssignTarget(null)}
+                  className="btn-glass-secondary px-4 py-2 text-xs font-semibold rounded-xl cursor-pointer"
+                >
+                  إلغاء
+                </button>
+                <button
+                  type="button"
+                  onClick={saveFieldAssignSelection}
+                  className="btn-glass-primary px-5 py-2 text-xs font-semibold rounded-xl cursor-pointer"
+                >
+                  حفظ الإسناد
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
 
       {/* Clean A4 Portal for Printing Official Letter */}
       {showPrintLetter &&

@@ -48,6 +48,7 @@ import { ConfirmActionModal } from './ConfirmActionModal';
 import { TeacherCertificateModal } from './TeacherCertificateModal';
 import { FloatingToast } from './FloatingToast';
 import { EvidenceRevisionModal } from './EvidenceRevisionModal';
+import { TeacherFieldToolsSection } from './TeacherFieldToolsSection';
 
 interface TeacherPortalViewProps {
   preselectInitiativeId?: string;
@@ -1013,6 +1014,13 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
           </div>
         </section>
       )}
+
+      {/* Assigned Field Inspection & Classroom Observation Tools */}
+      <TeacherFieldToolsSection
+        onNotice={(text, type) =>
+          setFeedback({ kind: type === 'err' ? 'error' : 'success', text })
+        }
+      />
 
       {/* Assigned Indicators & Initiatives Section */}
       {(assignedIndicators.length > 0 || assignedInitiatives.length > 0) && (

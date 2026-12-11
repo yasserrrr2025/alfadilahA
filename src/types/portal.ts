@@ -211,6 +211,8 @@ export interface ReadinessState {
   selfEvalScores?: Record<string, 1 | 2 | 3 | 4>;
   improvementPlan?: ImprovementPlanItem[];
   meetingMinutes?: MeetingMinuteRecord[];
+  classroomObservationAssigneeIds?: string[];
+  environmentInspectionAssigneeIds?: string[];
 }
 
 export interface PortalState {

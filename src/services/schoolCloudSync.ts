@@ -165,6 +165,12 @@ export async function fetchSchoolFromCloud(schoolId: string): Promise<RemoteScho
               recommendations: normalizeArray<string>(m.recommendations),
             })
           ),
+          classroomObservationAssigneeIds: normalizeArray<string>(
+            raw.readiness.classroomObservationAssigneeIds
+          ),
+          environmentInspectionAssigneeIds: normalizeArray<string>(
+            raw.readiness.environmentInspectionAssigneeIds
+          ),
         }
       : undefined,
     cloudPublic: raw.cloudPublic,
@@ -230,6 +236,12 @@ export function subscribeToSchoolCloud(
               agendaItems: normalizeArray<string>(m.agendaItems),
               recommendations: normalizeArray<string>(m.recommendations),
             })
+          ),
+          classroomObservationAssigneeIds: normalizeArray<string>(
+            raw.readiness.classroomObservationAssigneeIds
+          ),
+          environmentInspectionAssigneeIds: normalizeArray<string>(
+            raw.readiness.environmentInspectionAssigneeIds
           ),
         }
       : undefined,
