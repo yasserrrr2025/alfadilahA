@@ -1447,48 +1447,62 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
             </div>
           </div>
 
-          {/* Optional Google Drive Connection Bar */}
-          <div className="px-6 py-4 bg-white/40 dark:bg-white/[0.02] border-b border-black/8 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 text-xs">
-              <Cloud
-                className={`w-4 h-4 shrink-0 ${
-                  googleConnected
-                    ? 'text-[#1D4ED8] dark:text-[#38BDF8]'
-                    : 'text-[#475569] dark:text-[#94A3B8]'
-                }`}
-              />
+          {/* School Drive Bridge Status / Optional Google Drive Connection Bar */}
+          {state.cloudConfig.driveBridgeReady ? (
+            <div className="px-6 py-3.5 bg-emerald-500/[0.08] border-b border-emerald-500/20 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 text-xs">
+                <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                <span className="font-semibold text-emerald-800 dark:text-emerald-300">
+                  الرفع التلقائي لمجلد المدرسة مفعّل — أي ملف ترفعه يُحفظ مباشرة في Google Drive الخاص بـ «{state.profile.schoolName}» دون حاجة لتسجيل دخولك في Google.
+                </span>
+              </div>
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
+                جاهز للرفع المباشر ✓
+              </span>
+            </div>
+          ) : (
+            <div className="px-6 py-4 bg-white/40 dark:bg-white/[0.02] border-b border-black/8 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 text-xs">
+                <Cloud
+                  className={`w-4 h-4 shrink-0 ${
+                    googleConnected
+                      ? 'text-[#1D4ED8] dark:text-[#38BDF8]'
+                      : 'text-[#475569] dark:text-[#94A3B8]'
+                  }`}
+                />
+                {googleConnected ? (
+                  <span className="text-[#0F172A] dark:text-[#F1F5F9]">
+                    مرتبط بـ Google Drive ({googleUser?.email || 'متصل'}) — سيتم حفظ المرفقات مباشرة في
+                    مجلد المدرسة.
+                  </span>
+                ) : (
+                  <span className="text-[#475569] dark:text-[#94A3B8]">
+                    يمكنك ربط حساب Google لحفظ ملفات الشواهد مباشرة في Google Drive.
+                  </span>
+                )}
+              </div>
               {googleConnected ? (
-                <span className="text-[#0F172A] dark:text-[#F1F5F9]">
-                  مرتبط بـ Google Drive ({googleUser?.email || 'متصل'}) — سيتم حفظ المرفقات مباشرة في
-                  مجلد المدرسة.
-                </span>
+                <button
+                  type="button"
+                  onClick={() => void disconnectGoogleWorkspace()}
+                  className="text-xs text-[#475569] dark:text-[#94A3B8] hover:text-red-600 cursor-pointer"
+                >
+                  فصل الحساب
+                </button>
               ) : (
-                <span className="text-[#475569] dark:text-[#94A3B8]">
-                  يمكنك ربط حساب Google لحفظ ملفات الشواهد مباشرة في Google Drive.
-                </span>
+                <GoogleSignInButton
+                  onClick={async () => {
+                    const res = await connectGoogleWorkspace();
+                    if (!res.ok && res.error) {
+                      setFeedback({ kind: 'error', text: res.error });
+                    }
+                  }}
+                  loading={googleAuthLoading}
+                  label="ربط Google Drive"
+                />
               )}
             </div>
-            {googleConnected ? (
-              <button
-                type="button"
-                onClick={() => void disconnectGoogleWorkspace()}
-                className="text-xs text-[#475569] dark:text-[#94A3B8] hover:text-red-600 cursor-pointer"
-              >
-                فصل الحساب
-              </button>
-            ) : (
-              <GoogleSignInButton
-                onClick={async () => {
-                  const res = await connectGoogleWorkspace();
-                  if (!res.ok && res.error) {
-                    setFeedback({ kind: 'error', text: res.error });
-                  }
-                }}
-                loading={googleAuthLoading}
-                label="ربط Google Drive"
-              />
-            )}
-          </div>
+          )}
 
           <form onSubmit={handleSubmitEvidence} className="p-6 space-y-5">
             <FloatingToast

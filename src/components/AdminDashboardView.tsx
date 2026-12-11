@@ -1026,7 +1026,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
             </span>
             <span
               className={`w-9 h-9 rounded-xl flex items-center justify-center ${
-                googleConnected
+                googleConnected || state.cloudConfig.driveBridgeReady
                   ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400'
                   : 'bg-amber-500/12 text-amber-600 dark:text-amber-400'
               }`}
@@ -1038,19 +1038,25 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
             <div className="flex items-center gap-2">
               <span
                 className={`w-2.5 h-2.5 rounded-full shrink-0 ${
-                  googleConnected ? 'bg-emerald-500 live-dot' : 'bg-amber-500'
+                  googleConnected || state.cloudConfig.driveBridgeReady
+                    ? 'bg-emerald-500 live-dot'
+                    : 'bg-amber-500'
                 }`}
               />
               <span className="text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9]">
-                {googleConnected ? 'متصل ونشط' : 'بانتظار الربط'}
+                {googleConnected || state.cloudConfig.driveBridgeReady
+                  ? 'متصل ونشط'
+                  : 'بانتظار الربط'}
               </span>
             </div>
             <p className="text-[11px] text-[#475569] dark:text-[#94A3B8] truncate">
-              {googleConnected
-                ? state.cloudConfig.driveFolderId
-                  ? `Drive مفعّل · ${state.cloudConfig.spreadsheetId ? 'Sheets مرتبط' : 'جاهز لـ Sheets'}`
-                  : googleUser?.email || 'حساب Google متصل'
-                : 'اضغط لربط Google Drive و Sheets'}
+              {state.cloudConfig.driveBridgeReady
+                ? `الرفع التلقائي مفعّل (${state.cloudConfig.driveOwnerEmail || 'Drive المدرسة'})`
+                : googleConnected
+                  ? state.cloudConfig.driveFolderId
+                    ? `Drive مفعّل · ${state.cloudConfig.spreadsheetId ? 'Sheets مرتبط' : 'جاهز لـ Sheets'}`
+                    : googleUser?.email || 'حساب Google متصل'
+                  : 'اضغط لربط Google Drive و Sheets'}
             </p>
           </div>
         </button>
@@ -1295,7 +1301,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                   {
                     id: 'cloud' as AdminTab,
                     label: 'الربط مع Drive و Sheets',
-                    dot: googleConnected,
+                    dot: googleConnected || Boolean(state.cloudConfig.driveBridgeReady),
                     icon: Cloud,
                   },
                   {
@@ -1926,7 +1932,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
             <div className="flex items-start gap-4">
               <div
                 className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${
-                  googleConnected
+                  googleConnected || state.cloudConfig.driveBridgeReady
                     ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
                     : 'bg-[#1D4ED8]/10 dark:bg-[#38BDF8]/15 text-[#1D4ED8] dark:text-[#38BDF8]'
                 }`}
@@ -1940,22 +1946,29 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                   </h2>
                   <span
                     className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
-                      googleConnected
+                      googleConnected || state.cloudConfig.driveBridgeReady
                         ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
                         : 'bg-amber-500/12 text-amber-700 dark:text-amber-300'
                     }`}
                   >
                     <span
                       className={`w-2 h-2 rounded-full ${
-                        googleConnected ? 'bg-emerald-500 live-dot' : 'bg-amber-500'
+                        googleConnected || state.cloudConfig.driveBridgeReady
+                          ? 'bg-emerald-500 live-dot'
+                          : 'bg-amber-500'
                       }`}
                     />
-                    {googleConnected ? 'متصل' : 'غير متصل'}
+                    {state.cloudConfig.driveBridgeReady
+                      ? 'متصل — الرفع التلقائي مفعّل'
+                      : googleConnected
+                        ? 'متصل'
+                        : 'غير متصل'}
                   </span>
                 </div>
                 <p className="text-xs text-[#475569] dark:text-[#94A3B8] max-w-2xl leading-relaxed">
-                  سجّل الدخول بحساب Google المدرسي لحفظ ملفات الشواهد المرفوعة تلقائياً في مجلد خاص على
-                  Google Drive، واستيراد أو مزامنة جدول أسماء المعلمين والسجل المدني عبر Google Sheets.
+                  {state.cloudConfig.driveBridgeReady && !googleConnected
+                    ? `الرفع التلقائي لمجلد Google Drive يعمل بشكل دائم عبر (${state.cloudConfig.driveOwnerEmail || 'إيميل المدرسة'}) حتى بعد تسجيل الخروج. سجّل الدخول بـ Google هنا فقط عند الرغبة في إنشاء أو مزامنة جدول Google Sheets.`
+                    : 'سجّل الدخول بحساب Google المدرسي لحفظ ملفات الشواهد المرفوعة تلقائياً في مجلد خاص على Google Drive، واستيراد أو مزامنة جدول أسماء المعلمين والسجل المدني عبر Google Sheets.'}
                 </p>
                 {googleConnected && googleUser && (
                   <div className="inline-flex items-center gap-2 mt-2 px-3 py-1.5 rounded-xl glass-subtle text-xs font-semibold text-[#1D4ED8] dark:text-[#38BDF8]">
