@@ -86,6 +86,7 @@ import { FloatingToast } from './FloatingToast';
 import { SchoolQrShareModal } from './SchoolQrShareModal';
 import { SchoolAccreditationDossierModal } from './SchoolAccreditationDossierModal';
 import { ReadinessCenterView } from './ReadinessCenterView';
+import { TeacherReportPrintPortal } from './TeacherReportPrintPortal';
 
 interface AdminDashboardViewProps {
   onNavigate: (route: PortalRoute) => void;
@@ -174,6 +175,21 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
   const [newIndDesc, setNewIndDesc] = useState('');
   const [frameworkDomainFilter, setFrameworkDomainFilter] = useState<string>('all');
   const [frameworkSearch, setFrameworkSearch] = useState('');
+  const [showPrintTeacherReport, setShowPrintTeacherReport] = useState(false);
+
+  const handlePrintTeacherReport = () => {
+    setShowPrintTeacherReport(true);
+    document.body.classList.add('printing-teacher-report');
+    const cleanup = () => {
+      document.body.classList.remove('printing-teacher-report');
+      setShowPrintTeacherReport(false);
+      window.removeEventListener('afterprint', cleanup);
+    };
+    window.addEventListener('afterprint', cleanup);
+    window.setTimeout(() => {
+      window.print();
+    }, 150);
+  };
 
   const handleUploadSchoolLogo = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -1494,7 +1510,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                 تقرير أداء المعلمين والإحصائية الشاملة
               </h2>
               <p className="text-xs text-[#475569] dark:text-[#94A3B8] mt-1">
-                متابعة فورية لمشاركات جميع معلمي ثانوية الفضيلة الأولى وتصدير تقرير Excel رسمي.
+                متابعة فورية لمشاركات جميع معلمي {state.profile.schoolName} وتصدير أو طباعة تقرير رسمي بالكليشة المعتمدة.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2.5">
@@ -1515,11 +1531,11 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
               </button>
               <button
                 type="button"
-                onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium bg-white dark:bg-[#0F172A] border border-[#DCE6F4] dark:border-[#1E293B] text-[#0F172A] dark:text-[#F1F5F9] rounded-md cursor-pointer"
+                onClick={handlePrintTeacherReport}
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium bg-white dark:bg-[#0F172A] border border-[#DCE6F4] dark:border-[#1E293B] text-[#0F172A] dark:text-[#F1F5F9] rounded-xl cursor-pointer hover:border-[#1D4ED8]/40 transition-colors"
               >
                 <Printer className="w-3.5 h-3.5" />
-                طباعة التقرير
+                طباعة التقرير الرسمي (A4)
               </button>
             </div>
           </div>
@@ -3392,6 +3408,16 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
         open={dossierOpen}
         onClose={() => setDossierOpen(false)}
       />
+
+      {showPrintTeacherReport && (
+        <TeacherReportPrintPortal
+          profile={state.profile}
+          teachers={filteredReportList}
+          summary={summary}
+          avgEvidencesPerTeacher={avgEvidencesPerTeacher}
+          filterLabel={reportTierFilter === 'all' ? 'الجميع' : reportTierFilter}
+        />
+      )}
     </div>
   );
 };

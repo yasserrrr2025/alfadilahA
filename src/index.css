@@ -530,4 +530,23 @@
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
+
+  body.printing-teacher-report #root {
+    display: none !important;
+  }
+  body.printing-teacher-report .teacher-report-print-portal {
+    position: static !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    width: 100% !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  body.printing-teacher-report .teacher-report-print-portal thead {
+    display: table-header-group;
+  }
+  body.printing-teacher-report .teacher-report-print-portal tfoot {
+    display: table-row-group;
+  }
 }
