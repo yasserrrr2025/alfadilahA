@@ -10,6 +10,7 @@ import {
   ClipboardCheck,
   Clock,
   FileSignature,
+  FileText,
   HelpCircle,
   Printer,
   ShieldCheck,
@@ -19,12 +20,13 @@ import {
 } from 'lucide-react';
 import { usePortal } from '../context/PortalContext';
 import { uploadFileToGoogleDrive } from '../services/googleWorkspace';
+import { MeetingMinutesView } from './MeetingMinutesView';
 
 interface ReadinessCenterViewProps {
   onNotice: (text: string, type?: 'ok' | 'err') => void;
 }
 
-type SubModule = 'prep' | 'field' | 'letters' | 'interviews';
+type SubModule = 'prep' | 'field' | 'letters' | 'meetings' | 'interviews';
 type SchoolStatus = 'مستقلة' | 'مشترك أساس' | 'ملحقة 1' | 'ملحقة 2';
 type LetterTemplate = 'self-eval-team' | 'domain-assignment' | 'welcome-team';
 type InterviewRole = 'principal' | 'teachers' | 'counselor' | 'students';
@@ -415,6 +417,7 @@ export const ReadinessCenterView: React.FC<ReadinessCenterViewProps> = ({ onNoti
             { id: 'prep', label: 'التهيئة والعد التنازلي + العينات', icon: Calculator },
             { id: 'field', label: 'الملاحظة الصفية والبيئة المدرسية', icon: ClipboardCheck },
             { id: 'letters', label: 'مولّد القرارات والخطابات (A4)', icon: FileSignature },
+            { id: 'meetings', label: 'محضر اجتماع الفريق (A4)', icon: FileText },
             { id: 'interviews', label: 'بنك أسئلة المقابلات التجريبية', icon: HelpCircle },
           ].map((item) => {
             const Icon = item.icon;
@@ -948,6 +951,9 @@ export const ReadinessCenterView: React.FC<ReadinessCenterViewProps> = ({ onNoti
           </div>
         </div>
       )}
+
+      {/* MODULE 3.5: SELF-EVALUATION TEAM MEETING MINUTES */}
+      {sub === 'meetings' && <MeetingMinutesView onNotice={onNotice} />}
 
       {/* MODULE 4: MOCK INTERVIEW QUESTION BANK */}
       {sub === 'interviews' && (

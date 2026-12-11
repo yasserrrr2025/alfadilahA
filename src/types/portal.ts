@@ -189,12 +189,28 @@ export interface ImprovementPlanItem {
   createdAt: string;
 }
 
+export interface MeetingMinuteRecord {
+  id: string;
+  meetingNumber: string;
+  title: string;
+  date: string;
+  timeAndPlace: string;
+  chairperson: string;
+  secretary: string;
+  attendeeTeacherIds: string[];
+  attendeeNames: string[];
+  agendaItems: string[];
+  recommendations: string[];
+  createdAt: string;
+}
+
 export interface ReadinessState {
   visitDate?: string;
   schoolStatus?: 'مستقلة' | 'مشترك أساس' | 'ملحقة 1' | 'ملحقة 2';
   checkedItems?: Record<string, boolean>;
   selfEvalScores?: Record<string, 1 | 2 | 3 | 4>;
   improvementPlan?: ImprovementPlanItem[];
+  meetingMinutes?: MeetingMinuteRecord[];
 }
 
 export interface PortalState {

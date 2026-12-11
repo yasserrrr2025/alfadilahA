@@ -14,6 +14,7 @@ import {
   Indicator,
   Initiative,
   InitiativeProposal,
+  MeetingMinuteRecord,
   ReadinessState,
   SchoolProfile,
   Standard,
@@ -155,6 +156,15 @@ export async function fetchSchoolFromCloud(schoolId: string): Promise<RemoteScho
               responsibleTeacherIds: normalizeArray<string>(item.responsibleTeacherIds),
             })
           ),
+          meetingMinutes: normalizeArray<MeetingMinuteRecord>(raw.readiness.meetingMinutes).map(
+            (m) => ({
+              ...m,
+              attendeeTeacherIds: normalizeArray<string>(m.attendeeTeacherIds),
+              attendeeNames: normalizeArray<string>(m.attendeeNames),
+              agendaItems: normalizeArray<string>(m.agendaItems),
+              recommendations: normalizeArray<string>(m.recommendations),
+            })
+          ),
         }
       : undefined,
     cloudPublic: raw.cloudPublic,
@@ -210,6 +220,15 @@ export function subscribeToSchoolCloud(
             (item) => ({
               ...item,
               responsibleTeacherIds: normalizeArray<string>(item.responsibleTeacherIds),
+            })
+          ),
+          meetingMinutes: normalizeArray<MeetingMinuteRecord>(raw.readiness.meetingMinutes).map(
+            (m) => ({
+              ...m,
+              attendeeTeacherIds: normalizeArray<string>(m.attendeeTeacherIds),
+              attendeeNames: normalizeArray<string>(m.attendeeNames),
+              agendaItems: normalizeArray<string>(m.agendaItems),
+              recommendations: normalizeArray<string>(m.recommendations),
             })
           ),
         }
