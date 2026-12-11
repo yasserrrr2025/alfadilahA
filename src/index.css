@@ -549,4 +549,26 @@
   body.printing-teacher-report .teacher-report-print-portal tfoot {
     display: table-row-group;
   }
+
+  body.printing-gap-report #root,
+  body.printing-improvement-plan #root,
+  body.printing-simulator-report #root {
+    display: none !important;
+  }
+  body.printing-gap-report .gap-report-print-portal,
+  body.printing-improvement-plan .improvement-plan-print-portal,
+  body.printing-simulator-report .simulator-report-print-portal {
+    position: static !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    width: 100% !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  body.printing-gap-report .gap-report-print-portal thead,
+  body.printing-improvement-plan .improvement-plan-print-portal thead,
+  body.printing-simulator-report .simulator-report-print-portal thead {
+    display: table-header-group;
+  }
 }

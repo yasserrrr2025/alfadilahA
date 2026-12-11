@@ -10,6 +10,7 @@ import { firebaseApp } from './googleWorkspace';
 import {
   Domain,
   EvidenceItem,
+  ImprovementPlanItem,
   Indicator,
   Initiative,
   InitiativeProposal,
@@ -145,7 +146,12 @@ export async function fetchSchoolFromCloud(schoolId: string): Promise<RemoteScho
       ...p,
       objectives: normalizeArray<string>(p.objectives),
     })),
-    readiness: raw.readiness,
+    readiness: raw.readiness
+      ? {
+          ...raw.readiness,
+          improvementPlan: normalizeArray<ImprovementPlanItem>(raw.readiness.improvementPlan),
+        }
+      : undefined,
     cloudPublic: raw.cloudPublic,
     updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : new Date().toISOString(),
   };
@@ -192,7 +198,12 @@ export function subscribeToSchoolCloud(
           ...p,
           objectives: normalizeArray<string>(p.objectives),
         })),
-        readiness: raw.readiness,
+        readiness: raw.readiness
+      ? {
+          ...raw.readiness,
+          improvementPlan: normalizeArray<ImprovementPlanItem>(raw.readiness.improvementPlan),
+        }
+      : undefined,
         cloudPublic: raw.cloudPublic,
         updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : new Date().toISOString(),
       });

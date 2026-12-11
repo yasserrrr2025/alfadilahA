@@ -1173,7 +1173,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
             },
             {
               id: 'gaps',
-              label: 'الفجوات وإسناد المهام',
+              label: 'الفجوات والتقويم الذاتي',
               badge: emptyIndicatorsGapCount > 0 ? `${emptyIndicatorsGapCount} فجوة` : 'مكتمل',
               badgeAlert: emptyIndicatorsGapCount > 0,
               icon: Target,

@@ -2,10 +2,14 @@ import React, { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   AlertTriangle,
+  Award,
   Check,
   CheckCircle2,
+  ClipboardList,
   Clock,
   Lightbulb,
+  PlusCircle,
+  Printer,
   Search,
   Target,
   UserCheck,
@@ -13,6 +17,8 @@ import {
   X,
 } from 'lucide-react';
 import { getEvidenceReviewStatus, usePortal } from '../context/PortalContext';
+import { ImprovementPlanView } from './ImprovementPlanView';
+import { PerformanceSimulatorView } from './PerformanceSimulatorView';
 
 interface GapAssignmentsViewProps {
   onNotify: (msg: string, type?: 'ok' | 'err') => void;
@@ -29,10 +35,41 @@ export const GapAssignmentsView: React.FC<GapAssignmentsViewProps> = ({ onNotify
     updateInitiativeAssignments,
   } = usePortal();
 
-  const [section, setSection] = useState<'indicators' | 'initiatives'>('indicators');
+  const [section, setSection] = useState<'indicators' | 'initiatives' | 'plan' | 'simulator'>(
+    'indicators'
+  );
   const [domainFilter, setDomainFilter] = useState<string>('all');
   const [gapFilter, setGapFilter] = useState<GapFilter>('all');
   const [search, setSearch] = useState('');
+  const [planPreselectIndicatorId, setPlanPreselectIndicatorId] = useState<string | undefined>(
+    undefined
+  );
+  const [showPrintGapReport, setShowPrintGapReport] = useState(false);
+
+  const handleOpenInPlan = (indicatorId: string) => {
+    setPlanPreselectIndicatorId(indicatorId);
+    setSection('plan');
+  };
+
+  const handlePrintGapReport = () => {
+    setShowPrintGapReport(true);
+    document.body.classList.add('printing-gap-report');
+    const cleanup = () => {
+      document.body.classList.remove('printing-gap-report');
+      setShowPrintGapReport(false);
+      window.removeEventListener('afterprint', cleanup);
+    };
+    window.addEventListener('afterprint', cleanup);
+    window.setTimeout(() => {
+      window.print();
+    }, 150);
+  };
+
+  const todayAr = new Date().toLocaleDateString('ar-SA', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
 
   // Multi-teacher picker modal state
   const [pickerTarget, setPickerTarget] = useState<
@@ -212,7 +249,21 @@ export const GapAssignmentsView: React.FC<GapAssignmentsViewProps> = ({ onNotify
             </p>
           </div>
 
-          <div className="inline-flex items-center gap-1 p-1 rounded-2xl glass-subtle text-xs font-semibold shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handlePrintGapReport}
+              className="btn-glass-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl cursor-pointer whitespace-nowrap"
+            >
+              <Printer className="w-3.5 h-3.5" />
+              طباعة كشف الفجوات والمهام (A4)
+            </button>
+          </div>
+        </div>
+
+        {/* 4 Unified Sub-Module Tabs */}
+        <div className="overflow-x-auto no-scrollbar">
+          <div className="inline-flex items-center gap-1 p-1 rounded-2xl glass-subtle text-xs font-semibold min-w-max">
             <button
               type="button"
               onClick={() => setSection('indicators')}
@@ -236,6 +287,30 @@ export const GapAssignmentsView: React.FC<GapAssignmentsViewProps> = ({ onNotify
             >
               <Lightbulb className="w-3.5 h-3.5" />
               إسناد المبادرات ({initiativesWithMeta.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setSection('plan')}
+              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl cursor-pointer transition-all ${
+                section === 'plan'
+                  ? 'bg-white dark:bg-[#172554] text-[#0D9488] dark:text-[#2DD4BF] shadow-xs'
+                  : 'text-[#475569] dark:text-[#94A3B8]'
+              }`}
+            >
+              <ClipboardList className="w-3.5 h-3.5" />
+              خطة التحسين المدرسية ({(state.readiness?.improvementPlan || []).length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setSection('simulator')}
+              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl cursor-pointer transition-all ${
+                section === 'simulator'
+                  ? 'bg-white dark:bg-[#172554] text-[#1D4ED8] dark:text-[#38BDF8] shadow-xs'
+                  : 'text-[#475569] dark:text-[#94A3B8]'
+              }`}
+            >
+              <Award className="w-3.5 h-3.5" />
+              محاكي مستوى الأداء المدرسي
             </button>
           </div>
         </div>
@@ -335,7 +410,8 @@ export const GapAssignmentsView: React.FC<GapAssignmentsViewProps> = ({ onNotify
         </div>
       </div>
 
-      {/* Filters Bar */}
+      {/* Filters Bar (for Indicators & Initiatives) */}
+      {(section === 'indicators' || section === 'initiatives') && (
       <div className="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           {section === 'indicators' && (
@@ -388,6 +464,7 @@ export const GapAssignmentsView: React.FC<GapAssignmentsViewProps> = ({ onNotify
           />
         </div>
       </div>
+      )}
 
       {/* SECTION 1: INDICATORS GAP MATRIX & ASSIGNMENTS */}
       {section === 'indicators' && (
@@ -472,7 +549,17 @@ export const GapAssignmentsView: React.FC<GapAssignmentsViewProps> = ({ onNotify
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  {ind.gapStatus !== 'approved' && (
+                    <button
+                      type="button"
+                      onClick={() => handleOpenInPlan(ind.id)}
+                      className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold rounded-xl bg-rose-500/10 text-rose-700 dark:text-rose-300 hover:bg-rose-500/20 cursor-pointer whitespace-nowrap"
+                    >
+                      <PlusCircle className="w-3.5 h-3.5" />
+                      خطة تحسين
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => openPickerForIndicator(ind)}
@@ -572,6 +659,168 @@ export const GapAssignmentsView: React.FC<GapAssignmentsViewProps> = ({ onNotify
           )}
         </div>
       )}
+
+      {/* SECTION 3: IMPROVEMENT PLAN GENERATOR */}
+      {section === 'plan' && (
+        <ImprovementPlanView
+          onNotify={onNotify}
+          preselectedIndicatorId={planPreselectIndicatorId}
+        />
+      )}
+
+      {/* SECTION 4: PERFORMANCE SIMULATOR */}
+      {section === 'simulator' && (
+        <PerformanceSimulatorView
+          onNotify={onNotify}
+          onAddIndicatorToPlan={handleOpenInPlan}
+        />
+      )}
+
+      {/* OFFICIAL A4 PRINT PORTAL: GAP MATRIX & TASK ASSIGNMENTS */}
+      {showPrintGapReport &&
+        createPortal(
+          <div
+            dir="rtl"
+            className="gap-report-print-portal fixed inset-0 z-50 bg-white text-[#0F172A] p-6 overflow-y-auto"
+          >
+            <div className="max-w-4xl mx-auto space-y-6">
+              {/* Official Letterhead (الكليشة الرسمية) */}
+              <div className="flex items-center justify-between gap-4 pb-4 border-b-2 border-[#1D4ED8]">
+                <div className="space-y-0.5 text-xs">
+                  <p className="font-bold">المملكة العربية السعودية</p>
+                  <p>وزارة التعليم · {state.profile.educationDepartment}</p>
+                  <p className="font-bold text-sm text-[#1D4ED8]">{state.profile.schoolName}</p>
+                  {state.profile.ministryCode && (
+                    <p className="font-mono text-[11px] text-[#475569]">
+                      الرقم الوزاري: {state.profile.ministryCode}
+                    </p>
+                  )}
+                </div>
+                {state.profile.logoDataUrl && (
+                  <img
+                    src={state.profile.logoDataUrl}
+                    alt="شعار المدرسة"
+                    className="w-16 h-16 object-contain shrink-0"
+                  />
+                )}
+                <div className="text-left text-xs text-[#475569] space-y-0.5">
+                  <p>التاريخ: {todayAr}</p>
+                  <p>العام الدراسي: {state.profile.academicYear}</p>
+                </div>
+              </div>
+
+              <div className="text-center space-y-1">
+                <h1 className="font-editorial text-2xl font-extrabold text-[#0F2A6B]">
+                  كشف مصفوفة الفجوات وتوزيع مهام المؤشرات والمبادرات
+                </h1>
+                <p className="text-xs text-[#475569]">
+                  حالة توثيق مؤشرات التقويم المدرسي وتكليفات منسوبي المدرسة
+                </p>
+              </div>
+
+              {/* Compact 4-Card Summary */}
+              <div className="grid grid-cols-4 gap-2.5 text-center">
+                <div className="p-2.5 rounded-xl border border-emerald-200 bg-emerald-50">
+                  <p className="text-[10px] font-semibold text-emerald-700">مؤشرات معتمدة</p>
+                  <p className="font-mono text-lg font-extrabold text-emerald-700">
+                    {gapStats.approved} ({gapStats.readinessPct}%)
+                  </p>
+                </div>
+                <div className="p-2.5 rounded-xl border border-amber-200 bg-amber-50">
+                  <p className="text-[10px] font-semibold text-amber-700">قيد المراجعة</p>
+                  <p className="font-mono text-lg font-extrabold text-amber-700">
+                    {gapStats.pending}
+                  </p>
+                </div>
+                <div className="p-2.5 rounded-xl border border-rose-200 bg-rose-50">
+                  <p className="text-[10px] font-semibold text-rose-700">فجوات بلا شواهد</p>
+                  <p className="font-mono text-lg font-extrabold text-rose-700">
+                    {gapStats.empty}
+                  </p>
+                </div>
+                <div className="p-2.5 rounded-xl border border-blue-200 bg-blue-50">
+                  <p className="text-[10px] font-semibold text-[#1E40AF]">مؤشرات مسندة</p>
+                  <p className="font-mono text-lg font-extrabold text-[#1D4ED8]">
+                    {gapStats.assignedCount} / {gapStats.total}
+                  </p>
+                </div>
+              </div>
+
+              {/* Indicators Gap & Assignments Table */}
+              <div className="border border-slate-300 rounded-xl overflow-hidden">
+                <table className="w-full text-right border-collapse text-[11px]">
+                  <thead>
+                    <tr className="bg-[#0F2A6B] text-white">
+                      <th className="py-2 px-2 text-center w-16 border-l border-white/15">الرمز</th>
+                      <th className="py-2 px-2.5 w-28 border-l border-white/15">المجال</th>
+                      <th className="py-2 px-3 border-l border-white/15">نص المؤشر</th>
+                      <th className="py-2 px-2 text-center w-24 border-l border-white/15">الحالة</th>
+                      <th className="py-2 px-2.5 w-40">المعلمون المسندون</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {enrichedIndicators.map((ind, idx) => {
+                      const assignedNames =
+                        ind.assignedIds.length === 0
+                          ? 'الكل (افتراضي)'
+                          : ind.assignedIds
+                              .map((id) => teacherMap.get(id)?.name)
+                              .filter(Boolean)
+                              .join('، ');
+                      return (
+                        <tr
+                          key={ind.id}
+                          className={`border-b border-slate-200 break-inside-avoid ${
+                            idx % 2 === 1 ? 'bg-slate-50/70' : 'bg-white'
+                          }`}
+                        >
+                          <td className="py-1.5 px-2 text-center font-mono font-bold text-[#1D4ED8] border-l border-slate-200">
+                            {ind.code}
+                          </td>
+                          <td className="py-1.5 px-2.5 text-slate-600 border-l border-slate-200">
+                            {ind.domainName}
+                          </td>
+                          <td className="py-1.5 px-3 font-medium border-l border-slate-200">
+                            {ind.officialText}
+                          </td>
+                          <td className="py-1.5 px-2 text-center font-bold border-l border-slate-200">
+                            {ind.gapStatus === 'approved' ? (
+                              <span className="text-emerald-700">معتمد ({ind.approvedCount})</span>
+                            ) : ind.gapStatus === 'pending' ? (
+                              <span className="text-amber-700">قيد المراجعة ({ind.totalCount})</span>
+                            ) : (
+                              <span className="text-rose-700">فجوة</span>
+                            )}
+                          </td>
+                          <td className="py-1.5 px-2.5 font-semibold text-[#0F172A]">
+                            {assignedNames}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Official Signatures */}
+              <div className="pt-8 flex items-start justify-between gap-8 break-inside-avoid">
+                <div className="text-center space-y-1.5 text-xs min-w-[180px]">
+                  <p className="font-bold text-[#475569]">منسق التميز والجودة</p>
+                  <p className="font-bold text-sm">
+                    {state.profile.excellenceCoordinator || '........................'}
+                  </p>
+                  <div className="w-40 h-px bg-slate-400 mx-auto pt-7" />
+                </div>
+                <div className="text-center space-y-1.5 text-xs min-w-[180px]">
+                  <p className="font-bold text-[#475569]">مدير المدرسة</p>
+                  <p className="font-bold text-sm">{state.profile.principalName}</p>
+                  <div className="w-40 h-px bg-slate-400 mx-auto pt-7" />
+                </div>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
 
       {/* MULTI-TEACHER ASSIGNMENT PICKER MODAL (rendered in document.body so it stays centered in viewport) */}
       {pickerTarget &&

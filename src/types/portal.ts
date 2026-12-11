@@ -174,10 +174,26 @@ export interface CloudSyncConfig {
   lastSyncedAt: string;
 }
 
+export type ImprovementPlanStatus = 'لم يبدأ' | 'قيد التنفيذ' | 'مكتمل';
+
+export interface ImprovementPlanItem {
+  id: string;
+  indicatorId: string;
+  domainId: string;
+  goal: string;
+  actionStep: string;
+  responsible: string;
+  targetDate: string;
+  status: ImprovementPlanStatus;
+  createdAt: string;
+}
+
 export interface ReadinessState {
   visitDate?: string;
   schoolStatus?: 'مستقلة' | 'مشترك أساس' | 'ملحقة 1' | 'ملحقة 2';
   checkedItems?: Record<string, boolean>;
+  selfEvalScores?: Record<string, 1 | 2 | 3 | 4>;
+  improvementPlan?: ImprovementPlanItem[];
 }
 
 export interface PortalState {
