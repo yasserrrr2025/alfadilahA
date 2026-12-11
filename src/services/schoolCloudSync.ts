@@ -149,7 +149,12 @@ export async function fetchSchoolFromCloud(schoolId: string): Promise<RemoteScho
     readiness: raw.readiness
       ? {
           ...raw.readiness,
-          improvementPlan: normalizeArray<ImprovementPlanItem>(raw.readiness.improvementPlan),
+          improvementPlan: normalizeArray<ImprovementPlanItem>(raw.readiness.improvementPlan).map(
+            (item) => ({
+              ...item,
+              responsibleTeacherIds: normalizeArray<string>(item.responsibleTeacherIds),
+            })
+          ),
         }
       : undefined,
     cloudPublic: raw.cloudPublic,
@@ -201,7 +206,12 @@ export function subscribeToSchoolCloud(
         readiness: raw.readiness
       ? {
           ...raw.readiness,
-          improvementPlan: normalizeArray<ImprovementPlanItem>(raw.readiness.improvementPlan),
+          improvementPlan: normalizeArray<ImprovementPlanItem>(raw.readiness.improvementPlan).map(
+            (item) => ({
+              ...item,
+              responsibleTeacherIds: normalizeArray<string>(item.responsibleTeacherIds),
+            })
+          ),
         }
       : undefined,
         cloudPublic: raw.cloudPublic,

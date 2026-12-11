@@ -183,6 +183,7 @@ export interface ImprovementPlanItem {
   goal: string;
   actionStep: string;
   responsible: string;
+  responsibleTeacherIds?: string[];
   targetDate: string;
   status: ImprovementPlanStatus;
   createdAt: string;

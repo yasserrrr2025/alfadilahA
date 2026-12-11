@@ -1,13 +1,17 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
+  Check,
   CheckCircle2,
   ClipboardList,
   Clock,
   FileCheck2,
   Plus,
   Printer,
+  Search,
   Trash2,
+  UserCheck,
+  X,
 } from 'lucide-react';
 import { getEvidenceReviewStatus, usePortal } from '../context/PortalContext';
 import { ImprovementPlanItem, ImprovementPlanStatus } from '../types/portal';
@@ -50,6 +54,10 @@ export const ImprovementPlanView: React.FC<ImprovementPlanViewProps> = ({
   const [goal, setGoal] = useState('');
   const [actionStep, setActionStep] = useState('');
   const [responsible, setResponsible] = useState('');
+  const [selectedTeacherIds, setSelectedTeacherIds] = useState<string[]>([]);
+  const [pickerMode, setPickerMode] = useState<'new' | string | null>(null);
+  const [pickerDraftIds, setPickerDraftIds] = useState<string[]>([]);
+  const [pickerSearch, setPickerSearch] = useState('');
   const [targetDate, setTargetDate] = useState(() => {
     const d = new Date();
     d.setDate(d.getDate() + 14);
@@ -57,6 +65,71 @@ export const ImprovementPlanView: React.FC<ImprovementPlanViewProps> = ({
   });
   const [status, setStatus] = useState<ImprovementPlanStatus>('قيد التنفيذ');
   const [showPrint, setShowPrint] = useState(false);
+
+  const teacherMap = useMemo(
+    () => new Map(state.teachers.map((t) => [t.id, t])),
+    [state.teachers]
+  );
+
+  const filteredPickerTeachers = useMemo(() => {
+    const q = pickerSearch.trim().toLowerCase();
+    if (!q) return state.teachers;
+    return state.teachers.filter(
+      (t) => t.name.toLowerCase().includes(q) || t.specialty.toLowerCase().includes(q)
+    );
+  }, [state.teachers, pickerSearch]);
+
+  const openTeacherPickerForNew = () => {
+    setPickerMode('new');
+    setPickerDraftIds(selectedTeacherIds);
+    setPickerSearch('');
+  };
+
+  const openTeacherPickerForItem = (item: ImprovementPlanItem) => {
+    setPickerMode(item.id);
+    setPickerDraftIds((item.responsibleTeacherIds || []).filter((id) => teacherMap.has(id)));
+    setPickerSearch('');
+  };
+
+  const togglePickerTeacher = (tid: string) => {
+    setPickerDraftIds((prev) =>
+      prev.includes(tid) ? prev.filter((id) => id !== tid) : [...prev, tid]
+    );
+  };
+
+  const savePickerSelection = () => {
+    if (!pickerMode) return;
+    const uniqueIds = Array.from(new Set(pickerDraftIds));
+    if (pickerMode === 'new') {
+      setSelectedTeacherIds(uniqueIds);
+    } else {
+      const names = uniqueIds
+        .map((id) => teacherMap.get(id)?.name)
+        .filter(Boolean)
+        .join('، ');
+      updateReadiness({
+        improvementPlan: planItems.map((item) =>
+          item.id === pickerMode
+            ? {
+                ...item,
+                responsibleTeacherIds: uniqueIds,
+                responsible:
+                  names ||
+                  item.responsible ||
+                  state.profile.excellenceCoordinator ||
+                  state.profile.principalName,
+              }
+            : item
+        ),
+      });
+      onNotify(
+        uniqueIds.length > 0
+          ? `تم تحديث المعلمين المسؤولين عن التنفيذ (${uniqueIds.length} معلم).`
+          : 'تم تحديث المسؤول عن التنفيذ.'
+      );
+    }
+    setPickerMode(null);
+  };
 
   useEffect(() => {
     if (preselectedIndicatorId) {
@@ -84,13 +157,25 @@ export const ImprovementPlanView: React.FC<ImprovementPlanViewProps> = ({
       return;
     }
     const ind = indicatorMap.get(indicatorId);
+    const chosenNames = selectedTeacherIds
+      .map((id) => teacherMap.get(id)?.name)
+      .filter(Boolean) as string[];
+    const extraNote = responsible.trim();
+    const combinedResponsible =
+      [...chosenNames, ...(extraNote && !chosenNames.includes(extraNote) ? [extraNote] : [])].join(
+        '، '
+      ) ||
+      state.profile.excellenceCoordinator ||
+      state.profile.principalName;
+
     const newItem: ImprovementPlanItem = {
       id: `plan-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       indicatorId,
       domainId: ind?.domainId || state.domains[0]?.id || 'dom-1',
       goal: goal.trim(),
       actionStep: actionStep.trim(),
-      responsible: responsible.trim() || state.profile.excellenceCoordinator || state.profile.principalName,
+      responsible: combinedResponsible,
+      responsibleTeacherIds: selectedTeacherIds,
       targetDate: targetDate || new Date().toISOString().slice(0, 10),
       status,
       createdAt: new Date().toISOString(),
@@ -100,7 +185,13 @@ export const ImprovementPlanView: React.FC<ImprovementPlanViewProps> = ({
     });
     setGoal('');
     setActionStep('');
-    onNotify('تمت إضافة البند إلى خطة التحسين المدرسية بنجاح.');
+    setResponsible('');
+    setSelectedTeacherIds([]);
+    onNotify(
+      selectedTeacherIds.length > 0
+        ? `تمت إضافة البند وإسناده إلى ${selectedTeacherIds.length} معلم — سيظهر لهم تنبيه وعدّاد تنازلي في بوابة المعلم.`
+        : 'تمت إضافة البند إلى خطة التحسين المدرسية بنجاح.'
+    );
   };
 
   const handleCycleStatus = (itemId: string, nextStatus: ImprovementPlanStatus) => {
@@ -286,27 +377,54 @@ export const ImprovementPlanView: React.FC<ImprovementPlanViewProps> = ({
             />
           </div>
 
-          <div className="md:col-span-4 space-y-1.5">
+          <div className="md:col-span-5 space-y-1.5">
             <label className="block text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
-              المسؤول عن التنفيذ
+              المسؤولون عن التنفيذ (معلم واحد أو أكثر)
             </label>
-            <input
-              type="text"
-              list="improvement-responsible-list"
-              value={responsible}
-              onChange={(e) => setResponsible(e.target.value)}
-              placeholder="اختر معلماً أو اكتب الاسم..."
-              className="w-full px-3.5 py-2.5 text-xs glass-input rounded-xl"
-            />
-            <datalist id="improvement-responsible-list">
-              <option value={state.profile.principalName} />
-              {state.profile.excellenceCoordinator && (
-                <option value={state.profile.excellenceCoordinator} />
-              )}
-              {state.teachers.map((t) => (
-                <option key={t.id} value={t.name} />
-              ))}
-            </datalist>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={openTeacherPickerForNew}
+                className="btn-glass-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#1D4ED8] dark:text-[#38BDF8] rounded-xl cursor-pointer whitespace-nowrap"
+              >
+                <UserCheck className="w-3.5 h-3.5" />
+                {selectedTeacherIds.length === 0
+                  ? 'اختيار معلم أو أكثر'
+                  : `تم اختيار ${selectedTeacherIds.length} معلم`}
+              </button>
+              <input
+                type="text"
+                value={responsible}
+                onChange={(e) => setResponsible(e.target.value)}
+                placeholder="أو اسم جهة إضافية (اختياري)..."
+                className="flex-1 min-w-[140px] px-3 py-2 text-xs glass-input rounded-xl"
+              />
+            </div>
+            {selectedTeacherIds.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {selectedTeacherIds.map((tid) => {
+                  const t = teacherMap.get(tid);
+                  if (!t) return null;
+                  return (
+                    <span
+                      key={tid}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#1D4ED8]/10 dark:bg-[#38BDF8]/15 text-[#1D4ED8] dark:text-[#38BDF8] text-[11px] font-bold"
+                    >
+                      {t.name}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSelectedTeacherIds((prev) => prev.filter((id) => id !== tid))
+                        }
+                        className="hover:text-rose-600 cursor-pointer"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </span>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           <div className="md:col-span-3 space-y-1.5">
@@ -321,7 +439,7 @@ export const ImprovementPlanView: React.FC<ImprovementPlanViewProps> = ({
             />
           </div>
 
-          <div className="md:col-span-3 space-y-1.5">
+          <div className="md:col-span-2 space-y-1.5">
             <label className="block text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
               حالة الإنجاز
             </label>
@@ -402,9 +520,20 @@ export const ImprovementPlanView: React.FC<ImprovementPlanViewProps> = ({
                     </p>
                     <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#475569] dark:text-[#94A3B8] pt-0.5">
                       <span>
-                        المسؤول: <strong className="text-[#0F172A] dark:text-[#F1F5F9]">{item.responsible}</strong>
+                        المسؤولون:{' '}
+                        <strong className="text-[#0F172A] dark:text-[#F1F5F9]">
+                          {item.responsible}
+                        </strong>
                       </span>
                       <span className="font-mono">تاريخ التنفيذ: {item.targetDate}</span>
+                      <button
+                        type="button"
+                        onClick={() => openTeacherPickerForItem(item)}
+                        className="inline-flex items-center gap-1 text-[#1D4ED8] dark:text-[#38BDF8] font-semibold hover:underline cursor-pointer"
+                      >
+                        <UserCheck className="w-3 h-3" />
+                        تعديل المعلمين
+                      </button>
                     </div>
                   </div>
 
@@ -444,6 +573,127 @@ export const ImprovementPlanView: React.FC<ImprovementPlanViewProps> = ({
           </div>
         )}
       </div>
+
+      {/* Multi-Teacher Picker Modal (rendered in document.body so it stays centered in viewport) */}
+      {pickerMode &&
+        createPortal(
+          <div
+            dir="rtl"
+            className="fixed inset-0 z-[100] bg-slate-950/55 backdrop-blur-sm flex items-center justify-center p-4"
+            onClick={() => setPickerMode(null)}
+          >
+            <div
+              className="w-full max-w-lg max-h-[90vh] flex flex-col glass-panel rounded-3xl p-6 space-y-4 shadow-2xl border border-white/20"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-start justify-between gap-3 pb-3 border-b border-black/8 dark:border-white/10 shrink-0">
+                <div className="space-y-1">
+                  <p className="text-[11px] font-bold text-[#0D9488] dark:text-[#2DD4BF]">
+                    خطة التحسين والتطوير المدرسية
+                  </p>
+                  <h3 className="text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9]">
+                    اختر المعلمين المسؤولين عن تنفيذ الإجراء (معلم واحد أو أكثر)
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPickerMode(null)}
+                  className="p-1.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between text-xs text-[#475569] dark:text-[#94A3B8] shrink-0">
+                <span>
+                  {pickerDraftIds.length === 0
+                    ? 'لم يتم تحديد معلمين بعد'
+                    : `تم تحديد ${pickerDraftIds.length} معلم`}
+                </span>
+                {pickerDraftIds.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setPickerDraftIds([])}
+                    className="text-[#1D4ED8] dark:text-[#38BDF8] font-semibold hover:underline cursor-pointer"
+                  >
+                    مسح التحديد
+                  </button>
+                )}
+              </div>
+
+              <div className="relative shrink-0">
+                <Search className="w-3.5 h-3.5 text-[#475569] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={pickerSearch}
+                  onChange={(e) => setPickerSearch(e.target.value)}
+                  placeholder="ابحث باسم المعلم أو التخصص..."
+                  className="w-full pr-9 pl-3 py-2 text-xs glass-input rounded-xl"
+                />
+              </div>
+
+              {state.teachers.length === 0 ? (
+                <div className="p-6 text-center text-xs text-[#475569] dark:text-[#94A3B8]">
+                  لا يوجد معلمون مسجلون حالياً.
+                </div>
+              ) : (
+                <div className="flex-1 min-h-0 max-h-72 overflow-y-auto space-y-1.5 pl-1">
+                  {filteredPickerTeachers.map((teacher) => {
+                    const checked = pickerDraftIds.includes(teacher.id);
+                    return (
+                      <button
+                        key={teacher.id}
+                        type="button"
+                        onClick={() => togglePickerTeacher(teacher.id)}
+                        className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-right transition-all cursor-pointer border ${
+                          checked
+                            ? 'bg-[#1D4ED8]/10 dark:bg-[#38BDF8]/15 border-[#1D4ED8]/40 dark:border-[#38BDF8]/40'
+                            : 'glass-subtle border-transparent hover:border-black/10 dark:hover:border-white/10'
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-[#0F172A] dark:text-[#F1F5F9] truncate">
+                            {teacher.name}
+                          </p>
+                          <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
+                            {teacher.specialty}
+                          </p>
+                        </div>
+                        <span
+                          className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 border ${
+                            checked
+                              ? 'bg-[#1D4ED8] border-[#1D4ED8] text-white'
+                              : 'border-slate-300 dark:border-slate-600'
+                          }`}
+                        >
+                          {checked && <Check className="w-3.5 h-3.5" />}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              <div className="pt-3 border-t border-black/8 dark:border-white/10 flex items-center justify-end gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setPickerMode(null)}
+                  className="btn-glass-secondary px-4 py-2 text-xs font-semibold rounded-xl cursor-pointer"
+                >
+                  إلغاء
+                </button>
+                <button
+                  type="button"
+                  onClick={savePickerSelection}
+                  className="btn-glass-primary px-5 py-2 text-xs font-semibold rounded-xl cursor-pointer"
+                >
+                  اعتماد الاختيار
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
 
       {/* Official A4 Print Portal for Improvement Plan */}
       {showPrint &&
@@ -586,12 +836,10 @@ export const ImprovementPlanView: React.FC<ImprovementPlanViewProps> = ({
                   <p className="font-bold text-sm">
                     {state.profile.excellenceCoordinator || '........................'}
                   </p>
-                  <div className="w-40 h-px bg-slate-400 mx-auto pt-7" />
                 </div>
                 <div className="text-center space-y-1.5 text-xs min-w-[180px]">
                   <p className="font-bold text-[#475569]">مدير المدرسة</p>
                   <p className="font-bold text-sm">{state.profile.principalName}</p>
-                  <div className="w-40 h-px bg-slate-400 mx-auto pt-7" />
                 </div>
               </div>
             </div>

@@ -594,12 +594,10 @@ export const PerformanceSimulatorView: React.FC<PerformanceSimulatorViewProps> =
                   <p className="font-bold text-sm">
                     {state.profile.excellenceCoordinator || '........................'}
                   </p>
-                  <div className="w-40 h-px bg-slate-400 mx-auto pt-7" />
                 </div>
                 <div className="text-center space-y-1.5 text-xs min-w-[180px]">
                   <p className="font-bold text-[#475569]">مدير المدرسة</p>
                   <p className="font-bold text-sm">{state.profile.principalName}</p>
-                  <div className="w-40 h-px bg-slate-400 mx-auto pt-7" />
                 </div>
               </div>
             </div>

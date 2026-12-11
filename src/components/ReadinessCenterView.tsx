@@ -943,7 +943,6 @@ export const ReadinessCenterView: React.FC<ReadinessCenterViewProps> = ({ onNoti
               <div className="text-center space-y-2 text-xs">
                 <p className="font-bold text-[#475569]">مدير المدرسة</p>
                 <p className="font-bold text-sm text-[#0F172A]">{state.profile.principalName}</p>
-                <div className="w-36 h-px bg-slate-300 mx-auto pt-5" />
               </div>
             </div>
           </div>
@@ -1055,7 +1054,6 @@ export const ReadinessCenterView: React.FC<ReadinessCenterViewProps> = ({ onNoti
                 <div className="text-center space-y-2 text-sm">
                   <p className="font-bold text-[#475569]">مدير المدرسة</p>
                   <p className="font-bold text-base">{state.profile.principalName}</p>
-                  <div className="w-40 h-px bg-slate-400 mx-auto pt-8" />
                 </div>
               </div>
             </div>

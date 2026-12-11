@@ -352,12 +352,10 @@ export const SchoolAccreditationDossierModal: React.FC<SchoolAccreditationDossie
             <div className="space-y-2">
               <p className="font-bold text-[#475569]">منسق التميز والجودة</p>
               <p className="font-bold text-[#0F172A]">{state.profile.excellenceCoordinator}</p>
-              <div className="w-36 h-px bg-slate-300 mx-auto pt-6" />
             </div>
             <div className="space-y-2">
               <p className="font-bold text-[#475569]">اعتماد مدير المدرسة</p>
               <p className="font-bold text-[#0F172A]">{state.profile.principalName}</p>
-              <div className="w-36 h-px bg-slate-300 mx-auto pt-6" />
             </div>
           </div>
         </div>
