@@ -10,6 +10,7 @@ import {
 } from 'recharts';
 import {
   AlertCircle,
+  Archive,
   Award,
   BarChart3,
   Check,
@@ -40,6 +41,7 @@ import {
   Search,
   Settings,
   Sparkles,
+  Target,
   Trash2,
   Upload,
   UploadCloud,
@@ -87,6 +89,7 @@ import { SchoolQrShareModal } from './SchoolQrShareModal';
 import { SchoolAccreditationDossierModal } from './SchoolAccreditationDossierModal';
 import { ReadinessCenterView } from './ReadinessCenterView';
 import { TeacherReportPrintPortal } from './TeacherReportPrintPortal';
+import { GapAssignmentsView } from './GapAssignmentsView';
 
 interface AdminDashboardViewProps {
   onNavigate: (route: PortalRoute) => void;
@@ -97,6 +100,7 @@ type AdminTab =
   | 'teacher-report'
   | 'cloud'
   | 'evidences'
+  | 'gaps'
   | 'framework'
   | 'readiness'
   | 'initiatives'
@@ -150,6 +154,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
     updateCloudConfig,
     exportJsonBackup,
     importJsonBackup,
+    startNewAcademicYear,
     exportEvidenceCsv,
     resetToDefaults,
   } = usePortal();
@@ -176,6 +181,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
   const [frameworkDomainFilter, setFrameworkDomainFilter] = useState<string>('all');
   const [frameworkSearch, setFrameworkSearch] = useState('');
   const [showPrintTeacherReport, setShowPrintTeacherReport] = useState(false);
+  const [newAcademicYearDraft, setNewAcademicYearDraft] = useState('1448هـ - 2027م');
+  const [archiveDownloadFirst, setArchiveDownloadFirst] = useState(true);
+  const [archiveResetAssignments, setArchiveResetAssignments] = useState(false);
+
+  const emptyIndicatorsGapCount = useMemo(
+    () => indicatorsWithMeta.filter((ind) => ind.evidences.length === 0).length,
+    [indicatorsWithMeta]
+  );
 
   const handlePrintTeacherReport = () => {
     setShowPrintTeacherReport(true);
@@ -692,8 +705,37 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-      const result = importJsonBackup(String(reader.result || ''));
-      showNotice(result.message, result.ok ? 'ok' : 'err');
+      const rawText = String(reader.result || '');
+      try {
+        const parsed = JSON.parse(rawText) as {
+          profile?: { schoolName?: string; academicYear?: string };
+          teachers?: unknown[];
+          evidences?: unknown[];
+          indicators?: unknown[];
+        };
+        if (!parsed?.profile || !Array.isArray(parsed.indicators)) {
+          showNotice('تنسيق ملف النسخة الاحتياطية غير مطابق لبنية البوابة.', 'err');
+          return;
+        }
+        const bSchool = parsed.profile.schoolName || 'مدرسة غير محددة';
+        const bYear = parsed.profile.academicYear || '—';
+        const bTeachers = Array.isArray(parsed.teachers) ? parsed.teachers.length : 0;
+        const bEvidences = Array.isArray(parsed.evidences) ? parsed.evidences.length : 0;
+        setConfirmState({
+          open: true,
+          title: 'تأكيد استعادة النسخة الاحتياطية؟',
+          description: `سيتم استبدال بيانات المدرسة الحالية ببيانات النسخة: «${bSchool}» (${bYear}) — تحتوي على ${bTeachers} معلم، ${bEvidences} شاهد، و ${parsed.indicators.length} مؤشر.`,
+          confirmLabel: 'تأكيد الاستعادة الآن',
+          destructive: true,
+          action: () => {
+            const result = importJsonBackup(rawText);
+            setConfirmState((prev) => ({ ...prev, open: false }));
+            showNotice(result.message, result.ok ? 'ok' : 'err');
+          },
+        });
+      } catch {
+        showNotice('تعذر قراءة الملف؛ يرجى التأكد من أنه ملف JSON صالح.', 'err');
+      }
     };
     reader.readAsText(file);
     e.target.value = '';
@@ -1128,6 +1170,13 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                   : String(state.evidences.length),
               badgeAlert: summary.pendingReviewEvidencesCount > 0,
               icon: FileCheck2,
+            },
+            {
+              id: 'gaps',
+              label: 'الفجوات وإسناد المهام',
+              badge: emptyIndicatorsGapCount > 0 ? `${emptyIndicatorsGapCount} فجوة` : 'مكتمل',
+              badgeAlert: emptyIndicatorsGapCount > 0,
+              icon: Target,
             },
             {
               id: 'framework',
@@ -2924,6 +2973,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
       )}
 
       {/* TAB 4.8: EXTERNAL EVALUATION READINESS CENTER (4 ORGANIZED MODULES) */}
+      {tab === 'gaps' && <GapAssignmentsView onNotify={showNotice} />}
+
       {tab === 'readiness' && <ReadinessCenterView onNotice={showNotice} />}
 
       {/* TAB 5: INITIATIVES & TEACHER PROPOSALS */}
@@ -3301,70 +3352,163 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
             </button>
           </form>
 
-          <div className="lg:col-span-5 glass-panel rounded-2xl p-6 space-y-4">
-            <h2 className="text-base font-semibold text-[#0F172A] dark:text-[#F1F5F9] pb-3 border-b border-[#DCE6F4] dark:border-[#1E293B]">
-              النسخ الاحتياطي وتصدير البيانات
-            </h2>
+          <div className="lg:col-span-5 space-y-5">
+            {/* Backup & Restore Card */}
+            <div className="glass-panel rounded-2xl p-6 space-y-4">
+              <div className="pb-3 border-b border-[#DCE6F4] dark:border-[#1E293B]">
+                <h2 className="text-base font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                  النسخ الاحتياطي الفوري والاستعادة
+                </h2>
+                <p className="text-[11px] text-[#475569] dark:text-[#94A3B8] mt-1">
+                  احفظ نسخة كاملة لبيانات المدرسة ({state.teachers.length} معلم · {state.evidences.length} شاهد · {state.indicators.length} مؤشر) في ملف واحد واستعدها في أي وقت.
+                </p>
+              </div>
 
-            <button
-              type="button"
-              onClick={exportEvidenceCsv}
-              className="w-full flex items-center justify-between px-4 py-3 text-xs font-medium glass-input rounded-xl hover:border-[#1D4ED8] cursor-pointer"
-            >
-              <span>تصدير مصفوفة الشواهد والمؤشرات (CSV)</span>
-              <Download className="w-4 h-4 text-[#1D4ED8] dark:text-[#38BDF8]" />
-            </button>
+              <button
+                type="button"
+                onClick={() => {
+                  exportJsonBackup();
+                  showNotice('تم تنزيل النسخة الاحتياطية الكاملة للمدرسة (JSON) بنجاح.');
+                }}
+                className="w-full flex items-center justify-between px-4 py-3 text-xs font-semibold btn-glass-primary rounded-xl cursor-pointer"
+              >
+                <span>تنزيل نسخة احتياطية كاملة (JSON)</span>
+                <Download className="w-4 h-4" />
+              </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                exportJsonBackup();
-                showNotice('تم تنزيل ملف النسخة الاحتياطية (JSON) بنجاح.');
-              }}
-              className="w-full flex items-center justify-between px-4 py-3 text-xs font-medium glass-input rounded-xl hover:border-[#1D4ED8] cursor-pointer"
-            >
-              <span>تنزيل نسخة احتياطية كاملة (JSON)</span>
-              <Download className="w-4 h-4 text-[#1D4ED8] dark:text-[#38BDF8]" />
-            </button>
+              <input
+                ref={jsonInputRef}
+                type="file"
+                accept="application/json"
+                onChange={handleImportJsonFile}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => jsonInputRef.current?.click()}
+                className="w-full flex items-center justify-between px-4 py-3 text-xs font-medium glass-input rounded-xl hover:border-[#1D4ED8] cursor-pointer"
+              >
+                <span>استعادة نسخة احتياطية من ملف JSON</span>
+                <Upload className="w-4 h-4 text-[#1D4ED8] dark:text-[#38BDF8]" />
+              </button>
 
-            <input
-              ref={jsonInputRef}
-              type="file"
-              accept="application/json"
-              onChange={handleImportJsonFile}
-              className="hidden"
-            />
-            <button
-              type="button"
-              onClick={() => jsonInputRef.current?.click()}
-              className="w-full flex items-center justify-between px-4 py-3 text-xs font-medium glass-input rounded-xl hover:border-[#1D4ED8] cursor-pointer"
-            >
-              <span>استعادة نسخة احتياطية من ملف JSON</span>
-              <Upload className="w-4 h-4 text-[#1D4ED8] dark:text-[#38BDF8]" />
-            </button>
+              <button
+                type="button"
+                onClick={exportEvidenceCsv}
+                className="w-full flex items-center justify-between px-4 py-3 text-xs font-medium glass-input rounded-xl hover:border-[#1D4ED8] cursor-pointer"
+              >
+                <span>تصدير مصفوفة الشواهد والمؤشرات (CSV)</span>
+                <Download className="w-4 h-4 text-[#0D9488] dark:text-[#2DD4BF]" />
+              </button>
+            </div>
 
-            <button
-              type="button"
-              onClick={() =>
-                setConfirmState({
-                  open: true,
-                  title: 'تصفير واستعادة البيانات الافتراضية؟',
-                  description:
-                    'سيؤدي هذا الإجراء إلى مسح كافة المعلمين والشواهد المضافة محلياً والعودة للحالة النظيفة الابتدائية.',
-                  confirmLabel: 'تأكيد الاستعادة',
-                  destructive: true,
-                  action: () => {
-                    resetToDefaults();
-                    setConfirmState((prev) => ({ ...prev, open: false }));
-                    showNotice('تمت استعادة الإعدادات الافتراضية لثانوية الفضيلة الأولى.');
-                  },
-                })
-              }
-              className="w-full flex items-center justify-between px-4 py-3 text-xs font-medium bg-white dark:bg-[#0F172A] border border-red-300 dark:border-red-900/60 text-red-700 dark:text-red-400 rounded-md hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
-            >
-              <span>تصفير واستعادة البيانات الافتراضية</span>
-              <RotateCcw className="w-4 h-4" />
-            </button>
+            {/* Archive & Start New Academic Year Card */}
+            <div className="glass-panel rounded-2xl p-6 space-y-4 border border-[#0D9488]/25">
+              <div className="flex items-start gap-3 pb-3 border-b border-[#DCE6F4] dark:border-[#1E293B]">
+                <span className="w-9 h-9 rounded-xl bg-[#0D9488]/12 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+                  <Archive className="w-4 h-4" />
+                </span>
+                <div>
+                  <h2 className="text-base font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                    أرشفة العام الدراسي وبدء عام جديد
+                  </h2>
+                  <p className="text-[11px] text-[#475569] dark:text-[#94A3B8] mt-0.5 leading-relaxed">
+                    العام الحالي: <strong className="text-[#0F172A] dark:text-[#F1F5F9]">{state.profile.academicYear}</strong>. يحفظ المعلمين والمؤشرات والمبادرات والإعدادات كما هي ويصفّر شواهد العام السابق فقط.
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
+                  مسمى العام الدراسي الجديد
+                </label>
+                <input
+                  type="text"
+                  value={newAcademicYearDraft}
+                  onChange={(e) => setNewAcademicYearDraft(e.target.value)}
+                  placeholder="مثال: 1448هـ - 2027م"
+                  className="w-full px-3.5 py-2 text-xs font-semibold glass-input rounded-xl"
+                />
+              </div>
+
+              <div className="space-y-2 text-xs text-[#475569] dark:text-[#94A3B8]">
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={archiveDownloadFirst}
+                    onChange={(e) => setArchiveDownloadFirst(e.target.checked)}
+                    className="rounded border-slate-300 text-[#1D4ED8]"
+                  />
+                  <span>تنزيل نسخة أرشيف (JSON) للعام الحالي تلقائياً قبل التصفير</span>
+                </label>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={archiveResetAssignments}
+                    onChange={(e) => setArchiveResetAssignments(e.target.checked)}
+                    className="rounded border-slate-300 text-[#1D4ED8]"
+                  />
+                  <span>إعادة تعيين إسناد المؤشرات والمبادرات إلى «الكل»</span>
+                </label>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  if (!newAcademicYearDraft.trim()) {
+                    showNotice('يرجى كتابة مسمى العام الدراسي الجديد أولاً.', 'err');
+                    return;
+                  }
+                  setConfirmState({
+                    open: true,
+                    title: `بدء العام الدراسي الجديد (${newAcademicYearDraft.trim()})؟`,
+                    description: `سيتم الاحتفاظ بكافة المعلمين (${state.teachers.length})، المؤشرات (${state.indicators.length})، المبادرات (${state.initiatives.length})، وإعدادات المدرسة وشعارها، مع تصفير شواهد العام السابق (${state.evidences.length} شاهد) فقط${archiveDownloadFirst ? ' — وسيتم تنزيل ملف أرشيف JSON للعام الحالي تلقائياً قبل البدء.' : '.'}`,
+                    confirmLabel: 'تأكيد الأرشفة وبدء العام الجديد',
+                    destructive: true,
+                    action: () => {
+                      startNewAcademicYear(newAcademicYearDraft.trim(), {
+                        downloadArchiveFirst: archiveDownloadFirst,
+                        resetAssignments: archiveResetAssignments,
+                      });
+                      setConfirmState((prev) => ({ ...prev, open: false }));
+                      showNotice(
+                        `تم بدء العام الدراسي الجديد (${newAcademicYearDraft.trim()}) بنجاح مع الاحتفاظ بالمعلمين والمؤشرات والإعدادات.`
+                      );
+                    },
+                  });
+                }}
+                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold btn-glass-gold rounded-xl cursor-pointer"
+              >
+                <Archive className="w-4 h-4" />
+                أرشفة العام الحالي وبدء العام الجديد
+              </button>
+            </div>
+
+            {/* Danger Zone: Reset to Defaults */}
+            <div className="glass-panel rounded-2xl p-5">
+              <button
+                type="button"
+                onClick={() =>
+                  setConfirmState({
+                    open: true,
+                    title: 'تصفير واستعادة البيانات الافتراضية؟',
+                    description:
+                      'سيؤدي هذا الإجراء إلى مسح كافة المعلمين والشواهد المضافة محلياً والعودة للحالة النظيفة الابتدائية.',
+                    confirmLabel: 'تأكيد الاستعادة',
+                    destructive: true,
+                    action: () => {
+                      resetToDefaults();
+                      setConfirmState((prev) => ({ ...prev, open: false }));
+                      showNotice('تمت استعادة الإعدادات الافتراضية للمنصة.');
+                    },
+                  })
+                }
+                className="w-full flex items-center justify-between px-4 py-3 text-xs font-medium bg-white dark:bg-[#0F172A] border border-red-300 dark:border-red-900/60 text-red-700 dark:text-red-400 rounded-xl hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
+              >
+                <span>تصفير واستعادة البيانات الافتراضية</span>
+                <RotateCcw className="w-4 h-4" />
+              </button>
+            </div>
           </div>
         </div>
       )}

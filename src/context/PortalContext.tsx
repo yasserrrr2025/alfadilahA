@@ -218,6 +218,8 @@ interface PortalContextValue {
     criteriaDescription?: string;
   }) => { ok: boolean; error?: string };
   deleteIndicator: (indicatorId: string) => void;
+  updateIndicatorAssignments: (indicatorId: string, teacherIds: string[]) => void;
+  updateInitiativeAssignments: (initiativeId: string, teacherIds: string[]) => void;
   upgradeToOfficialEtec2026: () => void;
   addInitiative: (initiative: Omit<Initiative, 'id'>) => void;
   updateInitiative: (initiative: Initiative) => void;
@@ -231,8 +233,12 @@ interface PortalContextValue {
   updateSchoolProfile: (patch: Partial<SchoolProfile>) => void;
   updateReadiness: (patch: Partial<ReadinessState>) => void;
   updateCloudConfig: (patch: Partial<CloudSyncConfig>) => void;
-  exportJsonBackup: () => void;
+  exportJsonBackup: (customFilePrefix?: string) => void;
   importJsonBackup: (rawJson: string) => { ok: boolean; message: string };
+  startNewAcademicYear: (
+    newAcademicYear: string,
+    options?: { resetAssignments?: boolean; downloadArchiveFirst?: boolean }
+  ) => void;
   exportEvidenceCsv: () => void;
   resetToDefaults: () => void;
 }
@@ -1301,6 +1307,26 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }));
   };
 
+  const updateIndicatorAssignments = (indicatorId: string, teacherIds: string[]) => {
+    const uniqueIds = Array.from(new Set(teacherIds.filter(Boolean)));
+    setState((prev) => ({
+      ...prev,
+      indicators: prev.indicators.map((ind) =>
+        ind.id === indicatorId ? { ...ind, assignedTeacherIds: uniqueIds } : ind
+      ),
+    }));
+  };
+
+  const updateInitiativeAssignments = (initiativeId: string, teacherIds: string[]) => {
+    const uniqueIds = Array.from(new Set(teacherIds.filter(Boolean)));
+    setState((prev) => ({
+      ...prev,
+      initiatives: prev.initiatives.map((init) =>
+        init.id === initiativeId ? { ...init, assignedTeacherIds: uniqueIds } : init
+      ),
+    }));
+  };
+
   const upgradeToOfficialEtec2026 = () => {
     setState((prev) => ({
       ...prev,
@@ -1442,35 +1468,109 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     });
   };
 
-  const exportJsonBackup = () => {
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const exportJsonBackup = (customFilePrefix?: string) => {
+    const payload = {
+      backupVersion: 2,
+      exportedAt: new Date().toISOString(),
+      schoolId,
+      ...state,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
+    const safeSchool = (state.profile.schoolName || schoolId || 'school')
+      .trim()
+      .replace(/[\\/:*?"<>|]+/g, '-')
+      .replace(/\s+/g, '-');
+    const safeYear = (state.profile.academicYear || '1447')
+      .trim()
+      .replace(/[\\/:*?"<>|]+/g, '-')
+      .replace(/\s+/g, '-');
+    const dateStamp = new Date().toISOString().slice(0, 10);
     a.href = url;
-    a.download = `ثانوية-الفضيلة-الأولى-نسخة-احتياطية-1447.json`;
+    a.download = customFilePrefix
+      ? `${customFilePrefix}-${safeSchool}-${safeYear}-${dateStamp}.json`
+      : `نسخة-احتياطية-${safeSchool}-${safeYear}-${dateStamp}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
 
   const importJsonBackup = (rawJson: string): { ok: boolean; message: string } => {
     try {
-      const parsed = JSON.parse(rawJson) as PortalState;
+      const parsed = JSON.parse(rawJson) as Partial<PortalState>;
       if (!parsed?.profile || !Array.isArray(parsed.indicators)) {
         return { ok: false, message: 'تنسيق ملف النسخة الاحتياطية غير مطابق لبنية البوابة.' };
       }
       setState({
         ...INITIAL_PORTAL_STATE,
         ...parsed,
+        profile: { ...INITIAL_PORTAL_STATE.profile, ...parsed.profile },
+        domains: Array.isArray(parsed.domains) && parsed.domains.length > 0 ? parsed.domains : INITIAL_PORTAL_STATE.domains,
+        standards: Array.isArray(parsed.standards) && parsed.standards.length > 0 ? parsed.standards : INITIAL_PORTAL_STATE.standards,
+        indicators: parsed.indicators.map((ind) => ({
+          ...ind,
+          assignedTeacherIds: Array.isArray(ind.assignedTeacherIds) ? ind.assignedTeacherIds : [],
+        })),
+        initiatives: Array.isArray(parsed.initiatives)
+          ? parsed.initiatives.map((init) => ({
+              ...init,
+              objectives: Array.isArray(init.objectives) ? init.objectives : [],
+              assignedTeacherIds: Array.isArray(init.assignedTeacherIds) ? init.assignedTeacherIds : [],
+            }))
+          : INITIAL_PORTAL_STATE.initiatives,
         teachers: Array.isArray(parsed.teachers) ? parsed.teachers : [],
-        evidences: Array.isArray(parsed.evidences) ? parsed.evidences : [],
+        evidences: Array.isArray(parsed.evidences)
+          ? parsed.evidences.map((ev) => ({
+              ...ev,
+              highlights: Array.isArray(ev.highlights) ? ev.highlights : [],
+            }))
+          : [],
         initiativeProposals: Array.isArray(parsed.initiativeProposals)
           ? parsed.initiativeProposals
           : [],
       });
-      return { ok: true, message: 'تم استيراد النسخة الاحتياطية وتحديث بيانات البوابة بنجاح.' };
+      return { ok: true, message: 'تمت استعادة النسخة الاحتياطية وتحديث بيانات المدرسة بنجاح.' };
     } catch {
       return { ok: false, message: 'تعذر قراءة الملف؛ يرجى التأكد من أنه ملف JSON صالح.' };
     }
+  };
+
+  const startNewAcademicYear = (
+    newAcademicYear: string,
+    options?: { resetAssignments?: boolean; downloadArchiveFirst?: boolean }
+  ) => {
+    const cleanYear = newAcademicYear.trim();
+    if (!cleanYear) return;
+    if (options?.downloadArchiveFirst !== false) {
+      exportJsonBackup('أرشيف-العام-الدراسي');
+    }
+    setState((prev) => ({
+      ...prev,
+      profile: {
+        ...prev.profile,
+        academicYear: cleanYear,
+      },
+      evidences: [],
+      initiativeProposals: [],
+      readiness: {
+        ...(prev.readiness || {}),
+        visitDate: '',
+        checkedItems: {},
+      },
+      indicators: options?.resetAssignments
+        ? prev.indicators.map((ind) => ({ ...ind, assignedTeacherIds: [] }))
+        : prev.indicators,
+      initiatives: options?.resetAssignments
+        ? prev.initiatives.map((init) => ({
+            ...init,
+            academicYear: cleanYear,
+            assignedTeacherIds: [],
+          }))
+        : prev.initiatives.map((init) => ({
+            ...init,
+            academicYear: cleanYear,
+          })),
+    }));
   };
 
   const exportEvidenceCsv = () => {
@@ -1573,6 +1673,8 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         deleteDomain,
         addIndicator,
         deleteIndicator,
+        updateIndicatorAssignments,
+        updateInitiativeAssignments,
         upgradeToOfficialEtec2026,
         addInitiative,
         updateInitiative,
@@ -1586,6 +1688,7 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         updateCloudConfig,
         exportJsonBackup,
         importJsonBackup,
+        startNewAcademicYear,
         exportEvidenceCsv,
         resetToDefaults,
       }}

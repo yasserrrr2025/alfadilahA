@@ -102,10 +102,43 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
     updateCloudConfig,
   } = usePortal();
 
-  const publishedInitiatives = useMemo(
-    () => initiativesWithMeta.filter((i) => i.published),
-    [initiativesWithMeta]
-  );
+  const publishedInitiatives = useMemo(() => {
+    const pub = initiativesWithMeta.filter((i) => i.published);
+    if (!loggedInTeacher) return pub;
+    return pub.filter(
+      (i) =>
+        !i.assignedTeacherIds ||
+        i.assignedTeacherIds.length === 0 ||
+        i.assignedTeacherIds.includes(loggedInTeacher.id)
+    );
+  }, [initiativesWithMeta, loggedInTeacher]);
+
+  const availableIndicators = useMemo(() => {
+    if (!loggedInTeacher) return indicatorsWithMeta;
+    return indicatorsWithMeta.filter(
+      (i) =>
+        !i.assignedTeacherIds ||
+        i.assignedTeacherIds.length === 0 ||
+        i.assignedTeacherIds.includes(loggedInTeacher.id)
+    );
+  }, [indicatorsWithMeta, loggedInTeacher]);
+
+  const assignedIndicators = useMemo(() => {
+    if (!loggedInTeacher) return [];
+    return indicatorsWithMeta.filter(
+      (i) => Array.isArray(i.assignedTeacherIds) && i.assignedTeacherIds.includes(loggedInTeacher.id)
+    );
+  }, [indicatorsWithMeta, loggedInTeacher]);
+
+  const assignedInitiatives = useMemo(() => {
+    if (!loggedInTeacher) return [];
+    return initiativesWithMeta.filter(
+      (i) =>
+        i.published &&
+        Array.isArray(i.assignedTeacherIds) &&
+        i.assignedTeacherIds.includes(loggedInTeacher.id)
+    );
+  }, [initiativesWithMeta, loggedInTeacher]);
 
   // Login form state
   const [civilIdInput, setCivilIdInput] = useState('');
@@ -117,8 +150,8 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
   );
   const [selectedDomainId, setSelectedDomainId] = useState<string>(state.domains[0]?.id || 'dom-1');
   const domainIndicators = useMemo(
-    () => indicatorsWithMeta.filter((i) => i.domainId === selectedDomainId),
-    [indicatorsWithMeta, selectedDomainId]
+    () => availableIndicators.filter((i) => i.domainId === selectedDomainId),
+    [availableIndicators, selectedDomainId]
   );
 
   const [indicatorId, setIndicatorId] = useState<string>(
@@ -182,8 +215,8 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
   const activeInitiative = publishedInitiatives.find((i) => i.id === initiativeId);
 
   const uncoveredIndicators = useMemo(
-    () => indicatorsWithMeta.filter((i) => !i.isComplete).slice(0, 4),
-    [indicatorsWithMeta]
+    () => availableIndicators.filter((i) => !i.isComplete).slice(0, 4),
+    [availableIndicators]
   );
 
   const myProposals = useMemo(() => {
@@ -197,7 +230,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
 
   const handleDomainChange = (nextDomainId: string) => {
     setSelectedDomainId(nextDomainId);
-    const firstInDomain = indicatorsWithMeta.find((i) => i.domainId === nextDomainId);
+    const firstInDomain = availableIndicators.find((i) => i.domainId === nextDomainId);
     if (firstInDomain) {
       setIndicatorId(firstInDomain.id);
     }
@@ -746,6 +779,132 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
         </div>
       </section>
 
+      {/* Assigned Indicators & Initiatives Section */}
+      {(assignedIndicators.length > 0 || assignedInitiatives.length > 0) && (
+        <section className="max-w-7xl mx-auto px-5 sm:px-8">
+          <div className="glass-panel rounded-3xl p-6 space-y-4 border border-[#1D4ED8]/20 dark:border-[#38BDF8]/25">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="space-y-1">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1D4ED8]/10 dark:bg-[#38BDF8]/15 text-[#1D4ED8] dark:text-[#38BDF8] text-[11px] font-bold">
+                  <Target className="w-3.5 h-3.5" />
+                  تكليف مباشر من إدارة المدرسة
+                </span>
+                <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#0F172A] dark:text-[#F1F5F9]">
+                  المؤشرات والمبادرات المسندة إليك ({assignedIndicators.length + assignedInitiatives.length})
+                </h2>
+              </div>
+              <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
+                اضغط «رفع شاهد الآن» للانتقال مباشرة إلى نموذج التوثيق مع تحديد المؤشر أو المبادرة تلقائياً.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {assignedIndicators.map((ind) => {
+                const myIndEvs = ind.evidences.filter(
+                  (ev) =>
+                    ev.teacherId === loggedInTeacher.id ||
+                    (ev.teacherCivilId &&
+                      cleanCivilId(ev.teacherCivilId) === cleanCivilId(loggedInTeacher.civilId))
+                );
+                const hasApproved = myIndEvs.some((ev) => getEvidenceReviewStatus(ev) === 'معتمد');
+                return (
+                  <div
+                    key={ind.id}
+                    className="p-4 rounded-2xl glass-subtle flex flex-col justify-between gap-3"
+                  >
+                    <div className="space-y-1.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="px-2 py-0.5 rounded-md bg-[#1D4ED8]/10 dark:bg-[#38BDF8]/15 text-[#1D4ED8] dark:text-[#38BDF8] font-mono text-[11px] font-bold">
+                          مؤشر {ind.code}
+                        </span>
+                        {hasApproved ? (
+                          <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                            معتمد ({myIndEvs.length} شاهد) ✓
+                          </span>
+                        ) : myIndEvs.length > 0 ? (
+                          <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400">
+                            قيد المراجعة ({myIndEvs.length})
+                          </span>
+                        ) : (
+                          <span className="text-[11px] font-bold text-rose-600 dark:text-rose-400">
+                            مطلوب رفع شاهد
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs sm:text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9] leading-relaxed">
+                        {ind.officialText}
+                      </p>
+                      <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
+                        {ind.domainName} · {ind.standardName}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleSelectIndicatorForUpload(ind.id, ind.domainId)}
+                      className="btn-glass-primary w-full py-2 px-3 text-xs font-semibold rounded-xl cursor-pointer inline-flex items-center justify-center gap-1.5"
+                    >
+                      <Upload className="w-3.5 h-3.5" />
+                      رفع شاهد لهذا المؤشر
+                    </button>
+                  </div>
+                );
+              })}
+
+              {assignedInitiatives.map((init) => {
+                const myInitEvs = init.evidences.filter(
+                  (ev) =>
+                    ev.teacherId === loggedInTeacher.id ||
+                    (ev.teacherCivilId &&
+                      cleanCivilId(ev.teacherCivilId) === cleanCivilId(loggedInTeacher.civilId))
+                );
+                const hasApproved = myInitEvs.some((ev) => getEvidenceReviewStatus(ev) === 'معتمد');
+                return (
+                  <div
+                    key={init.id}
+                    className="p-4 rounded-2xl glass-subtle flex flex-col justify-between gap-3"
+                  >
+                    <div className="space-y-1.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="px-2 py-0.5 rounded-md bg-[#0D9488]/12 text-[#0D9488] dark:text-[#2DD4BF] text-[11px] font-bold">
+                          مبادرة مسندة إليك
+                        </span>
+                        {hasApproved ? (
+                          <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                            معتمد ({myInitEvs.length} شاهد) ✓
+                          </span>
+                        ) : myInitEvs.length > 0 ? (
+                          <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400">
+                            قيد المراجعة ({myInitEvs.length})
+                          </span>
+                        ) : (
+                          <span className="text-[11px] font-bold text-rose-600 dark:text-rose-400">
+                            مطلوب رفع شاهد
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs sm:text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9]">
+                        {init.title}
+                      </p>
+                      <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
+                        {init.domainName}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleSelectInitiativeForUpload(init.id)}
+                      className="btn-glass-gold w-full py-2 px-3 text-xs font-semibold rounded-xl cursor-pointer inline-flex items-center justify-center gap-1.5"
+                    >
+                      <Upload className="w-3.5 h-3.5" />
+                      رفع شاهد لهذه المبادرة
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Open School Initiatives Showcase for Teacher Participation */}
       <section className="max-w-7xl mx-auto px-5 sm:px-8 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -1153,11 +1312,18 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                     onChange={(e) => setIndicatorId(e.target.value)}
                     className="w-full px-3.5 py-2.5 text-xs sm:text-sm glass-input rounded-xl text-[#0F172A] dark:text-[#F1F5F9]"
                   >
-                    {domainIndicators.map((ind) => (
-                      <option key={ind.id} value={ind.id}>
-                        [{ind.code}] {ind.officialText} ({ind.publishedCount} شاهد)
-                      </option>
-                    ))}
+                    {domainIndicators.map((ind) => {
+                      const isAssignedToMe =
+                        loggedInTeacher &&
+                        Array.isArray(ind.assignedTeacherIds) &&
+                        ind.assignedTeacherIds.includes(loggedInTeacher.id);
+                      return (
+                        <option key={ind.id} value={ind.id}>
+                          {isAssignedToMe ? '★ [مسند إليك] ' : ''}[{ind.code}] {ind.officialText} (
+                          {ind.publishedCount} شاهد)
+                        </option>
+                      );
+                    })}
                   </select>
                   {activeIndicator && (
                     <p className="text-[11px] text-[#475569] dark:text-[#94A3B8] leading-relaxed">
@@ -1181,11 +1347,18 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                   onChange={(e) => setInitiativeId(e.target.value)}
                   className="w-full px-3.5 py-2.5 text-xs sm:text-sm glass-input rounded-xl text-[#0F172A] dark:text-[#F1F5F9]"
                 >
-                  {publishedInitiatives.map((init) => (
-                    <option key={init.id} value={init.id}>
-                      {init.title} ({init.publishedEvidencesCount} شاهد)
-                    </option>
-                  ))}
+                  {publishedInitiatives.map((init) => {
+                    const isAssignedToMe =
+                      loggedInTeacher &&
+                      Array.isArray(init.assignedTeacherIds) &&
+                      init.assignedTeacherIds.includes(loggedInTeacher.id);
+                    return (
+                      <option key={init.id} value={init.id}>
+                        {isAssignedToMe ? '★ [مسندة إليك] ' : ''}
+                        {init.title} ({init.publishedEvidencesCount} شاهد)
+                      </option>
+                    );
+                  })}
                 </select>
                 {activeInitiative && (
                   <div className="p-4 rounded-2xl glass-subtle space-y-1.5 text-xs">

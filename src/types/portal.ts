@@ -74,6 +74,7 @@ export interface Indicator {
   achievedScore: number;
   lastUpdated: string;
   improvementNote: ImprovementNote;
+  assignedTeacherIds?: string[];
 }
 
 export interface Standard {
@@ -111,6 +112,7 @@ export interface Initiative {
   imageUrl?: string;
   published: boolean;
   proposedByTeacherName?: string;
+  assignedTeacherIds?: string[];
 }
 
 export interface InitiativeProposal {

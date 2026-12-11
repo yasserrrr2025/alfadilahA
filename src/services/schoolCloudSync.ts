@@ -125,7 +125,12 @@ export async function fetchSchoolFromCloud(schoolId: string): Promise<RemoteScho
     adminPin: typeof raw.adminPin === 'string' ? raw.adminPin : undefined,
     domains: raw.domains ? normalizeArray<Domain>(raw.domains) : undefined,
     standards: raw.standards ? normalizeArray<Standard>(raw.standards) : undefined,
-    indicators: raw.indicators ? normalizeArray<Indicator>(raw.indicators) : undefined,
+    indicators: raw.indicators
+      ? normalizeArray<Indicator>(raw.indicators).map((ind) => ({
+          ...ind,
+          assignedTeacherIds: normalizeArray<string>(ind.assignedTeacherIds),
+        }))
+      : undefined,
     teachers: normalizeArray<Teacher>(raw.teachers),
     evidences: normalizeArray<EvidenceItem>(raw.evidences).map((ev) => ({
       ...ev,
@@ -134,6 +139,7 @@ export async function fetchSchoolFromCloud(schoolId: string): Promise<RemoteScho
     initiatives: normalizeArray<Initiative>(raw.initiatives).map((init) => ({
       ...init,
       objectives: normalizeArray<string>(init.objectives),
+      assignedTeacherIds: normalizeArray<string>(init.assignedTeacherIds),
     })),
     initiativeProposals: normalizeArray<InitiativeProposal>(raw.initiativeProposals).map((p) => ({
       ...p,
@@ -166,7 +172,12 @@ export function subscribeToSchoolCloud(
         adminPin: typeof raw.adminPin === 'string' ? raw.adminPin : undefined,
         domains: raw.domains ? normalizeArray<Domain>(raw.domains) : undefined,
         standards: raw.standards ? normalizeArray<Standard>(raw.standards) : undefined,
-        indicators: raw.indicators ? normalizeArray<Indicator>(raw.indicators) : undefined,
+        indicators: raw.indicators
+          ? normalizeArray<Indicator>(raw.indicators).map((ind) => ({
+              ...ind,
+              assignedTeacherIds: normalizeArray<string>(ind.assignedTeacherIds),
+            }))
+          : undefined,
         teachers: normalizeArray<Teacher>(raw.teachers),
         evidences: normalizeArray<EvidenceItem>(raw.evidences).map((ev) => ({
           ...ev,
@@ -175,6 +186,7 @@ export function subscribeToSchoolCloud(
         initiatives: normalizeArray<Initiative>(raw.initiatives).map((init) => ({
           ...init,
           objectives: normalizeArray<string>(init.objectives),
+          assignedTeacherIds: normalizeArray<string>(init.assignedTeacherIds),
         })),
         initiativeProposals: normalizeArray<InitiativeProposal>(raw.initiativeProposals).map((p) => ({
           ...p,
