@@ -21,6 +21,7 @@ import {
 import { EvidenceItem } from '../types/portal';
 import { EvidencePreviewModal } from './EvidencePreviewModal';
 import { SchoolAccreditationDossierModal } from './SchoolAccreditationDossierModal';
+import { FileTypeBadge } from './FileTypeBadge';
 
 export const ReviewerPortalView: React.FC = () => {
   const { state, indicatorsWithMeta, initiativesWithMeta } = usePortal();
@@ -465,9 +466,7 @@ export const ReviewerPortalView: React.FC = () => {
                           </div>
 
                           <div className="flex items-center justify-between gap-2 pt-2 border-t border-black/6 dark:border-white/8">
-                            <span className="font-mono text-[11px] text-[#475569] dark:text-[#94A3B8]">
-                              {ev.fileType} · {ev.fileSize}
-                            </span>
+                            <FileTypeBadge fileType={ev.fileType} fileSize={ev.fileSize} />
                             <button
                               type="button"
                               onClick={() => setPreviewEvidence(ev)}
@@ -538,9 +537,7 @@ export const ReviewerPortalView: React.FC = () => {
                             </p>
                           </div>
                           <div className="flex items-center justify-between gap-2 pt-2 border-t border-black/6 dark:border-white/8">
-                            <span className="font-mono text-[11px] text-[#475569] dark:text-[#94A3B8]">
-                              {ev.fileType} · {ev.fileSize}
-                            </span>
+                            <FileTypeBadge fileType={ev.fileType} fileSize={ev.fileSize} />
                             <button
                               type="button"
                               onClick={() => setPreviewEvidence(ev)}
@@ -632,11 +629,12 @@ export const ReviewerPortalView: React.FC = () => {
                       {ev.summary}
                     </p>
 
-                    <div className="text-[11px] text-[#475569] dark:text-[#94A3B8] space-y-0.5">
+                    <div className="text-[11px] text-[#475569] dark:text-[#94A3B8] space-y-1.5">
                       <p>المنفّذ: {ev.teacherName}</p>
-                      <p className="font-mono">
-                        {ev.executionDate} · {ev.fileType} ({ev.fileSize})
-                      </p>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono">{ev.executionDate}</span>
+                        <FileTypeBadge fileType={ev.fileType} fileSize={ev.fileSize} />
+                      </div>
                     </div>
                   </div>
 

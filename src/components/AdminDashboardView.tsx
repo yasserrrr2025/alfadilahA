@@ -15,6 +15,7 @@ import {
   BarChart3,
   Check,
   CheckCircle2,
+  ChevronDown,
   Clock,
   Cloud,
   Copy,
@@ -31,6 +32,7 @@ import {
   Lightbulb,
   Link2,
   LogOut,
+  Menu,
   MessageSquare,
   Plus,
   Printer,
@@ -184,6 +186,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
   const [newAcademicYearDraft, setNewAcademicYearDraft] = useState('1448هـ - 2027م');
   const [archiveDownloadFirst, setArchiveDownloadFirst] = useState(true);
   const [archiveResetAssignments, setArchiveResetAssignments] = useState(false);
+  const [linksPanelOpen, setLinksPanelOpen] = useState(false);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   const emptyIndicatorsGapCount = useMemo(
     () => indicatorsWithMeta.filter((ind) => ind.evidences.length === 0).length,
@@ -793,26 +797,82 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
 
   return (
     <div className="max-w-[1380px] mx-auto px-4 md:px-10 py-8 md:py-10 space-y-7 pb-20">
-      {/* Admin Masthead */}
-      <div className="pb-6 border-b border-black/8 dark:border-white/10 flex flex-col lg:flex-row lg:items-end justify-between gap-5 no-print">
-        <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-subtle text-[11px] font-semibold text-[#0D9488] dark:text-[#2DD4BF]">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>إدارة بوابة التميز المدرسي · {state.profile.schoolName}</span>
+      {/* Calm Executive Masthead */}
+      <div className="glass-panel rounded-3xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 no-print">
+        <div className="flex items-center gap-3.5 min-w-0">
+          {state.profile.logoDataUrl ? (
+            <img
+              src={state.profile.logoDataUrl}
+              alt={`شعار ${state.profile.schoolName}`}
+              className="w-12 h-12 rounded-2xl object-contain bg-white dark:bg-[#0F172A] p-1 border border-black/8 dark:border-white/15 shrink-0"
+            />
+          ) : (
+            <span className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#1D4ED8] to-[#0D9488] text-white flex items-center justify-center shrink-0 shadow-md">
+              <Sparkles className="w-6 h-6" />
+            </span>
+          )}
+          <div className="space-y-1 min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="font-editorial text-xl sm:text-2xl font-extrabold text-[#0F172A] dark:text-[#F1F5F9] truncate">
+                {state.profile.schoolName}
+              </h1>
+              <span
+                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                  cloudDbStatus === 'synced'
+                    ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                    : cloudDbStatus === 'saving' || cloudDbStatus === 'loading'
+                      ? 'bg-sky-500/12 text-sky-700 dark:text-sky-300'
+                      : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                }`}
+              >
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    cloudDbStatus === 'synced'
+                      ? 'bg-emerald-500 live-dot'
+                      : cloudDbStatus === 'saving' || cloudDbStatus === 'loading'
+                        ? 'bg-sky-500 animate-pulse'
+                        : 'bg-amber-500'
+                  }`}
+                />
+                {cloudDbStatus === 'synced'
+                  ? 'متزامن سحابياً'
+                  : cloudDbStatus === 'saving'
+                    ? 'جاري الحفظ...'
+                    : cloudDbStatus === 'loading'
+                      ? 'جاري التحميل...'
+                      : 'غير متزامن'}
+              </span>
+            </div>
+            <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
+              لوحة مدير المدرسة · {state.profile.academicYear}
+              {state.profile.ministryCode ? ` · الرقم الوزاري: ${state.profile.ministryCode}` : ''}
+            </p>
           </div>
-          <h1 className="font-editorial text-3xl md:text-4xl font-extrabold text-[#0F172A] dark:text-[#F1F5F9]">
-            صفحة مدير المدرسة ولوحة التحكم
-          </h1>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => setDossierOpen(true)}
-            className="btn-glass-primary inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold rounded-xl cursor-pointer"
+            className="btn-glass-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl cursor-pointer"
           >
             <Printer className="w-3.5 h-3.5" />
             ملف الاعتماد الشامل (A4)
+          </button>
+          <button
+            type="button"
+            onClick={() => setLinksPanelOpen((prev) => !prev)}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl cursor-pointer transition-all ${
+              linksPanelOpen
+                ? 'bg-[#1D4ED8]/12 dark:bg-[#38BDF8]/15 text-[#1D4ED8] dark:text-[#38BDF8] border border-[#1D4ED8]/30'
+                : 'btn-glass-secondary text-[#0F172A] dark:text-[#F1F5F9]'
+            }`}
+          >
+            <Link2 className="w-3.5 h-3.5 text-[#0D9488] dark:text-[#2DD4BF]" />
+            روابط المدرسة والمشاركة
+            <ChevronDown
+              className={`w-3.5 h-3.5 transition-transform ${linksPanelOpen ? 'rotate-180' : ''}`}
+            />
           </button>
           <button
             type="button"
@@ -829,7 +889,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                 showNotice(`رابط فريق التقويم الخارجي: ${reviewerUrl}`);
               }
             }}
-            className={`inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold rounded-xl cursor-pointer transition-all duration-200 ${
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl cursor-pointer transition-all duration-200 ${
               copiedReviewerLink
                 ? 'bg-emerald-600 text-white border border-emerald-500 shadow-md'
                 : 'btn-glass-secondary text-[#0D9488] dark:text-[#2DD4BF]'
@@ -843,17 +903,17 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
             ) : (
               <>
                 <Eye className="w-3.5 h-3.5" />
-                نسخ رابط فريق التقويم الخارجي
+                رابط التقويم الخارجي
               </>
             )}
           </button>
           <button
             type="button"
             onClick={() => onNavigate({ view: 'teacher' })}
-            className="btn-glass-secondary inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] rounded-xl cursor-pointer"
+            className="btn-glass-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] rounded-xl cursor-pointer"
           >
             <ExternalLink className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-[#38BDF8]" />
-            معاينة بوابة المعلم
+            بوابة المعلم
           </button>
           <button
             type="button"
@@ -862,10 +922,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
               exitToPlatformHome();
               onNavigate({ view: 'home' });
             }}
-            className="btn-glass-secondary inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] rounded-xl hover:bg-red-50/90 dark:hover:bg-red-950/40 hover:text-red-700 dark:hover:text-red-400 hover:border-red-300/60 transition-colors cursor-pointer"
+            className="btn-glass-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] rounded-xl hover:bg-red-50/90 dark:hover:bg-red-950/40 hover:text-red-700 dark:hover:text-red-400 hover:border-red-300/60 transition-colors cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
-            تسجيل الخروج
+            خروج
           </button>
         </div>
       </div>
@@ -996,7 +1056,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
         </button>
       </section>
 
-      {/* Prominent Dedicated School Teacher Portal Link Strip */}
+      {/* Collapsible Dedicated School Teacher Portal Link Strip */}
+      {(linksPanelOpen || Boolean(cloudDbError)) && (
       <section className="glass-panel rounded-2xl p-5 space-y-4 no-print">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
@@ -1133,6 +1194,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           </div>
         )}
       </section>
+      )}
 
       <FloatingToast
         message={feedback?.text ?? null}
@@ -1140,107 +1202,184 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
         onClose={() => setFeedback(null)}
       />
 
-      {/* Modern Segmented Workspace Tabs */}
-      <div className="overflow-x-auto no-scrollbar pb-1 no-print">
-        <div className="inline-flex items-center gap-1.5 p-1.5 glass-subtle rounded-2xl min-w-max">
-          {[
-            {
-              id: 'teachers',
-              label: 'المعلمون',
-              badge: String(state.teachers.length),
-              icon: Users,
-            },
-            {
-              id: 'teacher-report',
-              label: 'التقارير والإحصائيات',
-              icon: BarChart3,
-            },
-            {
-              id: 'cloud',
-              label: 'الربط مع Drive و Sheets',
-              dot: googleConnected,
-              icon: Cloud,
-            },
-            {
-              id: 'evidences',
-              label: 'مراجعة الشواهد',
-              badge:
-                summary.pendingReviewEvidencesCount > 0
-                  ? `${summary.pendingReviewEvidencesCount} جديد`
-                  : String(state.evidences.length),
-              badgeAlert: summary.pendingReviewEvidencesCount > 0,
-              icon: FileCheck2,
-            },
-            {
-              id: 'gaps',
-              label: 'الفجوات والتقويم الذاتي',
-              badge: emptyIndicatorsGapCount > 0 ? `${emptyIndicatorsGapCount} فجوة` : 'مكتمل',
-              badgeAlert: emptyIndicatorsGapCount > 0,
-              icon: Target,
-            },
-            {
-              id: 'framework',
-              label: 'المجالات والمؤشرات',
-              badge: String(state.indicators.length),
-              icon: Layers,
-            },
-            {
-              id: 'readiness',
-              label: 'مركز الجاهزية للتقويم',
-              icon: Sparkles,
-            },
-            {
-              id: 'initiatives',
-              label: 'المبادرات والمقترحات',
-              badge:
-                summary.pendingProposalsCount > 0
-                  ? `${summary.pendingProposalsCount} مقترح`
-                  : String(state.initiatives.length),
-              badgeAlert: summary.pendingProposalsCount > 0,
-              icon: Lightbulb,
-            },
-            {
-              id: 'profile',
-              label: 'الإعدادات والنسخ الاحتياطي',
-              icon: Settings,
-            },
-          ].map((item) => {
-            const Icon = item.icon;
-            const isActive = tab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setTab(item.id as AdminTab)}
-                className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
-                  isActive
-                    ? 'bg-white dark:bg-[#172554] text-[#1D4ED8] dark:text-[#38BDF8] shadow-sm'
-                    : 'text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-white hover:bg-white/45 dark:hover:bg-white/5'
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5 shrink-0" />
-                <span>{item.label}</span>
-                {item.dot && (
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" aria-hidden="true" />
-                )}
-                {item.badge && (
-                  <span
-                    className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold tabular-nums ${
-                      item.badgeAlert
-                        ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
-                        : isActive
-                          ? 'bg-[#1D4ED8]/10 dark:bg-[#38BDF8]/15 text-[#1D4ED8] dark:text-[#38BDF8]'
-                          : 'bg-black/6 dark:bg-white/10 text-[#475569] dark:text-[#94A3B8]'
-                    }`}
-                  >
-                    {item.badge}
-                  </span>
-                )}
-              </button>
-            );
-          })}
+      {/* Modern Grouped Sidebar + Workspace Layout */}
+      <div className="lg:grid lg:grid-cols-[260px_minmax(0,1fr)] gap-6 items-start">
+        {/* Mobile Section Switcher */}
+        <div className="lg:hidden mb-4 no-print">
+          <button
+            type="button"
+            onClick={() => setMobileSidebarOpen((prev) => !prev)}
+            className="w-full glass-panel rounded-2xl px-4 py-3 flex items-center justify-between text-xs font-bold text-[#0F172A] dark:text-[#F1F5F9] cursor-pointer"
+          >
+            <span className="inline-flex items-center gap-2">
+              <Menu className="w-4 h-4 text-[#1D4ED8] dark:text-[#38BDF8]" />
+              الأقسام والتنقل السريع
+            </span>
+            <ChevronDown
+              className={`w-4 h-4 transition-transform ${mobileSidebarOpen ? 'rotate-180' : ''}`}
+            />
+          </button>
         </div>
-      </div>
+
+        {/* Grouped RTL Sidebar */}
+        <aside
+          className={`${
+            mobileSidebarOpen ? 'block mb-5' : 'hidden'
+          } lg:block lg:sticky lg:top-24 glass-panel rounded-3xl p-4 space-y-5 no-print`}
+        >
+          {(
+            [
+              {
+                groupTitle: 'الإدارة اليومية',
+                items: [
+                  {
+                    id: 'teachers' as AdminTab,
+                    label: 'المعلمون',
+                    badge: String(state.teachers.length),
+                    icon: Users,
+                  },
+                  {
+                    id: 'evidences' as AdminTab,
+                    label: 'مراجعة الشواهد',
+                    badge:
+                      summary.pendingReviewEvidencesCount > 0
+                        ? `${summary.pendingReviewEvidencesCount} جديد`
+                        : String(state.evidences.length),
+                    badgeAlert: summary.pendingReviewEvidencesCount > 0,
+                    icon: FileCheck2,
+                  },
+                  {
+                    id: 'initiatives' as AdminTab,
+                    label: 'المبادرات والمقترحات',
+                    badge:
+                      summary.pendingProposalsCount > 0
+                        ? `${summary.pendingProposalsCount} مقترح`
+                        : String(state.initiatives.length),
+                    badgeAlert: summary.pendingProposalsCount > 0,
+                    icon: Lightbulb,
+                  },
+                ],
+              },
+              {
+                groupTitle: 'التقويم والاعتماد',
+                items: [
+                  {
+                    id: 'gaps' as AdminTab,
+                    label: 'الفجوات والتقويم الذاتي',
+                    badge:
+                      emptyIndicatorsGapCount > 0 ? `${emptyIndicatorsGapCount} فجوة` : 'مكتمل',
+                    badgeAlert: emptyIndicatorsGapCount > 0,
+                    icon: Target,
+                  },
+                  {
+                    id: 'framework' as AdminTab,
+                    label: 'المجالات والمؤشرات',
+                    badge: String(state.indicators.length),
+                    icon: Layers,
+                  },
+                  {
+                    id: 'readiness' as AdminTab,
+                    label: 'مركز الجاهزية للتقويم',
+                    icon: Sparkles,
+                  },
+                ],
+              },
+              {
+                groupTitle: 'التقارير والنظام',
+                items: [
+                  {
+                    id: 'teacher-report' as AdminTab,
+                    label: 'التقارير والإحصائيات',
+                    icon: BarChart3,
+                  },
+                  {
+                    id: 'cloud' as AdminTab,
+                    label: 'الربط مع Drive و Sheets',
+                    dot: googleConnected,
+                    icon: Cloud,
+                  },
+                  {
+                    id: 'profile' as AdminTab,
+                    label: 'الإعدادات والنسخ الاحتياطي',
+                    icon: Settings,
+                  },
+                ],
+              },
+            ] as {
+              groupTitle: string;
+              items: {
+                id: AdminTab;
+                label: string;
+                icon: React.ComponentType<{ className?: string }>;
+                badge?: string;
+                badgeAlert?: boolean;
+                dot?: boolean;
+              }[];
+            }[]
+          ).map((group) => (
+            <div key={group.groupTitle} className="space-y-1.5">
+              <p className="px-3 text-[10px] font-bold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
+                {group.groupTitle}
+              </p>
+              <div className="space-y-1">
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = tab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        setTab(item.id);
+                        setMobileSidebarOpen(false);
+                      }}
+                      className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs font-semibold rounded-2xl transition-all cursor-pointer ${
+                        isActive
+                          ? 'bg-gradient-to-l from-[#1D4ED8] to-[#1E40AF] text-white shadow-md shadow-[#1D4ED8]/20'
+                          : 'text-[#334155] dark:text-[#CBD5E1] hover:bg-white/60 dark:hover:bg-white/[0.06]'
+                      }`}
+                    >
+                      <span className="inline-flex items-center gap-2.5 min-w-0">
+                        <Icon
+                          className={`w-4 h-4 shrink-0 ${
+                            isActive ? 'text-white' : 'text-[#1D4ED8] dark:text-[#38BDF8]'
+                          }`}
+                        />
+                        <span className="truncate">{item.label}</span>
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 shrink-0">
+                        {item.dot && (
+                          <span
+                            className={`w-2 h-2 rounded-full ${
+                              isActive ? 'bg-emerald-300' : 'bg-emerald-500'
+                            }`}
+                            aria-hidden="true"
+                          />
+                        )}
+                        {item.badge && (
+                          <span
+                            className={`px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold tabular-nums ${
+                              isActive
+                                ? 'bg-white/20 text-white'
+                                : item.badgeAlert
+                                  ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                                  : 'bg-black/6 dark:bg-white/10 text-[#475569] dark:text-[#94A3B8]'
+                            }`}
+                          >
+                            {item.badge}
+                          </span>
+                        )}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </aside>
+
+        {/* Main Active Tab Content Area */}
+        <div className="min-w-0 space-y-6">
 
       {/* TAB 1: TEACHERS SETUP (MANUAL + SMART EXCEL + GOOGLE SHEETS + DELETE) */}
       {tab === 'teachers' && (
@@ -3512,6 +3651,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           </div>
         </div>
       )}
+        </div>
+      </div>
 
       <ConfirmActionModal
         open={confirmState.open}

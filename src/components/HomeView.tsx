@@ -18,9 +18,23 @@ interface HomeViewProps {
 }
 
 export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
-  const { state, summary, indicatorsWithMeta } = usePortal();
+  const { state, summary, indicatorsWithMeta, teacherStatsList } = usePortal();
   const [query, setQuery] = useState('');
   const [heroImgError, setHeroImgError] = useState(false);
+
+  const honorRollTeachers = useMemo(
+    () =>
+      teacherStatsList
+        .filter((ts) => ts.evidencesCount > 0)
+        .sort((a, b) => b.evidencesCount - a.evidencesCount)
+        .slice(0, 6),
+    [teacherStatsList]
+  );
+
+  const ringRadius = 26;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const ringOffset =
+    ringCircumference - (Math.min(100, Math.max(0, summary.completionRate)) / 100) * ringCircumference;
 
   const searchResults = useMemo(() => {
     const q = query.trim();
@@ -293,21 +307,50 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
 
         {/* Full-Width 4-Column Frosted Glass Executive KPI Strip */}
         <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="glass-panel glass-panel-hover rounded-2xl p-6 space-y-2.5">
-            <div className="flex items-center justify-between gap-2">
+          <div className="glass-panel glass-panel-hover rounded-2xl p-6 flex items-center justify-between gap-4">
+            <div className="space-y-2 min-w-0">
               <p className="text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
                 اكتمال توثيق المؤشرات
               </p>
-              <span className="w-8 h-8 rounded-xl bg-[#1D4ED8]/10 dark:bg-[#38BDF8]/15 text-[#1D4ED8] dark:text-[#38BDF8] flex items-center justify-center">
-                <Award className="w-4 h-4" />
-              </span>
+              <p className="font-mono text-3xl font-bold text-[#1D4ED8] dark:text-[#38BDF8] tabular-nums">
+                {summary.completionRate}%
+              </p>
+              <p className="text-xs text-[#475569] dark:text-[#94A3B8] tabular-nums">
+                {summary.completedIndicators} مؤشر مكتمل من أصل {summary.indicatorsCount}
+              </p>
             </div>
-            <p className="font-mono text-3xl font-bold text-[#1D4ED8] dark:text-[#38BDF8] tabular-nums">
-              {summary.completionRate}%
-            </p>
-            <p className="text-xs text-[#475569] dark:text-[#94A3B8] tabular-nums">
-              {summary.completedIndicators} مؤشر مكتمل من أصل {summary.indicatorsCount}
-            </p>
+            <div className="relative w-16 h-16 shrink-0 flex items-center justify-center">
+              <svg className="w-16 h-16 -rotate-90" viewBox="0 0 64 64" aria-hidden="true">
+                <defs>
+                  <linearGradient id="homeRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#1D4ED8" />
+                    <stop offset="100%" stopColor="#0D9488" />
+                  </linearGradient>
+                </defs>
+                <circle
+                  cx="32"
+                  cy="32"
+                  r={ringRadius}
+                  fill="none"
+                  stroke="currentColor"
+                  className="text-black/8 dark:text-white/10"
+                  strokeWidth="6"
+                />
+                <circle
+                  cx="32"
+                  cy="32"
+                  r={ringRadius}
+                  fill="none"
+                  stroke="url(#homeRingGrad)"
+                  strokeWidth="6"
+                  strokeLinecap="round"
+                  strokeDasharray={ringCircumference}
+                  strokeDashoffset={ringOffset}
+                  className="transition-all duration-700"
+                />
+              </svg>
+              <Award className="w-4 h-4 text-[#1D4ED8] dark:text-[#38BDF8] absolute" />
+            </div>
           </div>
           <div className="glass-panel glass-panel-hover rounded-2xl p-6 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
@@ -443,6 +486,73 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
         </div>
       </section>
 
+      {/* Excellence Honor Roll (لوحة شرف التميز) */}
+      {honorRollTeachers.length > 0 && (
+        <section className="max-w-[1380px] mx-auto px-5 md:px-10 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-black/8 dark:border-white/10">
+            <div className="space-y-1.5">
+              <p className="text-xs font-semibold text-[#0D9488] dark:text-[#2DD4BF]">
+                تكريم وتقدير منسوبي المدرسة
+              </p>
+              <h2 className="font-editorial text-2xl md:text-3xl font-bold text-[#0F172A] dark:text-[#F1F5F9]">
+                لوحة شرف التميز المدرسي
+              </h2>
+            </div>
+            <span className="text-xs text-[#475569] dark:text-[#94A3B8]">
+              أبرز المعلمين إسهاماً في توثيق شواهد التقويم والمبادرات
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {honorRollTeachers.map((ts, idx) => {
+              const rankColors =
+                idx === 0
+                  ? 'from-amber-400 to-amber-600 text-white'
+                  : idx === 1
+                    ? 'from-slate-300 to-slate-500 text-white'
+                    : idx === 2
+                      ? 'from-orange-400 to-orange-600 text-white'
+                      : 'from-[#1D4ED8] to-[#0D9488] text-white';
+              return (
+                <button
+                  key={ts.teacher.id}
+                  type="button"
+                  onClick={() =>
+                    onNavigate({ view: 'teacher-portfolio', teacherId: ts.teacher.id })
+                  }
+                  className="text-right glass-panel glass-panel-hover rounded-2xl p-5 flex items-center justify-between gap-4 cursor-pointer"
+                >
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <span
+                      className={`w-11 h-11 rounded-2xl bg-gradient-to-br ${rankColors} flex items-center justify-center font-mono text-sm font-extrabold shrink-0 shadow-sm`}
+                    >
+                      #{idx + 1}
+                    </span>
+                    <div className="min-w-0 space-y-0.5">
+                      <p className="text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9] truncate">
+                        {ts.teacher.name}
+                      </p>
+                      <p className="text-[11px] text-[#475569] dark:text-[#94A3B8] truncate">
+                        {ts.teacher.specialty} ·{' '}
+                        <span className="font-semibold text-[#1D4ED8] dark:text-[#38BDF8]">
+                          {ts.tierLabel}
+                        </span>
+                      </p>
+                    </div>
+                  </div>
+                  <div className="text-left shrink-0">
+                    <p className="font-mono text-lg font-extrabold text-[#0D9488] dark:text-[#2DD4BF] tabular-nums">
+                      {ts.evidencesCount}
+                    </p>
+                    <p className="text-[10px] text-[#475569] dark:text-[#94A3B8]">شاهد</p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       {/* Section 02: Signature Initiatives */}
       <section className="max-w-[1380px] mx-auto px-5 md:px-10 space-y-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-black/8 dark:border-white/10">
@@ -451,7 +561,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
               02. البرامج والمشاريع النوعية
             </p>
             <h2 className="font-editorial text-3xl md:text-4xl font-bold text-[#0F172A] dark:text-[#F1F5F9]">
-              مبادرات ثانوية الفضيلة الأولى
+              مبادرات {state.profile.schoolName}
             </h2>
           </div>
           <button

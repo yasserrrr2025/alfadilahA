@@ -145,6 +145,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
   }, [initiativesWithMeta, loggedInTeacher]);
 
   const improvementTasksSectionRef = useRef<HTMLElement | null>(null);
+  const historySectionRef = useRef<HTMLElement | null>(null);
 
   const myImprovementTasks = useMemo(() => {
     if (!loggedInTeacher) return [];
@@ -692,7 +693,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
   };
 
   return (
-    <div className="pb-20 space-y-10">
+    <div className="pb-28 md:pb-20 space-y-10">
       {/* Top Urgent Alert Banner for Assigned Improvement Plan Goals */}
       {activeImprovementTasks.length > 0 && (
         <section className="max-w-7xl mx-auto px-5 sm:px-8 -mt-4">
@@ -1819,7 +1820,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
         </section>
 
         {/* Left Column (5 cols): My Submitted Evidences with Track Filter & Principal Review */}
-        <section className="lg:col-span-5 space-y-4">
+        <section ref={historySectionRef} className="lg:col-span-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-editorial text-2xl font-bold text-[#0F172A] dark:text-[#F1F5F9]">
               سجل شواهدي المرفوعة
@@ -2031,6 +2032,73 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
         onClose={() => setRevisionEvidence(null)}
         onSuccess={(msg) => setFeedback({ kind: 'success', text: msg })}
       />
+
+      {/* Mobile-First Sticky Bottom Quick Action Bar */}
+      <nav
+        aria-label="التنقل السريع للمعلم"
+        className="md:hidden fixed bottom-3 inset-x-3 z-40 glass-modal rounded-2xl p-1.5 grid grid-cols-4 gap-1 shadow-2xl border border-white/25 no-print"
+      >
+        <button
+          type="button"
+          onClick={() => {
+            if (improvementTasksSectionRef.current) {
+              improvementTasksSectionRef.current.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start',
+              });
+            } else {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+          }}
+          className="flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl text-[10px] font-bold text-[#0F172A] dark:text-[#F1F5F9] hover:bg-[#1D4ED8]/10 transition-colors cursor-pointer relative"
+        >
+          <Target className="w-4 h-4 text-[#1D4ED8] dark:text-[#38BDF8]" />
+          <span>المهام</span>
+          {activeImprovementTasks.length > 0 && (
+            <span className="absolute top-1 left-3 w-2 h-2 rounded-full bg-rose-500" />
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() =>
+            uploadFormSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          }
+          className="flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl text-[10px] font-bold bg-gradient-to-l from-[#1D4ED8] to-[#0D9488] text-white shadow-sm cursor-pointer"
+        >
+          <Upload className="w-4 h-4" />
+          <span>رفع شاهد</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() =>
+            historySectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          }
+          className="flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl text-[10px] font-bold text-[#0F172A] dark:text-[#F1F5F9] hover:bg-[#1D4ED8]/10 transition-colors cursor-pointer"
+        >
+          <FileText className="w-4 h-4 text-[#0D9488] dark:text-[#2DD4BF]" />
+          <span>شواهدي ({myEvidences.length})</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            if ((teacherStats?.approvedEvidencesCount || 0) >= 1) {
+              setShowCertificate(true);
+            } else {
+              setFeedback({
+                kind: 'error',
+                text: 'تُفتح شهادة الشكر تلقائياً فور اعتماد أول شاهد لك من مدير المدرسة.',
+              });
+            }
+          }}
+          className="flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl text-[10px] font-bold text-[#0F172A] dark:text-[#F1F5F9] hover:bg-[#1D4ED8]/10 transition-colors cursor-pointer"
+        >
+          <Award className="w-4 h-4 text-amber-500" />
+          <span>شهادتي</span>
+        </button>
+      </nav>
     </div>
   );
 };
