@@ -29,6 +29,7 @@ export interface EvidenceItem {
   targetKind?: EvidenceTargetKind;
   indicatorId: string;
   initiativeId?: string;
+  improvementPlanItemId?: string;
   title: string;
   summary: string;
   type: EvidenceType;

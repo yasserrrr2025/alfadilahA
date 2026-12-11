@@ -214,6 +214,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
     preselectInitiativeId ? 'مبادرة نوعية' : 'وثيقة رسمية'
   );
   const [programName, setProgramName] = useState('');
+  const [linkedImprovementPlanId, setLinkedImprovementPlanId] = useState<string | null>(null);
   const [executionDate, setExecutionDate] = useState(() =>
     new Date().toISOString().slice(0, 10)
   );
@@ -314,6 +315,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
   };
 
   const handleSelectImprovementTaskForUpload = (
+    planItemId: string,
     indId: string,
     domId: string,
     goalTitle: string
@@ -321,6 +323,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
     setTargetKind('indicator');
     setSelectedDomainId(domId);
     setIndicatorId(indId);
+    setLinkedImprovementPlanId(planItemId);
     setTitle(`تنفيذ هدف تحسيني: ${goalTitle}`);
     setProgramName('خطة التحسين والتطوير المدرسية');
     setFeedback(null);
@@ -398,6 +401,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
         targetKind,
         indicatorId: isInit ? '' : indicatorId,
         initiativeId: isInit ? initiativeId : undefined,
+        improvementPlanItemId: !isInit && linkedImprovementPlanId ? linkedImprovementPlanId : undefined,
         title: title.trim(),
         summary:
           summary.trim() ||
@@ -425,6 +429,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
 
       setTitle('');
       setProgramName('');
+      setLinkedImprovementPlanId(null);
       setSummary('');
       setHighlightsRaw('');
       setExternalUrl('');
@@ -996,6 +1001,7 @@ export const TeacherPortalView: React.FC<TeacherPortalViewProps> = ({
                         type="button"
                         onClick={() =>
                           handleSelectImprovementTaskForUpload(
+                            task.id,
                             task.indicatorId,
                             task.domainId,
                             task.goal

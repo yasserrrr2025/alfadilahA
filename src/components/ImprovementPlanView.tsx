@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   ClipboardList,
   Clock,
+  Eye,
   FileCheck2,
   Plus,
   Printer,
@@ -14,7 +15,8 @@ import {
   X,
 } from 'lucide-react';
 import { getEvidenceReviewStatus, usePortal } from '../context/PortalContext';
-import { ImprovementPlanItem, ImprovementPlanStatus } from '../types/portal';
+import { EvidenceItem, ImprovementPlanItem, ImprovementPlanStatus } from '../types/portal';
+import { EvidencePreviewModal } from './EvidencePreviewModal';
 
 interface ImprovementPlanViewProps {
   onNotify: (msg: string, type?: 'ok' | 'err') => void;
@@ -65,6 +67,7 @@ export const ImprovementPlanView: React.FC<ImprovementPlanViewProps> = ({
   });
   const [status, setStatus] = useState<ImprovementPlanStatus>('قيد التنفيذ');
   const [showPrint, setShowPrint] = useState(false);
+  const [previewEvidence, setPreviewEvidence] = useState<EvidenceItem | null>(null);
 
   const teacherMap = useMemo(
     () => new Map(state.teachers.map((t) => [t.id, t])),
@@ -495,11 +498,19 @@ export const ImprovementPlanView: React.FC<ImprovementPlanViewProps> = ({
           <div className="space-y-3">
             {planItems.map((item, idx) => {
               const ind = indicatorMap.get(item.indicatorId);
+              const linkedEvidences = state.evidences.filter(
+                (ev) =>
+                  ev.improvementPlanItemId === item.id ||
+                  (ev.programName === 'خطة التحسين والتطوير المدرسية' &&
+                    ev.indicatorId === item.indicatorId &&
+                    ev.teacherId)
+              );
               return (
                 <div
                   key={item.id}
-                  className="p-4 rounded-2xl glass-subtle flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                  className="p-4 rounded-2xl glass-subtle space-y-3"
                 >
+                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                   <div className="space-y-1.5 flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono text-[11px] font-bold text-[#475569]">
@@ -511,6 +522,13 @@ export const ImprovementPlanView: React.FC<ImprovementPlanViewProps> = ({
                       <span className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                         {ind?.domainName || 'الإدارة المدرسية'}
                       </span>
+                      {linkedEvidences.length > 0 && (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
+                          <FileCheck2 className="w-3 h-3" />
+                          تم رفع {linkedEvidences.length}{' '}
+                          {linkedEvidences.length === 1 ? 'شاهد تنفيذ' : 'شواهد تنفيذ'}
+                        </span>
+                      )}
                     </div>
                     <p className="text-xs sm:text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                       الهدف: {item.goal}
@@ -567,6 +585,53 @@ export const ImprovementPlanView: React.FC<ImprovementPlanViewProps> = ({
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
+                  </div>
+
+                  {/* Linked Teacher Evidences Preview Strip */}
+                  {linkedEvidences.length > 0 && (
+                    <div className="pt-2.5 border-t border-black/8 dark:border-white/10 space-y-1.5">
+                      <p className="text-[11px] font-bold text-[#0D9488] dark:text-[#2DD4BF]">
+                        شواهد التنفيذ المرفوعة من المعلمين ({linkedEvidences.length}):
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {linkedEvidences.map((ev) => {
+                          const rStatus = getEvidenceReviewStatus(ev);
+                          return (
+                            <div
+                              key={ev.id}
+                              className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/75 dark:bg-slate-900/60 border border-black/6 dark:border-white/10"
+                            >
+                              <div className="min-w-0">
+                                <p className="text-xs font-bold text-[#0F172A] dark:text-[#F1F5F9] truncate">
+                                  {ev.title}
+                                </p>
+                                <p className="text-[10px] text-[#475569] dark:text-[#94A3B8]">
+                                  {ev.teacherName} · {ev.executionDate} ·{' '}
+                                  <span
+                                    className={
+                                      rStatus === 'معتمد'
+                                        ? 'text-emerald-600 font-bold'
+                                        : 'text-amber-600 font-bold'
+                                    }
+                                  >
+                                    {rStatus}
+                                  </span>
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => setPreviewEvidence(ev)}
+                                className="btn-glass-secondary inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-[#1D4ED8] dark:text-[#38BDF8] rounded-lg cursor-pointer shrink-0"
+                              >
+                                <Eye className="w-3 h-3" />
+                                معاينة
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </div>
               );
             })}
@@ -694,6 +759,12 @@ export const ImprovementPlanView: React.FC<ImprovementPlanViewProps> = ({
           </div>,
           document.body
         )}
+
+      <EvidencePreviewModal
+        evidence={previewEvidence}
+        indicator={previewEvidence ? indicatorMap.get(previewEvidence.indicatorId) : undefined}
+        onClose={() => setPreviewEvidence(null)}
+      />
 
       {/* Official A4 Print Portal for Improvement Plan */}
       {showPrint &&
